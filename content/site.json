@@ -1,0 +1,1267 @@
+{
+  "home": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1654162115137-4f083a2ac627?auto=format&fit=crop&w=2400&q=80",
+      "imageAlt": "Kaleiçi old town and Roman harbor in Antalya, Türkiye",
+      "title": "See you in Antalya",
+      "text": "Five days by the sea for AIESEC leaders from all over Europe.",
+      "themeNote": "Working theme: Where Europe Meets the Mediterranean (not yet confirmed)",
+      "button": "What is EUROXPRO?"
+    },
+    "countdown": {
+      "label": "Starts in",
+      "daysLabel": "days",
+      "hoursLabel": "hours",
+      "minutesLabel": "min",
+      "secondsLabel": "sec",
+      "liveText": "EUROXPRO'27 is happening now in Antalya",
+      "endedText": "Thank you for joining EUROXPRO'27 in Antalya"
+    },
+    "tiles": {
+      "title": "What do you need?",
+      "items": [
+        {
+          "title": "The congress",
+          "text": "What happens and when",
+          "link": "/congress"
+        },
+        {
+          "title": "Antalya",
+          "text": "Places, food, weather",
+          "link": "/explore-antalya"
+        },
+        {
+          "title": "Before you fly",
+          "text": "Visa, airport, packing",
+          "link": "/delegate-guide"
+        },
+        {
+          "title": "Questions",
+          "text": "Quick answers",
+          "link": "/faq"
+        },
+        {
+          "title": "News",
+          "text": "Latest updates",
+          "link": "/announcements"
+        },
+        {
+          "title": "Contact us",
+          "text": "Write to the team",
+          "link": "/contact"
+        }
+      ]
+    },
+    "city": {
+      "title": "Antalya",
+      "text": "Old town, blue sea, big mountains. All close to each other.",
+      "button": "Explore Antalya",
+      "items": [
+        {
+          "image": "https://images.unsplash.com/photo-1654162148114-a04db0a49616?auto=format&fit=crop&w=800&q=80",
+          "imageAlt": "Kaleiçi clock tower and old town rooftops, Antalya",
+          "title": "Kaleiçi & Roman Marina"
+        },
+        {
+          "image": "https://images.unsplash.com/photo-1673011732639-c717f5650456?auto=format&fit=crop&w=800&q=80",
+          "imageAlt": "Lower Düden Waterfall pouring into the Mediterranean, Antalya",
+          "title": "Düden Coastal Cascades"
+        },
+        {
+          "image": "https://images.unsplash.com/photo-1768123678872-b6a826b7bac5?auto=format&fit=crop&w=800&q=80",
+          "imageAlt": "Antalya old harbor with the Taurus Mountains behind",
+          "title": "Old Harbor & Taurus Range"
+        }
+      ]
+    },
+    "news": {
+      "title": "Latest news",
+      "linkText": "All news"
+    }
+  },
+  "congress": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1768123678872-b6a826b7bac5?auto=format&fit=crop&w=2000&q=80",
+      "imageAlt": "Antalya's old harbour with the Taurus Mountains across the bay",
+      "eyebrow": "The congress",
+      "title": "About EUROXPRO'27",
+      "intro": "Five days in Antalya for the people who run AIESEC in Europe.",
+      "datesLabel": "Congress Dates",
+      "cityLabel": "Host City",
+      "venueLabel": "Congress Venue"
+    },
+    "about": {
+      "eyebrow": "In short",
+      "title": "What is EUROXPRO?",
+      "description": "AIESEC in Europe meets once a year. In 2027, Türkiye hosts.",
+      "paragraphs": [
+        "Leaders from **50+ countries** meet to plan the year and share ideas."
+      ],
+      "objectivesTitle": "What we want",
+      "objectives": [
+        {
+          "title": "Better leaders",
+          "desc": "Practical sessions to lead teams better."
+        },
+        {
+          "title": "More exchanges",
+          "desc": "New partnerships so more young people go abroad."
+        },
+        {
+          "title": "Shared priorities",
+          "desc": "Common answers to common problems."
+        },
+        {
+          "title": "Time together",
+          "desc": "Global Village, evenings out and Turkish food."
+        }
+      ]
+    },
+    "schedule": {
+      "eyebrow": "Congress Programme",
+      "title": "Programme",
+      "description": "Day by day plan.",
+      "published": false,
+      "comingSoonBadge": "Coming Soon",
+      "comingSoonTitle": "Coming soon",
+      "comingSoonText": "We will share the full programme here and in **News**.",
+      "comingSoonButton": "See news",
+      "showDraftNotice": true,
+      "draftNotice": "This is a draft. Times may change.",
+      "days": [
+        {
+          "day": 1,
+          "date": "Wednesday, 31 March 2027",
+          "label": "Arrival & Opening",
+          "sessions": [
+            {
+              "id": "d1-1",
+              "time": "10:00 – 18:00",
+              "title": "Delegate Arrivals & AYT Airport Welcome Desk",
+              "type": "logistics",
+              "location": "Antalya Airport (AYT) & Congress Welcome Desk",
+              "description": "Official arrival period for international delegations. Organizing Committee welcome desks at AYT facilitate greeting and transit coordination to the official congress lodging."
+            },
+            {
+              "id": "d1-2",
+              "time": "14:00 – 18:30",
+              "title": "Delegate Accreditation & Badge Collection",
+              "type": "logistics",
+              "location": "Congress Accreditation Desk",
+              "description": "Accreditation and distribution of official EUROXPRO'27 delegate kits, credentials, and regional documentation."
+            },
+            {
+              "id": "d1-3",
+              "time": "19:00 – 20:30",
+              "title": "Mediterranean Welcome Dinner",
+              "type": "social",
+              "location": "Congress Dining Terrace",
+              "description": "Opening coastal dinner bringing together national teams, entity leaders, and the Organizing Committee.",
+              "dressCode": "Smart Casual"
+            },
+            {
+              "id": "d1-4",
+              "time": "20:45 – 22:30",
+              "title": "Opening Plenary: Mediterranean Assembly",
+              "type": "plenary",
+              "location": "Main Plenary Hall",
+              "description": "Official opening assembly of EUROXPRO'27. Formal flag ceremony, welcome addresses from AIESEC in Türkiye leadership, and orientation for the days ahead.",
+              "dressCode": "Smart Casual"
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "date": "Thursday, 1 April 2027",
+          "label": "Regional Alignment",
+          "sessions": [
+            {
+              "id": "d2-1",
+              "time": "08:00 – 09:00",
+              "title": "Breakfast & Morning Briefing",
+              "type": "break",
+              "location": "Dining Hall",
+              "description": "Morning buffet and day orientation for all accredited delegates."
+            },
+            {
+              "id": "d2-2",
+              "time": "09:00 – 10:45",
+              "title": "Plenary 1: Regional Alignment & Priorities (Title TBA)",
+              "type": "plenary",
+              "location": "Main Plenary Hall",
+              "description": "Indicative morning plenary focused on European organizational priorities, regional performance metrics, and strategic direction. Official speaker lineup to be announced."
+            },
+            {
+              "id": "d2-3",
+              "time": "11:15 – 13:00",
+              "title": "Parallel Functional Tracks: Session 1 (Topics TBA)",
+              "type": "workshop",
+              "location": "Breakout Rooms",
+              "description": "Specialized capacity building tracks designed for local committee presidents, vice presidents, and functional leaders. Session topics to be announced."
+            },
+            {
+              "id": "d2-4",
+              "time": "14:30 – 17:30",
+              "title": "Entity Collaboration & Knowledge Exchange",
+              "type": "networking",
+              "location": "Congress Hall",
+              "description": "Structured bilateral meetings between national entities to establish exchange partnerships and share operational best practices."
+            },
+            {
+              "id": "d2-5",
+              "time": "20:30 – 23:30",
+              "title": "Global Village & Cultural Night",
+              "type": "social",
+              "location": "Congress Event Pavilion",
+              "description": "The signature AIESEC Global Village celebrating cultural diversity across Europe with national booths, authentic delicacies, and cultural performances.",
+              "dressCode": "Traditional / National Attire"
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "date": "Friday, 2 April 2027",
+          "label": "Exchange & Growth",
+          "sessions": [
+            {
+              "id": "d3-1",
+              "time": "09:00 – 10:45",
+              "title": "Plenary 2: Expanding Global Opportunities (Title TBA)",
+              "type": "plenary",
+              "location": "Main Plenary Hall",
+              "description": "Strategic session dedicated to scaling international youth exchanges (Global Volunteer, Global Talent, Global Teacher) across European territories."
+            },
+            {
+              "id": "d3-2",
+              "time": "11:15 – 13:00",
+              "title": "Parallel Functional Tracks: Session 2 (Topics TBA)",
+              "type": "workshop",
+              "location": "Breakout Rooms",
+              "description": "Action-oriented workshops focusing on marketing, product delivery, customer experience, and talent management."
+            },
+            {
+              "id": "d3-3",
+              "time": "14:30 – 18:00",
+              "title": "Leadership Development & Partnership Forum",
+              "type": "workshop",
+              "location": "Congress Hall",
+              "description": "Collaborative forums exploring youth leadership competencies, external partnerships, and organizational sustainability."
+            },
+            {
+              "id": "d3-4",
+              "time": "20:30 – 23:00",
+              "title": "Mediterranean Evening Gathering",
+              "type": "social",
+              "location": "Seaside Venue",
+              "description": "Cultural evening providing delegates an informal setting to build lifelong connections and experience regional hospitality.",
+              "dressCode": "Smart Casual"
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "date": "Saturday, 3 April 2027",
+          "label": "Governance & Gala",
+          "sessions": [
+            {
+              "id": "d4-1",
+              "time": "09:00 – 12:30",
+              "title": "Legislative Assembly & Regional Motions (Indicative)",
+              "type": "plenary",
+              "location": "Main Plenary Hall",
+              "description": "Formal regional governance session covering legislative votes, regional updates, and collaborative agreements among Member Committees."
+            },
+            {
+              "id": "d4-2",
+              "time": "14:00 – 17:00",
+              "title": "Strategic Commitments & Entity Goal Setting",
+              "type": "workshop",
+              "location": "Breakout Rooms",
+              "description": "Entities align on quantitative goals, exchange targets, and multilateral commitments for the upcoming operational cycle."
+            },
+            {
+              "id": "d4-3",
+              "time": "19:30 – 23:30",
+              "title": "Turkish Night & Regional Awards Gala",
+              "type": "social",
+              "location": "Grand Ballroom",
+              "description": "The signature gala banquet of EUROXPRO'27. Formal celebration of Turkish gastronomy, folklore, and recognition of outstanding regional achievements.",
+              "dressCode": "Black Tie / Formal Evening Attire"
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "date": "Sunday, 4 April 2027",
+          "label": "Closing & Departures",
+          "sessions": [
+            {
+              "id": "d5-1",
+              "time": "09:30 – 11:30",
+              "title": "Closing Ceremony & Regional Declaration",
+              "type": "plenary",
+              "location": "Main Plenary Hall",
+              "description": "Official closing assembly: reflection on congress outcomes, presentation of the regional declaration, and ceremonial handover.",
+              "dressCode": "Smart Casual"
+            },
+            {
+              "id": "d5-2",
+              "time": "12:00 – 13:30",
+              "title": "Farewell Luncheon",
+              "type": "social",
+              "location": "Dining Hall & Terraces",
+              "description": "Final gathering for delegates to celebrate congress accomplishments and say farewell to European colleagues."
+            },
+            {
+              "id": "d5-3",
+              "time": "14:00 – 20:00",
+              "title": "Official Check-Out & Airport Transfers to AYT",
+              "type": "logistics",
+              "location": "Lobby & Transit Bays",
+              "description": "Coordinated delegate check-out and scheduled transfer departures to Antalya Airport (AYT) for international flights."
+            }
+          ]
+        }
+      ]
+    },
+    "evenings": {
+      "eyebrow": "Evenings & Culture",
+      "title": "Evenings",
+      "description": "Three nights to remember.",
+      "dressCodeLabel": "Dress Code:",
+      "items": [
+        {
+          "title": "Welcome dinner",
+          "tag": "Day 1 Evening",
+          "dress": "Smart Casual",
+          "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
+          "desc": "Dinner on the first night to meet everyone."
+        },
+        {
+          "title": "Global Village",
+          "tag": "Day 2 Evening",
+          "dress": "National dress",
+          "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
+          "desc": "Countries share their food, music and culture."
+        },
+        {
+          "title": "Turkish Night gala",
+          "tag": "Day 4 Evening",
+          "dress": "Formal or traditional",
+          "image": "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=800&q=80",
+          "desc": "The big formal night with Turkish food and awards."
+        }
+      ]
+    }
+  },
+  "exploreAntalya": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1654162201760-2c4383cbde3c?auto=format&fit=crop&w=2400&q=80",
+      "imageAlt": "Rooftops of Kaleiçi, the historic old town of Antalya",
+      "eyebrow": "The host city",
+      "title": "Antalya",
+      "intro": "Sea, mountains and an old town. Here is what to see and eat."
+    },
+    "tabs": {
+      "attractions": "Places",
+      "food": "Food",
+      "phrases": "Words",
+      "map": "Map",
+      "weather": "Weather"
+    },
+    "attractions": {
+      "eyebrow": "Turkish Riviera Heritage",
+      "title": "Places to see",
+      "description": "Six places you shouldn't miss.",
+      "notice": "",
+      "tipLabel": "Delegate Recommendation:",
+      "items": [
+        {
+          "name": "Kaleiçi Old Town",
+          "category": "Historic Walled Quarter",
+          "period": "Roman, Seljuk & Ottoman",
+          "image": "https://images.unsplash.com/photo-1654162148114-a04db0a49616?auto=format&fit=crop&w=800&q=80",
+          "description": "The old town by the harbour. Narrow streets and old houses.",
+          "tips": "",
+          "area": "Muratpaşa / Old Town"
+        },
+        {
+          "name": "Düden Waterfalls",
+          "category": "Natural Wonder",
+          "period": "Timeless Coastal Geology",
+          "image": "https://images.unsplash.com/photo-1585473568361-b289de1eaa6f?auto=format&fit=crop&w=800&q=80",
+          "description": "A river that falls straight into the sea.",
+          "tips": "",
+          "area": "Lara Coastal Park"
+        },
+        {
+          "name": "Konyaaltı Beach",
+          "category": "Mediterranean Shoreline",
+          "period": "Coastal Boulevard",
+          "image": "https://images.unsplash.com/photo-1749972578233-ea3cf89b18fb?auto=format&fit=crop&w=800&q=80",
+          "description": "A long beach with mountains behind it.",
+          "tips": "",
+          "area": "Konyaaltı"
+        },
+        {
+          "name": "Aspendos Theatre",
+          "category": "Classical Antiquity",
+          "period": "Roman (155 AD)",
+          "image": "https://images.unsplash.com/photo-1674715577456-49ae7a6945a8?auto=format&fit=crop&w=800&q=80",
+          "description": "A Roman theatre, almost 2,000 years old.",
+          "tips": "",
+          "area": "Serik / Greater Antalya"
+        },
+        {
+          "name": "Hadrian's Gate",
+          "category": "Monumental Gateway",
+          "period": "Roman (130 AD)",
+          "image": "https://images.unsplash.com/photo-1722501099327-45fd785485ce?auto=format&fit=crop&w=800&q=80",
+          "description": "A Roman marble gate into the old town.",
+          "tips": "",
+          "area": "City Center Entrance"
+        },
+        {
+          "name": "Archaeology Museum",
+          "category": "World-Class Museum",
+          "period": "Pamphylian, Lycian & Roman",
+          "image": "https://images.unsplash.com/photo-1663574628392-4046c9b940da?auto=format&fit=crop&w=800&q=80",
+          "description": "Roman statues and ancient treasures.",
+          "tips": "",
+          "area": "Bahçelievler"
+        }
+      ]
+    },
+    "food": {
+      "eyebrow": "Culinary Heritage",
+      "title": "What to eat",
+      "description": "Try these while you are here.",
+      "items": [
+        {
+          "name": "Piyaz",
+          "desc": "White beans with tahini and lemon.",
+          "category": "Signature Regional Dish"
+        },
+        {
+          "name": "Grilled fish",
+          "desc": "Sea bass or sea bream with olive oil.",
+          "category": "Mediterranean Seafood"
+        },
+        {
+          "name": "Orange jam",
+          "desc": "Sweet citrus jam for breakfast.",
+          "category": "Breakfast Specialty"
+        },
+        {
+          "name": "Turkish breakfast",
+          "desc": "Cheese, olives, tomatoes, honey and tea.",
+          "category": "Morning Experience"
+        },
+        {
+          "name": "Burnt ice cream",
+          "desc": "Goat milk ice cream with a caramel taste.",
+          "category": "Traditional Sweet"
+        },
+        {
+          "name": "Tea by the harbour",
+          "desc": "Tea in small glasses, looking at the boats.",
+          "category": "Beverages"
+        }
+      ],
+      "etiquetteTitle": "Good to know",
+      "etiquette": [
+        "Say *“Afiyet olsun”* before eating.",
+        "Tea after a meal is often free.",
+        "Tip about 10% in restaurants."
+      ]
+    },
+    "phrases": {
+      "eyebrow": "Language Essentials",
+      "title": "Useful words",
+      "description": "Locals love it when you try.",
+      "pronunciationLabel": "Pronunciation:",
+      "items": [
+        {
+          "tr": "Merhaba",
+          "en": "Hello",
+          "pronunciation": "mehr-hah-bah"
+        },
+        {
+          "tr": "Günaydın",
+          "en": "Good morning",
+          "pronunciation": "goo-nahy-duhn"
+        },
+        {
+          "tr": "Teşekkür ederim",
+          "en": "Thank you",
+          "pronunciation": "teh-shek-kur eh-deh-reem"
+        },
+        {
+          "tr": "Sağol / Sağolun",
+          "en": "Thanks / Thank you (polite)",
+          "pronunciation": "sah-ol / sah-ol-oon"
+        },
+        {
+          "tr": "Lütfen",
+          "en": "Please",
+          "pronunciation": "loot-fehn"
+        },
+        {
+          "tr": "Evet / Hayır",
+          "en": "Yes / No",
+          "pronunciation": "eh-vet / hah-yuhr"
+        },
+        {
+          "tr": "Ne kadar?",
+          "en": "How much?",
+          "pronunciation": "neh kah-dahr"
+        },
+        {
+          "tr": "Hesap, lütfen",
+          "en": "The bill, please",
+          "pronunciation": "heh-sahp loot-fehn"
+        },
+        {
+          "tr": "Afiyet olsun",
+          "en": "Bon appétit / Enjoy your meal",
+          "pronunciation": "ah-fee-yet ohl-soon"
+        },
+        {
+          "tr": "Kolay gelsin",
+          "en": "May it be easy (courtesy greeting)",
+          "pronunciation": "koh-ly gehl-sin"
+        }
+      ]
+    },
+    "map": {
+      "eyebrow": "Key Locations",
+      "title": "Where things are",
+      "description": "The main places for the congress.",
+      "locations": [
+        {
+          "id": "hotel",
+          "name": "Congress Hotel Resort",
+          "description": "To be announced.",
+          "category": "accommodation",
+          "address": "Antalya Coastal Zone, Türkiye",
+          "mapUrl": "https://maps.google.com/?q=Antalya+Turkey",
+          "placeholder": true
+        },
+        {
+          "id": "venue",
+          "name": "Congress Plenary Venue",
+          "description": "To be announced.",
+          "category": "venue",
+          "address": "Antalya, Türkiye",
+          "mapUrl": "https://maps.google.com/?q=Antalya+Turkey",
+          "placeholder": true
+        },
+        {
+          "id": "ayt-airport",
+          "name": "Antalya Airport (AYT)",
+          "description": "Where you land.",
+          "category": "transport",
+          "address": "Yeşilköy, Antalya Havalimanı, Muratpaşa/Antalya",
+          "mapUrl": "https://maps.google.com/?q=Antalya+Airport+AYT",
+          "placeholder": false
+        },
+        {
+          "id": "kaleici",
+          "name": "Kaleiçi Old Town",
+          "description": "The old town and harbour.",
+          "category": "attraction",
+          "address": "Selçuk, Muratpaşa/Antalya",
+          "mapUrl": "https://maps.google.com/?q=Kaleici+Antalya",
+          "placeholder": false
+        },
+        {
+          "id": "duden-waterfalls",
+          "name": "Lower Düden Waterfalls",
+          "description": "Waterfall into the sea.",
+          "category": "attraction",
+          "address": "Çağlayan, Muratpaşa/Antalya",
+          "mapUrl": "https://maps.google.com/?q=Duden+Waterfalls+Antalya",
+          "placeholder": false
+        },
+        {
+          "id": "aspendos",
+          "name": "Aspendos Theatre",
+          "description": "Roman theatre.",
+          "category": "attraction",
+          "address": "Serik, Antalya",
+          "mapUrl": "https://maps.google.com/?q=Aspendos+Antalya",
+          "placeholder": false
+        }
+      ],
+      "routingTitle": "Directions",
+      "routingText": "Hotel and venue directions will appear here once they are confirmed.",
+      "overviewTitle": "Antalya",
+      "overviewText": "More pins coming soon."
+    },
+    "weather": {
+      "eyebrow": "Climate & Packing",
+      "title": "Weather",
+      "description": "Sunny and mild during the congress.",
+      "notice": "",
+      "items": [
+        {
+          "season": "During the congress",
+          "temp": "18°C – 23°C",
+          "notes": "Sunny. Bring a light jacket for the evening."
+        }
+      ]
+    }
+  },
+  "gallery": {
+    "eyebrow": "Photographs",
+    "title": "Past congresses and the coast ahead",
+    "intro": "Moments from earlier regional conferences, and the places in Antalya you will see in March.",
+    "notice": "Antalya photos show the real places. Conference photos are placeholders until we have our own from EUROXPRO'27.",
+    "filterAll": "All",
+    "filterConferences": "Conferences",
+    "filterAntalya": "Antalya",
+    "showMoreButton": "Show more photos",
+    "items": [
+      {
+        "id": "gal-hist-1",
+        "title": "Plenary Assembly & Regional Alignment",
+        "category": "conferences",
+        "yearOrArea": "EUROXPRO 2026",
+        "location": "Greece",
+        "caption": "Plenary hall during the 2026 edition in Greece, convening over 500 young leaders under 'United in Exchanges'.",
+        "image": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-2",
+        "title": "Cross-Cultural Collaboration & Networking",
+        "category": "conferences",
+        "yearOrArea": "EUROXPRO 2025",
+        "location": "Rimini, Italy",
+        "caption": "Delegates from across 50+ countries collaborating during parallel breakout tracks in Rimini, Italy.",
+        "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-3",
+        "title": "Global Leadership Development & Teamwork",
+        "category": "conferences",
+        "yearOrArea": "EUROXPRO 2024",
+        "location": "Alanya, Türkiye",
+        "caption": "Participants engaged in intensive leadership simulation exercises on the Turkish Mediterranean coast in 2024.",
+        "image": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-4",
+        "title": "Regional Governance & Legislative Assembly",
+        "category": "conferences",
+        "yearOrArea": "Archival Assembly",
+        "location": "AIESEC in Europe",
+        "caption": "National governing boards (Member Committees) deliberating regional legislation, policies, and collaborative motions.",
+        "image": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-5",
+        "title": "Global Village & Cultural Unity",
+        "category": "conferences",
+        "yearOrArea": "Cultural Festival",
+        "location": "AIESEC Global Village",
+        "caption": "The celebrated Global Village evening where delegations showcase national customs, culinary dishes, and traditional attire.",
+        "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-6",
+        "title": "Delegate Accreditation & Welcome Desks",
+        "category": "conferences",
+        "yearOrArea": "Conference Logistics",
+        "location": "Arrival Operations",
+        "caption": "Volunteers and organizing team members distributing conference credentials, badges, and delegate kits.",
+        "image": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-7",
+        "title": "Keynote Symposia & External Perspectives",
+        "category": "conferences",
+        "yearOrArea": "Plenary Forum",
+        "location": "Main Stage",
+        "caption": "Inspiring keynote speakers addressing youth delegates on global geopolitical trends and cross-border innovation.",
+        "image": "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-hist-8",
+        "title": "Multicultural Youth Community & Leadership",
+        "category": "conferences",
+        "yearOrArea": "Youth Leadership",
+        "location": "European Network",
+        "caption": "A dynamic, diverse generation of young leaders building lifelong cross-border connections and partnerships.",
+        "image": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": true
+      },
+      {
+        "id": "gal-ayt-1",
+        "title": "Kaleiçi & the Ancient Roman Harbor",
+        "category": "antalya",
+        "yearOrArea": "Old Town Heritage",
+        "location": "Kaleiçi, Antalya",
+        "caption": "Traditional boats moored in the 2nd-century BC Roman harbor beneath the walls of Kaleiçi.",
+        "image": "https://images.unsplash.com/photo-1654162115137-4f083a2ac627?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-2",
+        "title": "Lower Düden Waterfall",
+        "category": "antalya",
+        "yearOrArea": "Natural Landmark",
+        "location": "Lara, Antalya",
+        "caption": "The Düden River plunging over coastal cliffs straight into the Mediterranean, often with a rainbow in the spray.",
+        "image": "https://images.unsplash.com/photo-1673011732639-c717f5650456?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-3",
+        "title": "Old Harbor & Taurus Mountains",
+        "category": "antalya",
+        "yearOrArea": "Coastal Horizon",
+        "location": "Antalya Bay",
+        "caption": "Antalya's historic harbor with the Taurus (Beydağları) range rising across the bay.",
+        "image": "https://images.unsplash.com/photo-1768123678872-b6a826b7bac5?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-4",
+        "title": "Aspendos Roman Theatre",
+        "category": "antalya",
+        "yearOrArea": "Classical Antiquity",
+        "location": "Serik, Antalya",
+        "caption": "The best-preserved Roman theatre in the Mediterranean, still used for concerts today.",
+        "image": "https://images.unsplash.com/photo-1674715577456-49ae7a6945a8?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-5",
+        "title": "Kaleiçi Clock Tower & Old Town",
+        "category": "antalya",
+        "yearOrArea": "Kaleiçi Architecture",
+        "location": "Muratpaşa, Antalya",
+        "caption": "The historic clock tower at the entrance to Kaleiçi's lanes of Ottoman-era houses.",
+        "image": "https://images.unsplash.com/photo-1654162148114-a04db0a49616?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-6",
+        "title": "Hadrian's Gate",
+        "category": "antalya",
+        "yearOrArea": "Roman Monument",
+        "location": "Old Town, Antalya",
+        "caption": "The triple-arched marble gate built in 130 AD for Emperor Hadrian's visit, the threshold of the old town.",
+        "image": "https://images.unsplash.com/photo-1722501099327-45fd785485ce?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-7",
+        "title": "Antalya Archaeological Museum",
+        "category": "antalya",
+        "yearOrArea": "World-Class Museum",
+        "location": "Konyaaltı, Antalya",
+        "caption": "Home to statues from Perge and finds spanning the Bronze Age to the Roman era.",
+        "image": "https://images.unsplash.com/photo-1663574628392-4046c9b940da?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      },
+      {
+        "id": "gal-ayt-8",
+        "title": "Ancient City of Perge",
+        "category": "antalya",
+        "yearOrArea": "Pamphylian Heritage",
+        "location": "Aksu, Antalya",
+        "caption": "Colonnaded streets and ruins of the ancient Pamphylian city of Perge, just outside Antalya.",
+        "image": "https://images.unsplash.com/photo-1753955100890-f31c6dcd54ae?auto=format&fit=crop&w=1200&q=80",
+        "isHistorical": false
+      }
+    ]
+  },
+  "previousEditions": {
+    "eyebrow": "Earlier editions",
+    "title": "Where EUROXPRO has been",
+    "intro": "Each year a different country hosts. Here is what we know about the last three.",
+    "disclaimer": "Figures and themes come from publicly shared information about past editions. They describe those conferences only and are not targets or confirmed numbers for EUROXPRO'27.",
+    "items": [
+      {
+        "year": 2026,
+        "location": "Greece",
+        "country": "Greece",
+        "delegatesMetric": "500+ Young Leaders",
+        "delegatesCount": 500,
+        "partnersCount": 6,
+        "theme": "United in Exchanges",
+        "summary": "More than 500 young leaders and at least six partner organisations met in Greece under the theme 'United in Exchanges', with a focus on cross-border mobility.",
+        "highlights": [
+          "500+ delegates from across Europe",
+          "6+ partner organisations",
+          "Keynotes on growing international exchange"
+        ],
+        "image": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "year": 2025,
+        "location": "Rimini",
+        "country": "Italy",
+        "delegatesMetric": "380+ Delegates",
+        "delegatesCount": 380,
+        "countriesCount": 50,
+        "theme": "European Leadership Assembly",
+        "summary": "Over 380 delegates from 50+ countries met on the Adriatic coast in Rimini. Sessions covered keeping organisations healthy, leading across cultures and aligning national committees.",
+        "highlights": [
+          "380+ delegates",
+          "50+ countries represented",
+          "Functional tracks and plenaries"
+        ],
+        "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        "year": 2024,
+        "location": "Alanya",
+        "country": "Türkiye",
+        "delegatesMetric": "300+ Participants",
+        "delegatesCount": 300,
+        "theme": "Mediterranean Convergence",
+        "summary": "About 300 participants came to Alanya, just along the coast from Antalya, to work on local committee growth, membership and regional cooperation.",
+        "highlights": [
+          "300+ participants on the Mediterranean coast",
+          "Closer collaboration across AIESEC in Europe",
+          "Turkish hospitality, a year before Antalya"
+        ],
+        "image": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=80"
+      }
+    ]
+  },
+  "partners": {
+    "eyebrow": "Partners",
+    "title": "Want to partner with us?",
+    "intro": "Meet student leaders from all over Europe.",
+    "statusBadge": "Partners announced soon",
+    "statusTitle": "2027 partners are being confirmed",
+    "statusText": "We will list them here soon.",
+    "buttonText": "Talk to us",
+    "items": [
+      {
+        "title": "Meet leaders",
+        "desc": "Get to know leaders from 50+ countries."
+      },
+      {
+        "title": "Run a session",
+        "desc": "Host a workshop or talk."
+      },
+      {
+        "title": "Support exchanges",
+        "desc": "Help more young people go abroad."
+      }
+    ]
+  },
+  "team": {
+    "hero": {
+      "eyebrow": "Organizing Committee",
+      "title": "CC Delight",
+      "intro": "The team getting EUROXPRO'27 ready."
+    },
+    "notice": "",
+    "comingSoonLabel": "Announcing soon",
+    "members": [
+      {
+        "name": "Dilan Duran",
+        "role": "CCP",
+        "department": "President",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Elif Kurnaz",
+        "role": "CCVP IT",
+        "department": "IT",
+        "bio": "",
+        "image": "/uploads/img-9772-mwuqqrxq.webp",
+        "email": "elifkurnaz@aiesec.org.tr",
+        "phone": "",
+        "linkedin": "https://www.linkedin.com/in/elif-kurnaz/",
+        "instagram": "@elifkurnaz06"
+      },
+      {
+        "name": "Egemen Canpolat Kaya",
+        "role": "CCVP Finance",
+        "department": "Finance",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Berfin Türkü Dağlı",
+        "role": "CCVP DXP",
+        "department": "DXP",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Melek Yaren Akman",
+        "role": "CCVP DXP",
+        "department": "DXP",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Yağmur Duman",
+        "role": "CCVP DXP",
+        "department": "DXP",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Çağsel Şentürk",
+        "role": "CCVP Logistics",
+        "department": "Logistics",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Gül Sıla Top",
+        "role": "CCVP Logistics",
+        "department": "Logistics",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Mehmet Ali Daşgın",
+        "role": "CCVP PD/PR",
+        "department": "PD",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Ece Menekşe",
+        "role": "CCVP Sales",
+        "department": "Sales",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Esra Karatepe",
+        "role": "CCVP PD/PR",
+        "department": "PR",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      {
+        "name": "Emre Sağıroğlu",
+        "role": "CCVP Marketing",
+        "department": "Marketing",
+        "bio": "",
+        "image": "",
+        "email": "",
+        "phone": "",
+        "linkedin": "",
+        "instagram": ""
+      }
+    ],
+    "contactTitle": "Want to reach us?",
+    "contactText": "We are happy to help.",
+    "contactButton": "Contact us"
+  },
+  "faq": {
+    "hero": {
+      "eyebrow": "Delegate Knowledge Base",
+      "title": "Questions",
+      "intro": "Short answers about travel, hotel, visa and the congress."
+    },
+    "travel": {
+      "eyebrow": "Travel Essentials",
+      "title": "The basics",
+      "intro": "",
+      "items": [
+        {
+          "title": "Antalya Airport (AYT)",
+          "text": "Fly to **Antalya Airport (AYT)**. We meet you at arrivals on **31 March**.",
+          "linkText": "Airport",
+          "link": "/delegate-guide#airports-transit"
+        },
+        {
+          "title": "Hotel",
+          "text": "Everyone stays at the **congress hotel**. Details coming soon.",
+          "linkText": "Hotel",
+          "link": "/delegate-guide#accommodation"
+        },
+        {
+          "title": "Visa",
+          "text": "Some passports need an **e-Visa**. It only takes a few minutes online.",
+          "linkText": "e-Visa site",
+          "link": "https://www.evisa.gov.tr/en/"
+        }
+      ]
+    },
+    "categories": [
+      {
+        "id": "registration",
+        "label": "Registration",
+        "items": [
+          {
+            "id": "reg-1",
+            "question": "How do I register for EUROXPRO'27?",
+            "answer": "We will share the sign-up link here and on social media soon."
+          },
+          {
+            "id": "reg-2",
+            "question": "What is the registration fee?",
+            "answer": "Not announced yet. It will come with registration."
+          },
+          {
+            "id": "reg-3",
+            "question": "Is there a deadline for registration?",
+            "answer": "Dates come with registration. Places are limited, so sign up early."
+          },
+          {
+            "id": "reg-4",
+            "question": "Can I cancel or transfer my registration?",
+            "answer": "The rules come with registration. Questions? Email contact@euroxpro27.com."
+          }
+        ]
+      },
+      {
+        "id": "travel-visas",
+        "label": "Travel & Visas",
+        "items": [
+          {
+            "id": "tv-1",
+            "question": "Do I need a visa to enter Türkiye?",
+            "answer": "It depends on your passport. Check evisa.gov.tr. Many people can get an e-Visa online in minutes."
+          },
+          {
+            "id": "tv-2",
+            "question": "How do I get from Antalya Airport (AYT) to the hotel?",
+            "answer": "We meet you at the airport on 31 March and take you to the hotel. Trams, buses and taxis are there too."
+          },
+          {
+            "id": "tv-3",
+            "question": "Which airport should I fly into?",
+            "answer": "Antalya Airport (AYT). Many direct flights, or change in Istanbul."
+          },
+          {
+            "id": "tv-4",
+            "question": "What documents do I need to bring?",
+            "answer": "Passport (valid 6+ months), visa if needed, registration confirmation and travel insurance."
+          }
+        ]
+      },
+      {
+        "id": "accommodation",
+        "label": "Accommodation",
+        "items": [
+          {
+            "id": "acc-1",
+            "question": "Where will delegates be staying in Antalya?",
+            "answer": "At the congress hotel. We will share the name soon."
+          },
+          {
+            "id": "acc-2",
+            "question": "Is accommodation included in the registration fee?",
+            "answer": "We will tell you before registration opens."
+          },
+          {
+            "id": "acc-3",
+            "question": "Can I arrange my own accommodation?",
+            "answer": "We recommend the congress hotel. Special needs? Write to us."
+          }
+        ]
+      },
+      {
+        "id": "transportation",
+        "label": "Transportation",
+        "items": [
+          {
+            "id": "tr-1",
+            "question": "How do I get around Antalya?",
+            "answer": "Tram, buses and taxis. Pay with an AntalyaKart or a contactless card."
+          },
+          {
+            "id": "tr-2",
+            "question": "What is an AntalyaKart?",
+            "answer": "Antalya's travel card for trams and buses. A bank card works too."
+          },
+          {
+            "id": "tr-3",
+            "question": "Will there be transfers between the hotel and venue?",
+            "answer": "Yes, we arrange all group transfers."
+          }
+        ]
+      },
+      {
+        "id": "payments",
+        "label": "Payments & Fees",
+        "items": [
+          {
+            "id": "pay-1",
+            "question": "What currency is used in Türkiye?",
+            "answer": "Turkish Lira (₺). Cards work almost everywhere."
+          },
+          {
+            "id": "pay-2",
+            "question": "Can I pay by card in Antalya?",
+            "answer": "Yes, Visa and Mastercard. Tell your bank you are travelling."
+          },
+          {
+            "id": "pay-3",
+            "question": "Where can I exchange currency?",
+            "answer": "Exchange offices (Döviz) and bank ATMs are everywhere."
+          }
+        ]
+      },
+      {
+        "id": "schedule",
+        "label": "Congress Schedule",
+        "items": [
+          {
+            "id": "sch-1",
+            "question": "What are the confirmed congress dates?",
+            "answer": "31 March – 4 April 2027, in Antalya."
+          },
+          {
+            "id": "sch-4",
+            "question": "When will the full agenda be published?",
+            "answer": "Soon. We will post it on the Congress page and in News."
+          }
+        ]
+      },
+      {
+        "id": "merch",
+        "label": "Merchandise",
+        "items": [
+          {
+            "id": "merch-1",
+            "question": "When will the merch collection be available?",
+            "answer": "It is still being made. You can tell us what you like on the Merch page."
+          },
+          {
+            "id": "merch-2",
+            "question": "Can I order merch before the congress?",
+            "answer": "Not yet. Nothing is charged right now."
+          },
+          {
+            "id": "merch-3",
+            "question": "Will merch be available at the congress?",
+            "answer": "Yes, some items will be there."
+          }
+        ]
+      },
+      {
+        "id": "food-dietary",
+        "label": "Food & Dietary",
+        "items": [
+          {
+            "id": "fd-1",
+            "question": "Are meals included?",
+            "answer": "We will tell you when registration opens."
+          },
+          {
+            "id": "fd-2",
+            "question": "How do I communicate dietary restrictions?",
+            "answer": "Tell us during registration: allergies, halal, vegetarian, vegan or gluten-free."
+          },
+          {
+            "id": "fd-3",
+            "question": "Is food halal in Antalya?",
+            "answer": "Yes, halal is standard in Türkiye. Vegetarian and vegan food is easy to find."
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "label": "Safety & Emergencies",
+        "items": [
+          {
+            "id": "safe-1",
+            "question": "What is the emergency number in Türkiye?",
+            "answer": "112, free and 24/7. English is spoken."
+          },
+          {
+            "id": "safe-2",
+            "question": "Is Antalya safe for international visitors?",
+            "answer": "Yes, very. Millions of visitors come every year, and we are there to help."
+          },
+          {
+            "id": "safe-3",
+            "question": "Who do I contact if I have an emergency during the congress?",
+            "answer": "Call 112. We will also give you our 24/7 phone number at check-in."
+          },
+          {
+            "id": "safe-4",
+            "question": "Should I get travel insurance?",
+            "answer": "Yes, we strongly recommend it."
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "label": "Contact & Support",
+        "items": [
+          {
+            "id": "cont-1",
+            "question": "How do I contact the Organizing Committee?",
+            "answer": "Use the Contact page or email contact@euroxpro27.com. We reply within 2–3 days."
+          },
+          {
+            "id": "cont-2",
+            "question": "I didn't find my answer here. What should I do?",
+            "answer": "Write to us on the Contact page. We are happy to help."
+          }
+        ]
+      }
+    ],
+    "searchPlaceholder": "Search questions...",
+    "allLabel": "All",
+    "emptyTitle": "No matching questions found.",
+    "emptyText": "Try a different search term or contact us directly.",
+    "ctaTitle": "Still have questions?",
+    "ctaText": "We are happy to help.",
+    "ctaButton": "Get in Touch"
+  }
+}

@@ -1,0 +1,117 @@
+"use client";
+
+import { useState } from "react";
+import { Clock, MapPin, User, Coffee, Users, Presentation, PartyPopper, Truck } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { ScheduleDay, ScheduleSession } from "@/lib/types";
+
+const sessionTypeConfig = {
+  plenary: { icon: Presentation, color: "text-blue-400", bg: "bg-blue-500/10", label: "Plenary" },
+  workshop: { icon: Users, color: "text-green-400", bg: "bg-green-500/10", label: "Workshop" },
+  networking: { icon: Users, color: "text-purple-400", bg: "bg-purple-500/10", label: "Networking" },
+  social: { icon: PartyPopper, color: "text-[#E0647D]", bg: "bg-[#7D1A30]/20", label: "Social" },
+  break: { icon: Coffee, color: "text-amber-400", bg: "bg-amber-500/10", label: "Break" },
+  logistics: { icon: Truck, color: "text-[#B8A69C]", bg: "bg-white/5", label: "Logistics" },
+};
+
+function SessionCard({ session }: { session: ScheduleSession }) {
+  const config = sessionTypeConfig[session.type] || sessionTypeConfig.plenary;
+  const Icon = config.icon;
+  return (
+    <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 py-5 border-b border-[#3A2A2A] last:border-0">
+      <div className="sm:w-32 flex-shrink-0">
+        <span className="text-[#B8A69C] text-sm">{session.time}</span>
+        {session.endTime && (
+          <span className="block text-[#B8A69C]/50 text-xs">{session.endTime}</span>
+        )}
+      </div>
+      <div className="flex gap-3 sm:gap-4 flex-1 min-w-0">
+        <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5", config.bg)}>
+          <Icon size={14} className={config.color} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <h4 className="text-white font-medium leading-snug">{session.title}</h4>
+            <span className={cn("text-xs px-2 py-0.5 rounded-xl flex-shrink-0", config.bg, config.color)}>
+              {config.label}
+            </span>
+          </div>
+          {session.description && (
+            <p className="text-[#B8A69C] text-sm mt-2 leading-relaxed">{session.description}</p>
+          )}
+          <div className="flex flex-wrap items-center gap-3 mt-2">
+            {session.location && (
+              <span className="flex items-center gap-1 text-[#B8A69C] text-xs">
+                <MapPin size={11} /> {session.location}
+              </span>
+            )}
+            {session.speaker && (
+              <span className="flex items-center gap-1 text-[#B8A69C] text-xs">
+                <User size={11} /> {session.speaker}
+              </span>
+            )}
+            {session.dressCode && (
+              <span className="text-xs text-[#E0647D] font-medium">
+                Dress: {session.dressCode}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CongressSchedule({ days }: { days: ScheduleDay[] }) {
+  const [activeDay, setActiveDay] = useState(0);
+  const currentDay = days[activeDay];
+
+  return (
+    <div>
+      {/* Day Tabs */}
+      <div className="flex flex-wrap gap-2 mb-8">
+        {days.map((day, index) => (
+          <button
+            key={day.day}
+            onClick={() => setActiveDay(index)}
+            className={cn(
+              "px-5 py-2.5 text-sm font-medium rounded-xl transition-all duration-200",
+              activeDay === index
+                ? "bg-[#7D1A30] text-white"
+                : "bg-[#1F1415] text-[#B8A69C] hover:text-white border border-[#3A2A2A]"
+            )}
+          >
+            <span className="block text-xs font-normal opacity-70">Day {day.day}</span>
+            {day.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Day Content */}
+      {currentDay && (
+        <div className="bg-[#1F1415] border border-[#3A2A2A] rounded-xl p-4 sm:p-8">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#3A2A2A]">
+            <div>
+              <span className="text-[11px] text-[#E0647D] block mb-1">
+                Day {currentDay.day} Focus
+              </span>
+              <h3 className="font-serif-title text-white text-2xl font-normal">{currentDay.label}</h3>
+              <p className="text-[#B8A69C] text-xs mt-1">{currentDay.date}</p>
+            </div>
+            <Clock size={18} className="text-[#E0647D]" />
+          </div>
+          <div>
+            {currentDay.sessions.map((session) => (
+              <SessionCard key={session.id} session={session} />
+            ))}
+          </div>
+
+          <div className="mt-8 pt-4 border-t border-[#3A2A2A] flex items-center justify-between text-[11px] text-[#8C7A72]">
+            <span>Times and flow subject to minor operational adjustments</span>
+            <span className="text-[#B8A69C]">Antalya Local Time (UTC+3)</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
