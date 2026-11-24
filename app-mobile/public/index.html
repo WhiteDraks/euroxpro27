@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Bump when headers in vercel.json change: browsers revalidate this page with 304 and keep the old CSP otherwise. -->
+    <meta name="app-version" content="13" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>EUROXPRO'27</title>
+    <meta name="description" content="EUROXPRO'27 delegate app: live agenda, map and chat with automatic translation." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="EXPRO'27" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/admin.css" />
+    <script src="/theme-init.js"></script>
+    <script type="module" src="/app.js"></script>
+    <!-- Fetch app.js's imports in parallel instead of one after another. -->
+    <link rel="modulepreload" href="/i18n.js" />
+    <link rel="modulepreload" href="/admin.js" />
+    <link rel="modulepreload" href="/secure.js" />
+    <link rel="modulepreload" href="/places.js" />
+    <link rel="modulepreload" href="/countries.js" />
+    <link rel="modulepreload" href="/kvkk.js" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="splash">
+        <div class="wordmark" aria-label="EUROXPRO'27"><span>EURO</span><span class="x">X</span><span>PRO</span><span class="yr">’27</span></div>
+        <p class="splash-msg" id="splash-msg" hidden></p>
+      </div>
+    </div>
+    <noscript>EUROXPRO'27 needs JavaScript.</noscript>
+  </body>
+</html>
