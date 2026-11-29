@@ -45,6 +45,7 @@ lib/mail.js      Sign-up and approval e-mails (Resend or SMTP, no packages)
 lib/security.js  Two-step sign-in codes (TOTP) and the Turnstile bot check
 public/secure.js Two-step set-up, block / report and bot-check screens
 scripts/load-test.mjs  Virtual delegates for load testing
+scripts/capacity-wave.mjs  Live read-only capacity waves (Actions > Capacity test; results in docs/capacity-test-2026-11-29.md)
 lib/agenda-seed.js The first agenda (taken from the website's draft programme)
 dev-server.js    Local testing, or running on any Node host
 ```
