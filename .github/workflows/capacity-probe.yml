@@ -1,0 +1,19 @@
+# One-off probe next to the capacity test: is the app's database answering,
+# how fast, and which regions serve the site and the app.
+name: Capacity probe
+on:
+  push:
+    branches: [claude/project-thread-ba89ms]
+    paths: [".github/workflows/capacity-probe.yml"]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          for u in https://app-mobile-murex.vercel.app/api/health/check https://app-mobile-murex.vercel.app/api/health https://euroxpro27.vercel.app/api/league https://euroxpro27.vercel.app/; do
+            echo "== $u"
+            curl -sS -o /tmp/b -D - --max-time 30 -w "time_total=%{time_total}s\n" "$u" | grep -iE "^(HTTP|x-vercel-id|x-vercel-cache|age|time_total)" || true
+            case "$u" in *health*) head -c 600 /tmp/b; echo;; esac
+          done
