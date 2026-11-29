@@ -1,11 +1,8 @@
 # One-off live capacity test (2026-11-29): waves of simultaneous read-only
 # requests from 10 runners at once. No accounts, no writes, no test data.
-# Runs only on this branch; see app-mobile/scripts/capacity-wave.mjs.
+# Run it by hand from Actions; see app-mobile/scripts/capacity-wave.mjs.
 name: Capacity test
 on:
-  push:
-    branches: [claude/project-thread-ba89ms]
-    paths: [".github/workflows/capacity-test.yml", ".github/capacity/**"]
   workflow_dispatch:
 jobs:
   clock:
