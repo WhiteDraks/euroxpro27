@@ -1,0 +1,43 @@
+# One-off live capacity test (2026-11-29): waves of simultaneous read-only
+# requests from 10 runners at once. No accounts, no writes, no test data.
+# Run it by hand from Actions; see app-mobile/scripts/capacity-wave.mjs.
+name: Capacity test
+on:
+  workflow_dispatch:
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    outputs:
+      start: ${{ steps.t.outputs.start }}
+    steps:
+      - id: t
+        run: echo "start=$(( $(date +%s%3N) + 150000 ))" >> "$GITHUB_OUTPUT"
+  wave:
+    needs: clock
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: nproc; ulimit -n 65536 || true
+      - run: node app-mobile/scripts/capacity-wave.mjs --plan .github/capacity/plan.json --shard ${{ matrix.shard }} --shards 10 --start ${{ needs.clock.outputs.start }} --out shard-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+  summary:
+    needs: wave
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+      - run: node app-mobile/scripts/capacity-wave.mjs --merge shards --summary "$GITHUB_STEP_SUMMARY"

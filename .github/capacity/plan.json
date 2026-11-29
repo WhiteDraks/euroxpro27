@@ -1,0 +1,12 @@
+{
+  "gapMs": 4000,
+  "waves": 3,
+  "levelPauseMs": 6000,
+  "targets": [
+    { "name": "site home", "url": "https://euroxpro27.vercel.app/", "levels": [100, 500, 1000, 2500, 5000] },
+    { "name": "site leaderboard page", "url": "https://euroxpro27.vercel.app/approvals", "levels": [100, 500, 1000, 2500, 5000] },
+    { "name": "site leaderboard api", "url": "https://euroxpro27.vercel.app/api/league", "levels": [100, 500, 1000, 2500] },
+    { "name": "app leaderboard api", "url": "https://app-mobile-murex.vercel.app/api/approvals", "levels": [100, 500, 1000, 2500] },
+    { "name": "app function (no db)", "url": "https://app-mobile-murex.vercel.app/api/health", "levels": [100, 500, 1000] }
+  ]
+}
