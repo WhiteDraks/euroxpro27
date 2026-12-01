@@ -14,11 +14,11 @@ export function PartnersSection() {
           <div>
             {text.eyebrow && <p className="kicker mb-3">{text.eyebrow}</p>}
             <h2 className="text-3xl sm:text-4xl">{text.title}</h2>
-            <p className="mt-2 text-lg text-[#D6C8BC]">{text.intro}</p>
+            <p className="mt-2 text-lg text-[#D4C4B3]">{text.intro}</p>
           </div>
           <Link
             href="/contact?topic=partnerships"
-            className="sheen self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-[#7D1A30] text-white font-semibold px-6 h-12 whitespace-nowrap hover:bg-[#A3304A] transition-colors"
+            className="sheen self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-[#720000] text-white font-semibold px-6 h-12 whitespace-nowrap hover:bg-[#8E1212] transition-colors"
           >
             {text.buttonText} <ChevronRight size={18} aria-hidden="true" />
           </Link>
@@ -27,19 +27,19 @@ export function PartnersSection() {
         {items.length > 0 && (
           <ul className="mt-8 grid sm:grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-2xl overflow-hidden">
             {items.map((item) => (
-              <li key={item.title} className="bg-[#141012] p-5">
-                <h3 className="font-serif-title text-xl text-[#FBF7F0] font-normal">{item.title}</h3>
-                {item.desc && <p className="mt-1 text-sm text-[#B8A69C] leading-relaxed">{item.desc}</p>}
+              <li key={item.title} className="bg-[#161414] p-5">
+                <h3 className="font-serif-title text-xl text-[#FBFAF4] font-normal">{item.title}</h3>
+                {item.desc && <p className="mt-1 text-sm text-[#BCAF9F] leading-relaxed">{item.desc}</p>}
               </li>
             ))}
           </ul>
         )}
 
         {(text.statusBadge || text.statusTitle) && (
-          <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#B8A69C]">
+          <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#BCAF9F]">
             {text.statusBadge && (
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E0647D]/40 px-3 py-1 text-xs font-semibold text-[#E0647D]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E0647D]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8938C]/40 px-3 py-1 text-xs font-semibold text-[#E8938C]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E8938C]" aria-hidden="true" />
                 {text.statusBadge}
               </span>
             )}

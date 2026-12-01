@@ -39,8 +39,8 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
               onClick={() => setActiveTab(id)}
               className={`whitespace-nowrap py-3 -mb-px text-sm border-b-2 transition-colors ${
                 activeTab === id
-                  ? "border-[#7D1A30] text-[#FBF7F0] font-semibold"
-                  : "border-transparent text-[#B8A69C] hover:text-white"
+                  ? "border-[#720000] text-[#FBFAF4] font-semibold"
+                  : "border-transparent text-[#BCAF9F] hover:text-white"
               }`}
             >
               {label}
@@ -57,14 +57,14 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
               description={attractions.description}
             />
             {attractions.notice && (
-              <p className="-mt-6 mb-10 text-sm text-[#B8A69C] max-w-3xl">
+              <p className="-mt-6 mb-10 text-sm text-[#BCAF9F] max-w-3xl">
                 <RichText text={attractions.notice} />
               </p>
             )}
             <div data-stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-10">
               {attractions.items.map((item, i) => (
                 <article key={i} className="reveal flex flex-col group">
-                  <div className="aspect-[4/3] relative overflow-hidden rounded-[24px] border border-white/10 bg-[#141012]">
+                  <div className="aspect-[4/3] relative overflow-hidden rounded-[24px] border border-white/10 bg-[#161414]">
                     <Image
                       src={item.image}
                       alt={item.name}
@@ -74,10 +74,10 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
                       className="object-cover object-center img-zoom"
                     />
                   </div>
-                  <h3 className="font-serif-title text-2xl text-[#FBF7F0] mt-4 leading-snug">{item.name}</h3>
-                  <p className="text-base text-[#D6C8BC] mt-1">{item.description}</p>
+                  <h3 className="font-serif-title text-2xl text-[#FBFAF4] mt-4 leading-snug">{item.name}</h3>
+                  <p className="text-base text-[#D4C4B3] mt-1">{item.description}</p>
                   {item.tips && (
-                    <p className="mt-3 text-sm text-[#B8A69C]">
+                    <p className="mt-3 text-sm text-[#BCAF9F]">
                       <span className="font-semibold">{attractions.tipLabel}</span> {item.tips}
                     </p>
                   )}
@@ -98,18 +98,18 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
             <div data-stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {food.items.map((dish, i) => (
                 <div key={i} className="reveal spot glass rounded-[24px] p-6">
-                  <h3 className="font-serif-title text-2xl text-[#FBF7F0] mb-1">{dish.name}</h3>
-                  <p className="text-base text-[#D6C8BC]">{dish.desc}</p>
+                  <h3 className="font-serif-title text-2xl text-[#FBFAF4] mb-1">{dish.name}</h3>
+                  <p className="text-base text-[#D4C4B3]">{dish.desc}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-10 rounded-[24px] bg-[#1C1416] border border-white/10 p-6 sm:p-8">
-              <h3 className="font-serif-title text-2xl text-[#FBF7F0] mb-4">{food.etiquetteTitle}</h3>
-              <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4 text-sm text-[#D6C8BC] leading-relaxed">
+            <div className="mt-10 rounded-[24px] bg-[#1C1A1A] border border-white/10 p-6 sm:p-8">
+              <h3 className="font-serif-title text-2xl text-[#FBFAF4] mb-4">{food.etiquetteTitle}</h3>
+              <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4 text-sm text-[#D4C4B3] leading-relaxed">
                 {food.etiquette.map((tip, i) => (
                   <div key={i} className="flex items-start gap-2.5">
-                    <Check size={15} className="text-[#E0647D] mt-0.5 flex-shrink-0" />
+                    <Check size={15} className="text-[#E8938C] mt-0.5 flex-shrink-0" />
                     <span><RichText text={tip} /></span>
                   </div>
                 ))}
@@ -130,10 +130,10 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
               {phrases.items.map((phrase, i) => (
                 <div key={i} className="border-t border-white/15 py-4">
                   <div className="flex flex-wrap justify-between items-baseline gap-x-4 mb-1">
-                    <span className="font-serif-title text-2xl text-[#E0647D]">{phrase.tr}</span>
-                    <span className="text-sm font-semibold text-[#FBF7F0]">{phrase.en}</span>
+                    <span className="font-serif-title text-2xl text-[#E8938C]">{phrase.tr}</span>
+                    <span className="text-sm font-semibold text-[#FBFAF4]">{phrase.en}</span>
                   </div>
-                  <span className="text-sm text-[#8C7A72]">{phrase.pronunciation}</span>
+                  <span className="text-sm text-[#8D8378]">{phrase.pronunciation}</span>
                 </div>
               ))}
             </div>
@@ -151,16 +151,16 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
             <div className="grid lg:grid-cols-3 gap-x-8 gap-y-8 mb-12">
               {locations.map((loc, i) => (
                 <div key={loc.id || i} className="border-t border-white/25 pt-5">
-                  <p className="text-xs text-[#E0647D] mb-1">
+                  <p className="text-xs text-[#E8938C] mb-1">
                     {loc.placeholder ? "Address to be confirmed" : loc.category}
                   </p>
-                  <h3 className="font-serif-title text-xl text-[#FBF7F0] mb-1">{loc.name}</h3>
-                  <p className="text-base text-[#D6C8BC] mb-3">{loc.description}</p>
+                  <h3 className="font-serif-title text-xl text-[#FBFAF4] mb-1">{loc.name}</h3>
+                  <p className="text-base text-[#D4C4B3] mb-3">{loc.description}</p>
                   <a
                     href={loc.mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[#E0647D] font-semibold hover:underline"
+                    className="inline-flex items-center gap-1 text-xs text-[#E8938C] font-semibold hover:underline"
                   >
                     Open in Google Maps <ExternalLink size={12} />
                   </a>
@@ -168,7 +168,7 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
               ))}
             </div>
 
-            <p className="rounded-[24px] bg-[#1C1416] border border-white/10 px-6 py-5 text-base text-[#D6C8BC]">{map.routingText}</p>
+            <p className="rounded-[24px] bg-[#1C1A1A] border border-white/10 px-6 py-5 text-base text-[#D4C4B3]">{map.routingText}</p>
           </div>
         )}
 
@@ -181,7 +181,7 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
               description={weather.description}
             />
             {weather.notice && (
-              <p className="-mt-6 mb-10 text-sm text-[#B8A69C] max-w-3xl">
+              <p className="-mt-6 mb-10 text-sm text-[#BCAF9F] max-w-3xl">
                 <RichText text={weather.notice} />
               </p>
             )}
@@ -189,9 +189,9 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {weather.items.map((w, i) => (
                 <div key={i} className="glass rounded-[24px] p-6">
-                  <h4 className="font-serif-title text-xl text-[#FBF7F0]">{w.season}</h4>
-                  <p className="font-serif-title text-3xl text-[#E0647D] mt-2 mb-3">{w.temp}</p>
-                  <p className="text-sm text-[#D6C8BC] leading-relaxed">{w.notes}</p>
+                  <h4 className="font-serif-title text-xl text-[#FBFAF4]">{w.season}</h4>
+                  <p className="font-serif-title text-3xl text-[#E8938C] mt-2 mb-3">{w.temp}</p>
+                  <p className="text-sm text-[#D4C4B3] leading-relaxed">{w.notes}</p>
                 </div>
               ))}
             </div>

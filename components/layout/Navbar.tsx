@@ -77,7 +77,7 @@ export function Navbar() {
                   href={link.href}
                   className={cn(
                     "px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
-                    pathname === link.href ? "bg-white/15 text-white" : "text-[#E9DED2]/80 hover:text-white"
+                    pathname === link.href ? "bg-white/15 text-white" : "text-[#F2DCC2]/80 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -88,7 +88,7 @@ export function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 href="/merch"
-                className="hidden lg:flex w-10 h-10 items-center justify-center rounded-full text-[#E9DED2]/80 hover:text-white hover:bg-white/10"
+                className="hidden lg:flex w-10 h-10 items-center justify-center rounded-full text-[#F2DCC2]/80 hover:text-white hover:bg-white/10"
                 aria-label="Merch"
                 title="Merch"
               >
@@ -97,7 +97,7 @@ export function Navbar() {
               <Link
                 href="/contact"
                 onClick={close}
-                className="inline-flex items-center px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#7D1A30] text-white text-sm font-semibold hover:bg-[#A3304A] transition-colors"
+                className="inline-flex items-center px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#720000] text-white text-sm font-semibold hover:bg-[#8E1212] transition-colors"
               >
                 Contact
               </Link>
@@ -126,7 +126,7 @@ export function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "h-full flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-                    active ? "text-[#E0647D]" : "text-[#B8A69C]"
+                    active ? "text-[#E8938C]" : "text-[#BCAF9F]"
                   )}
                 >
                   <Icon size={24} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
@@ -142,7 +142,7 @@ export function Navbar() {
               aria-controls="more-sheet"
               className={cn(
                 "w-full h-full flex flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                moreOpen || inMore ? "text-[#E0647D]" : "text-[#B8A69C]"
+                moreOpen || inMore ? "text-[#E8938C]" : "text-[#BCAF9F]"
               )}
             >
               {moreOpen ? <X size={24} aria-hidden="true" /> : <MoreHorizontal size={24} aria-hidden="true" />}
@@ -164,7 +164,7 @@ export function Navbar() {
         <div
           id="more-sheet"
           className={cn(
-            "absolute left-2 right-2 bottom-[calc(72px+env(safe-area-inset-bottom))] rounded-[28px] bg-[#1C1416] border border-white/10 p-2 transition-transform duration-300",
+            "absolute left-2 right-2 bottom-[calc(72px+env(safe-area-inset-bottom))] rounded-[28px] bg-[#1C1A1A] border border-white/10 p-2 transition-transform duration-300",
             moreOpen ? "translate-y-0" : "translate-y-6"
           )}
         >
@@ -177,7 +177,7 @@ export function Navbar() {
                   tabIndex={moreOpen ? 0 : -1}
                   className="flex items-center gap-4 px-3 py-3.5 text-[17px] text-white"
                 >
-                  <span className="w-9 h-9 rounded-[10px] bg-[#7D1A30] flex items-center justify-center flex-shrink-0">
+                  <span className="w-9 h-9 rounded-[10px] bg-[#720000] flex items-center justify-center flex-shrink-0">
                     <Icon size={19} className="text-white" aria-hidden="true" />
                   </span>
                   <span className="flex-1">{label}</span>

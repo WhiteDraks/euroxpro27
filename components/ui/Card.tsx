@@ -7,9 +7,9 @@ interface CardProps {
 }
 
 const variantStyles = {
-  white: "bg-[#141012] border border-white/10",
+  white: "bg-[#161414] border border-white/10",
   ivory: "bg-black border border-white/10",
-  navy: "bg-[#1F1415] border border-[#3A2A2A] text-[#F4EDE2]",
+  navy: "bg-[#1F1C1C] border border-[#352F2F] text-[#F7E5D0]",
   outlined: "bg-transparent border border-white/10",
 };
 

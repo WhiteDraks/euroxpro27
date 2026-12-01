@@ -36,7 +36,7 @@ const footerLinks = [
 
 export function Footer() {
   return (
-    <footer className="site-footer bg-[#0E0909] text-[#F4EDE2] border-t border-white/10">
+    <footer className="site-footer bg-[#0C0C0C] text-[#F7E5D0] border-t border-white/10">
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
@@ -53,13 +53,13 @@ export function Footer() {
                 />
               </div>
             </Link>
-            <p className="font-serif-title text-2xl text-[#F4EDE2] mb-5">{siteConfig.datesLabel}</p>
-            <div className="flex items-center gap-2 text-[#B8A69C] text-sm mb-3">
-              <MapPin size={14} className="text-[#E0647D] flex-shrink-0" />
+            <p className="font-serif-title text-2xl text-[#F7E5D0] mb-5">{siteConfig.datesLabel}</p>
+            <div className="flex items-center gap-2 text-[#BCAF9F] text-sm mb-3">
+              <MapPin size={14} className="text-[#E8938C] flex-shrink-0" />
               <span>Antalya, Türkiye</span>
             </div>
-            <div className="flex items-center gap-2 text-[#B8A69C] text-sm">
-              <Mail size={14} className="text-[#E0647D] flex-shrink-0" />
+            <div className="flex items-center gap-2 text-[#BCAF9F] text-sm">
+              <Mail size={14} className="text-[#E8938C] flex-shrink-0" />
               <a
                 href={`mailto:${siteConfig.contactEmail}`}
                 className="hover:text-white transition-colors"
@@ -75,7 +75,7 @@ export function Footer() {
                   href={siteConfig.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 bg-[#1F1415] hover:bg-[#7D1A30] rounded-full flex items-center justify-center transition-colors text-white"
+                  className="w-9 h-9 bg-[#1F1C1C] hover:bg-[#720000] rounded-full flex items-center justify-center transition-colors text-white"
                   aria-label="Follow on Instagram"
                 >
                   <Share2 size={16} />
@@ -95,7 +95,7 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[#B8A69C] hover:text-white text-sm transition-colors"
+                      className="text-[#BCAF9F] hover:text-white text-sm transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -108,12 +108,12 @@ export function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-[#3A2A2A]">
+      <div className="border-t border-[#352F2F]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[#B8A69C] text-xs">
+          <p className="text-[#BCAF9F] text-xs">
             &copy; {new Date().getFullYear()} EUROXPRO&apos;27, AIESEC. All rights reserved.
           </p>
-          <p className="text-[#B8A69C] text-xs">
+          <p className="text-[#BCAF9F] text-xs">
             Organised by AIESEC in Türkiye
           </p>
         </div>
