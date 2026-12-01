@@ -24,7 +24,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             <button
               type="button"
               onClick={reset}
-              className="glass inline-flex items-center justify-center gap-2 rounded-full font-semibold text-[17px] px-7 h-[52px] text-[#FBF7F0] hover:bg-white/15 transition-colors"
+              className="glass inline-flex items-center justify-center gap-2 rounded-full font-semibold text-[17px] px-7 h-[52px] text-[#FBFAF4] hover:bg-white/15 transition-colors"
             >
               <RotateCcw size={19} aria-hidden="true" /> Try again
             </button>

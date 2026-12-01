@@ -7,7 +7,7 @@ import { content } from "@/lib/content";
 export function PreviousEditions() {
   const text = content.previousEditions;
   return (
-    <section className="py-20 sm:py-28 bg-black text-[#FBF7F0]">
+    <section className="py-20 sm:py-28 bg-black text-[#FBFAF4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="reveal grid lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-10 sm:mb-14">
           <div className="lg:col-span-7">
@@ -16,7 +16,7 @@ export function PreviousEditions() {
               {text.title}
             </h2>
           </div>
-          <p className="lg:col-span-5 text-base sm:text-lg text-[#D6C8BC] leading-relaxed">
+          <p className="lg:col-span-5 text-base sm:text-lg text-[#D4C4B3] leading-relaxed">
             {text.intro}
           </p>
         </div>
@@ -36,10 +36,10 @@ export function PreviousEditions() {
               >
                 <div className="md:col-span-3">
                   <p className="font-serif-title text-6xl sm:text-7xl leading-none tabular-nums">{edition.year}</p>
-                  <p className="mt-3 text-sm text-[#D6C8BC]">{place}</p>
+                  <p className="mt-3 text-sm text-[#D4C4B3]">{place}</p>
                 </div>
 
-                <div className="md:col-span-4 relative aspect-[3/2] overflow-hidden bg-[#141012]">
+                <div className="md:col-span-4 relative aspect-[3/2] overflow-hidden bg-[#161414]">
                   <Image
                     src={edition.image}
                     alt={`EUROXPRO ${edition.year} in ${place}`}
@@ -56,12 +56,12 @@ export function PreviousEditions() {
                       &ldquo;{edition.theme}&rdquo;
                     </h3>
                   )}
-                  <p className="mt-2 text-sm font-semibold text-[#E0647D]">{figures.join(" · ")}</p>
-                  <p className="mt-3 text-base text-[#D6C8BC] leading-relaxed">{edition.summary}</p>
+                  <p className="mt-2 text-sm font-semibold text-[#E8938C]">{figures.join(" · ")}</p>
+                  <p className="mt-3 text-base text-[#D4C4B3] leading-relaxed">{edition.summary}</p>
                   {edition.highlights.length > 0 && (
-                    <ul className="mt-4 space-y-1.5 text-sm text-[#D6C8BC]">
+                    <ul className="mt-4 space-y-1.5 text-sm text-[#D4C4B3]">
                       {edition.highlights.map((h, i) => (
-                        <li key={i} className="pl-4 relative before:content-['–'] before:absolute before:left-0 before:text-[#E0647D]">
+                        <li key={i} className="pl-4 relative before:content-['–'] before:absolute before:left-0 before:text-[#E8938C]">
                           {h}
                         </li>
                       ))}
@@ -74,7 +74,7 @@ export function PreviousEditions() {
         </div>
 
         {text.disclaimer && (
-          <p className="mt-6 text-xs text-[#B8A69C] leading-relaxed max-w-3xl">{text.disclaimer}</p>
+          <p className="mt-6 text-xs text-[#BCAF9F] leading-relaxed max-w-3xl">{text.disclaimer}</p>
         )}
       </div>
     </section>

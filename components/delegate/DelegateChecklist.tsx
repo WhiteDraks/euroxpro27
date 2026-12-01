@@ -60,18 +60,18 @@ export function DelegateChecklist() {
   return (
     <div>
       {/* Progress Bar */}
-      <div className="mb-8 bg-[#1F1415] border border-[#3A2A2A] rounded-xl p-5">
+      <div className="mb-8 bg-[#1F1C1C] border border-[#352F2F] rounded-xl p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-white font-medium text-sm">{done} of {total} items completed</span>
-          <span className="text-[#E0647D] font-bold text-sm">{percent}%</span>
+          <span className="text-[#E8938C] font-bold text-sm">{percent}%</span>
         </div>
-        <div className="h-1.5 bg-[#3A2A2A] rounded-full overflow-hidden">
+        <div className="h-1.5 bg-[#352F2F] rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#7D1A30] rounded-full transition-all duration-300"
+            className="h-full bg-[#720000] rounded-full transition-all duration-300"
             style={{ width: `${percent}%` }}
           />
         </div>
-        <p className="text-[#B8A69C] text-[11px] mt-2">
+        <p className="text-[#BCAF9F] text-[11px] mt-2">
           Saved on this device.
         </p>
       </div>
@@ -82,10 +82,10 @@ export function DelegateChecklist() {
           const items = checklistItems.filter((i) => i.category === category);
           const catDone = items.filter((i) => localChecked.has(i.id)).length;
           return (
-            <div key={category} className="bg-[#141012] border border-white/10 rounded-xl overflow-hidden">
+            <div key={category} className="bg-[#161414] border border-white/10 rounded-xl overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3 border-b border-white/10 bg-black/80">
-                <h3 className="text-[#FBF7F0] font-serif-title font-semibold text-base">{category}</h3>
-                <span className="text-[#8C7A72] text-xs">{catDone}/{items.length}</span>
+                <h3 className="text-[#FBFAF4] font-serif-title font-semibold text-base">{category}</h3>
+                <span className="text-[#8D8378] text-xs">{catDone}/{items.length}</span>
               </div>
               <div className="divide-y divide-white/10">
                 {items.map((item) => {
@@ -96,22 +96,22 @@ export function DelegateChecklist() {
                       onClick={() => toggle(item.id)}
                       className={cn(
                         "w-full flex items-start gap-3 px-5 py-3.5 text-left transition-colors",
-                        isChecked ? "bg-[#7D1A30]/5" : "hover:bg-white/5"
+                        isChecked ? "bg-[#720000]/5" : "hover:bg-white/5"
                       )}
                     >
                       {isChecked
-                        ? <CheckSquare size={16} className="text-[#E0647D] flex-shrink-0 mt-0.5" />
-                        : <Square size={16} className="text-[#B8A69C] flex-shrink-0 mt-0.5" />
+                        ? <CheckSquare size={16} className="text-[#E8938C] flex-shrink-0 mt-0.5" />
+                        : <Square size={16} className="text-[#BCAF9F] flex-shrink-0 mt-0.5" />
                       }
                       <div>
                         <span className={cn(
                           "text-xs font-medium",
-                          isChecked ? "text-[#8C7A72] line-through" : "text-[#FBF7F0]"
+                          isChecked ? "text-[#8D8378] line-through" : "text-[#FBFAF4]"
                         )}>
                           {item.label}
                         </span>
                         {item.detail && (
-                          <p className="text-[#8C7A72] text-[11px] mt-0.5">{item.detail}</p>
+                          <p className="text-[#8D8378] text-[11px] mt-0.5">{item.detail}</p>
                         )}
                       </div>
                     </button>
@@ -125,7 +125,7 @@ export function DelegateChecklist() {
 
       {done > 0 && (
         <div className="mt-6 text-center">
-          <Button variant="ghost" className="text-xs text-[#8C7A72] hover:text-white" onClick={reset}>
+          <Button variant="ghost" className="text-xs text-[#8D8378] hover:text-white" onClick={reset}>
             <RotateCcw size={12} /> Reset Checklist
           </Button>
         </div>

@@ -120,14 +120,14 @@ export default function DelegateGuidePage() {
           {topics.map(({ id, icon: Icon, title, points, link }) => (
             <li key={id} id={id} className="reveal scroll-mt-24">
               <div className="spot glass h-full rounded-[28px] p-6 flex flex-col">
-                <span className="w-12 h-12 rounded-[14px] bg-[#7D1A30] flex items-center justify-center">
+                <span className="w-12 h-12 rounded-[14px] bg-[#720000] flex items-center justify-center">
                   <Icon size={24} className="text-white" aria-hidden="true" />
                 </span>
                 <h2 className="mt-5 text-2xl">{title}</h2>
-                <ul className="mt-3 space-y-2 text-[15px] text-[#D6C8BC]">
+                <ul className="mt-3 space-y-2 text-[15px] text-[#D4C4B3]">
                   {points.map((p) => (
                     <li key={p} className="flex gap-2">
-                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#E0647D] flex-shrink-0" aria-hidden="true" />
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#E8938C] flex-shrink-0" aria-hidden="true" />
                       <span>{p}</span>
                     </li>
                   ))}
@@ -137,7 +137,7 @@ export default function DelegateGuidePage() {
                     href={link.href}
                     target={link.external ? "_blank" : undefined}
                     rel={link.external ? "noopener noreferrer" : undefined}
-                    className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E0647D] hover:text-white"
+                    className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8938C] hover:text-white"
                   >
                     {link.label} {link.external && <ExternalLink size={14} aria-hidden="true" />}
                   </a>
@@ -150,7 +150,7 @@ export default function DelegateGuidePage() {
 
       <section id="checklist" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-20 scroll-mt-24">
         <h2 className="reveal text-4xl sm:text-5xl">Packing list</h2>
-        <p className="reveal mt-2 text-lg text-[#B8A69C]">Tick things off as you pack.</p>
+        <p className="reveal mt-2 text-lg text-[#BCAF9F]">Tick things off as you pack.</p>
         <div className="mt-8">
           <DelegateChecklist />
         </div>
@@ -164,7 +164,7 @@ export default function DelegateGuidePage() {
           </Link>
           <Link href="/contact" className="spot glass rounded-[24px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
             <span className="inline-flex items-center gap-3 text-xl font-semibold">
-              <Phone size={20} className="text-[#E0647D]" aria-hidden="true" /> Write to us
+              <Phone size={20} className="text-[#E8938C]" aria-hidden="true" /> Write to us
             </span>
             <ChevronRight size={20} className="text-white/50" aria-hidden="true" />
           </Link>

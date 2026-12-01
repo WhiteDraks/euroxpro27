@@ -28,7 +28,7 @@ export function ConferenceGallery({ text }: ConferenceGalleryProps) {
   const visibleItems = showAll ? filteredItems : filteredItems.slice(0, INITIAL_VISIBLE);
 
   return (
-    <section className="py-20 sm:py-28 bg-[#141012] text-[#FBF7F0]">
+    <section className="py-20 sm:py-28 bg-[#161414] text-[#FBFAF4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-8">
           <div className="lg:col-span-7">
@@ -37,7 +37,7 @@ export function ConferenceGallery({ text }: ConferenceGalleryProps) {
               {text.title}
             </h2>
           </div>
-          <p className="lg:col-span-5 text-base sm:text-lg text-[#D6C8BC] leading-relaxed">
+          <p className="lg:col-span-5 text-base sm:text-lg text-[#D4C4B3] leading-relaxed">
             {text.intro}
           </p>
         </div>
@@ -70,15 +70,15 @@ export function ConferenceGallery({ text }: ConferenceGalleryProps) {
                 className={cn(
                   "text-sm py-1 transition-colors border-b-2",
                   activeFilter === id
-                    ? "text-[#FBF7F0] font-semibold border-[#7D1A30]"
-                    : "text-[#B8A69C] border-transparent hover:text-white"
+                    ? "text-[#FBFAF4] font-semibold border-[#720000]"
+                    : "text-[#BCAF9F] border-transparent hover:text-white"
                 )}
               >
-                {label} <span className="text-[#8C7A72] font-normal">{count}</span>
+                {label} <span className="text-[#8D8378] font-normal">{count}</span>
               </button>
             ))}
           </div>
-          <p className="text-xs text-[#B8A69C] italic sm:text-right sm:max-w-sm">
+          <p className="text-xs text-[#BCAF9F] italic sm:text-right sm:max-w-sm">
             <RichText text={text.notice} />
           </p>
         </div>
@@ -93,7 +93,7 @@ export function ConferenceGallery({ text }: ConferenceGalleryProps) {
               >
                 <div
                   className={cn(
-                    "relative overflow-hidden bg-[#141012]",
+                    "relative overflow-hidden bg-[#161414]",
                     feature ? "aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[360px]" : "aspect-[4/3]"
                   )}
                 >
@@ -107,11 +107,11 @@ export function ConferenceGallery({ text }: ConferenceGalleryProps) {
                   />
                 </div>
                 <figcaption className="mt-3">
-                  <p className="text-xs text-[#E0647D]">
+                  <p className="text-xs text-[#E8938C]">
                     {item.yearOrArea} · {item.location}
                   </p>
                   <h3 className={cn("font-serif-title font-normal mt-0.5", feature ? "text-2xl" : "text-lg")}>{item.title}</h3>
-                  <p className="text-sm text-[#B8A69C] leading-relaxed mt-1">{item.caption}</p>
+                  <p className="text-sm text-[#BCAF9F] leading-relaxed mt-1">{item.caption}</p>
                 </figcaption>
               </figure>
             );
@@ -123,7 +123,7 @@ export function ConferenceGallery({ text }: ConferenceGalleryProps) {
             <button
               type="button"
               onClick={() => setShowAll(true)}
-              className="text-sm font-semibold text-[#FBF7F0] link-underline decoration-[#7D1A30] hover:text-[#E0647D]"
+              className="text-sm font-semibold text-[#FBFAF4] link-underline decoration-[#720000] hover:text-[#E8938C]"
             >
               {text.showMoreButton} ({filteredItems.length - INITIAL_VISIBLE})
             </button>
