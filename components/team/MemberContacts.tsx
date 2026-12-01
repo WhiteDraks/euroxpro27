@@ -60,7 +60,7 @@ export function MemberContacts({ member, onBrand = false }: { member: TeamMember
               aria-label={`${NAMES[key]} ${name}: ${label}`}
               className={cn(
                 "w-11 h-11 rounded-full inline-flex items-center justify-center transition-colors",
-                onBrand ? "bg-white/15 text-white hover:bg-white/25" : "bg-white/[0.06] text-[#F4EDE2] hover:bg-[#7D1A30]"
+                onBrand ? "bg-white/15 text-white hover:bg-white/25" : "bg-white/[0.06] text-[#F7E5D0] hover:bg-[#720000]"
               )}
             >
               {ICONS[key]}

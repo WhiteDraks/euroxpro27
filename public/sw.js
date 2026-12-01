@@ -194,10 +194,10 @@ async function trim(cache, max) {
 
 function offlinePage() {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline | EUROXPRO'27</title></head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#101B35;color:#F7F3ED;font-family:system-ui,sans-serif;text-align:center;padding:24px">
-<div><p style="letter-spacing:.2em;font-size:12px;color:#e58aa6;text-transform:uppercase">EUROXPRO'27 Antalya</p>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0C0C0C;color:#FBFAF4;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+<div><p style="letter-spacing:.2em;font-size:12px;color:#eba29b;text-transform:uppercase">EUROXPRO'27 Antalya</p>
 <h1 style="font-weight:400;font-size:28px;margin:12px 0">You are offline</h1>
-<p style="color:#A7AFBF;max-width:360px;margin:0 auto 24px">This page has not been saved on your device yet. Reconnect to the internet and try again.</p>
-<button onclick="location.reload()" style="background:#741F3D;color:#fff;padding:12px 20px;border:0;border-radius:2px;font-size:15px;cursor:pointer">Try again</button></div></body></html>`;
+<p style="color:#BCAF9F;max-width:360px;margin:0 auto 24px">This page has not been saved on your device yet. Reconnect to the internet and try again.</p>
+<button onclick="location.reload()" style="background:#720000;color:#fbfaf4;padding:12px 20px;border:0;border-radius:2px;font-size:15px;cursor:pointer">Try again</button></div></body></html>`;
   return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

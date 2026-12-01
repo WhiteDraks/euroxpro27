@@ -29,7 +29,7 @@ export default function TeamPage() {
       <PageHero eyebrow={hero.eyebrow} title={hero.title} intro={hero.intro} />
 
       <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-12 sm:py-20">
-        {hasPlaceholders && notice && <p className="mb-8 px-1 text-base text-[#B8A69C]">{notice}</p>}
+        {hasPlaceholders && notice && <p className="mb-8 px-1 text-base text-[#BCAF9F]">{notice}</p>}
 
         <ul data-stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {members.map((member, i) => {
@@ -49,14 +49,14 @@ export default function TeamPage() {
                   className={cn(
                     "spot h-full rounded-[28px] p-5 sm:p-6 flex flex-col",
                     lead
-                      ? "bg-[linear-gradient(140deg,#A3304A_0%,#7D1A30_55%,#4A0F1F_100%)] sm:flex-row sm:items-center sm:gap-6"
+                      ? "bg-[linear-gradient(140deg,#8E1212_0%,#720000_55%,#420000_100%)] sm:flex-row sm:items-center sm:gap-6"
                       : "glass"
                   )}
                 >
                   <div
                     className={cn(
                       "relative flex-shrink-0 overflow-hidden rounded-full flex items-center justify-center",
-                      lead ? "w-20 h-20 sm:w-28 sm:h-28 bg-white/15" : "w-16 h-16 sm:w-20 sm:h-20 bg-[#7D1A30]"
+                      lead ? "w-20 h-20 sm:w-28 sm:h-28 bg-white/15" : "w-16 h-16 sm:w-20 sm:h-20 bg-[#720000]"
                     )}
                   >
                     {member.image ? (
@@ -69,13 +69,13 @@ export default function TeamPage() {
                   </div>
                   <div className={cn("mt-4", lead && "sm:mt-0")}>
                     <h2 className={cn("leading-tight", lead ? "text-3xl sm:text-5xl" : "text-xl sm:text-2xl")}>
-                      {name || <span className="text-[#8C7A72]">{comingSoonLabel}</span>}
+                      {name || <span className="text-[#8D8378]">{comingSoonLabel}</span>}
                     </h2>
-                    <p className={cn("mt-1 font-semibold", lead ? "text-lg text-[#F4EDE2]" : "text-sm sm:text-base text-[#E0647D]")}>
+                    <p className={cn("mt-1 font-semibold", lead ? "text-lg text-[#F7E5D0]" : "text-sm sm:text-base text-[#E8938C]")}>
                       {member.role}
                     </p>
                     {member.bio && (
-                      <p className={cn("mt-2 text-sm", lead ? "text-[#F4EDE2]/85" : "text-[#B8A69C]")}>{member.bio}</p>
+                      <p className={cn("mt-2 text-sm", lead ? "text-[#F7E5D0]/85" : "text-[#BCAF9F]")}>{member.bio}</p>
                     )}
                     <MemberContacts member={member} onBrand={lead} />
                   </div>
@@ -88,11 +88,11 @@ export default function TeamPage() {
         <div className="reveal spot glass mt-10 rounded-[28px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
             <h2 className="text-2xl sm:text-3xl">{contactTitle}</h2>
-            <p className="mt-1 text-base text-[#D6C8BC]">{contactText}</p>
+            <p className="mt-1 text-base text-[#D4C4B3]">{contactText}</p>
           </div>
           <Link
             href="/contact"
-            className="sheen self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-[#7D1A30] text-white font-semibold px-6 h-12 whitespace-nowrap hover:bg-[#A3304A] transition-colors"
+            className="sheen self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-[#720000] text-white font-semibold px-6 h-12 whitespace-nowrap hover:bg-[#8E1212] transition-colors"
           >
             {contactButton} <ChevronRight size={18} aria-hidden="true" />
           </Link>

@@ -10,18 +10,18 @@ function AnnouncementCard({ ann }: { ann: Announcement }) {
   const [expanded, setExpanded] = useState(false);
   return (
     <article className="border-t border-white/25 py-8 grid sm:grid-cols-[11rem_1fr] gap-x-8 gap-y-2">
-      <div className="text-sm text-[#B8A69C]">
+      <div className="text-sm text-[#BCAF9F]">
         <time dateTime={ann.publishedAt}>{formatDate(ann.publishedAt)}</time>
-        <p className="text-[#E0647D] mt-0.5">
+        <p className="text-[#E8938C] mt-0.5">
           {ann.isPinned && <>Pinned · </>}
           {ann.category.charAt(0).toUpperCase() + ann.category.slice(1)}
         </p>
       </div>
       <div>
-        <h2 className="font-serif-title font-normal text-[#FBF7F0] text-2xl sm:text-3xl leading-snug">{ann.title}</h2>
-        <p className="text-[#D6C8BC] text-base leading-relaxed mt-2">{ann.summary}</p>
+        <h2 className="font-serif-title font-normal text-[#FBFAF4] text-2xl sm:text-3xl leading-snug">{ann.title}</h2>
+        <p className="text-[#D4C4B3] text-base leading-relaxed mt-2">{ann.summary}</p>
         {expanded && (
-          <div className="mt-4 text-[#D6C8BC] text-base leading-relaxed whitespace-pre-line">
+          <div className="mt-4 text-[#D4C4B3] text-base leading-relaxed whitespace-pre-line">
             {ann.content}
           </div>
         )}
@@ -30,7 +30,7 @@ function AnnouncementCard({ ann }: { ann: Announcement }) {
             type="button"
             onClick={() => setExpanded(!expanded)}
             aria-expanded={expanded}
-            className="text-[#E0647D] text-sm font-semibold link-underline"
+            className="text-[#E8938C] text-sm font-semibold link-underline"
           >
             {expanded ? "Show less" : "Read more"}
           </button>
@@ -39,7 +39,7 @@ function AnnouncementCard({ ann }: { ann: Announcement }) {
               href={ann.externalLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[#B8A69C] text-sm hover:text-[#E0647D] transition-colors"
+              className="flex items-center gap-1 text-[#BCAF9F] text-sm hover:text-[#E8938C] transition-colors"
             >
               <ExternalLink size={13} /> Link
             </a>
@@ -80,8 +80,8 @@ export function AnnouncementsPage({
               className={cn(
                 "whitespace-nowrap py-3 -mb-px text-sm border-b-2 transition-colors",
                 activeCategory === cat.id
-                  ? "border-[#7D1A30] text-[#FBF7F0] font-semibold"
-                  : "border-transparent text-[#B8A69C] hover:text-white"
+                  ? "border-[#720000] text-[#FBFAF4] font-semibold"
+                  : "border-transparent text-[#BCAF9F] hover:text-white"
               )}
             >
               {cat.label}
@@ -91,8 +91,8 @@ export function AnnouncementsPage({
 
         {filtered.length === 0 ? (
           <div className="py-16 border-t border-white/25">
-            <h2 className="font-serif-title text-xl text-[#FBF7F0] mb-2">No Announcements in this Category</h2>
-            <p className="text-base text-[#B8A69C] max-w-md leading-relaxed">
+            <h2 className="font-serif-title text-xl text-[#FBFAF4] mb-2">No Announcements in this Category</h2>
+            <p className="text-base text-[#BCAF9F] max-w-md leading-relaxed">
               Nothing here yet. Try &ldquo;All&rdquo;, or check back closer to the congress.
             </p>
           </div>

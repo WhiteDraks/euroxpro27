@@ -1144,7 +1144,7 @@ function viewMap(screen) {
       (pos) => {
         const ll = [pos.coords.latitude, pos.coords.longitude];
         if (meMarker) meMarker.setLatLng(ll);
-        else meMarker = L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#7d1a30", fillOpacity: 1 }).addTo(map);
+        else meMarker = L.circleMarker(ll, { radius: 8, color: "#fbfaf4", weight: 3, fillColor: "#720000", fillOpacity: 1 }).addTo(map);
         map.flyTo(ll, 14);
       },
       () => toast(t("err_generic")),
@@ -1886,7 +1886,7 @@ function applyTheme(pref) {
   if (pref === "light" || pref === "dark") document.documentElement.dataset.theme = pref;
   else delete document.documentElement.dataset.theme;
   const meta = document.querySelector('meta[name="theme-color"]:not([media])');
-  if (meta) meta.content = currentTheme() === "dark" ? "#000000" : "#f4ede2";
+  if (meta) meta.content = currentTheme() === "dark" ? "#0c0c0c" : "#f7e5d0";
   window.dispatchEvent(new Event("theme-changed"));
 }
 
@@ -2118,7 +2118,7 @@ function celebrate({ buzz = true } = {}) {
   const dpr = Math.min(2, devicePixelRatio || 1);
   const W = (c.width = innerWidth * dpr), H = (c.height = innerHeight * dpr);
   const ctx = c.getContext("2d");
-  const colors = ["#7D1A30", "#A3304A", "#E8D5B5", "#F4EDE2", "#0B0B0C", "#FBF7F0"];
+  const colors = ["#720000", "#8E1212", "#ECD2B2", "#F7E5D0", "#0C0C0C", "#FBFAF4"];
   const parts = Array.from({ length: 140 }, (_, i) => ({
     x: W / 2 + (Math.random() - 0.5) * W * 0.2,
     y: H * 0.42,
@@ -2247,8 +2247,8 @@ function ambientLight(host) {
       if (d.y < -10) spawn(d);
       const fade = Math.min(1, d.y / (hgt * 0.35)) * (0.55 + 0.45 * Math.sin(now / 1000 * d.tw + d.sway));
       const g = x.createRadialGradient(px, d.y, 0, px, d.y, d.r * 4);
-      g.addColorStop(0, `rgba(251, 240, 220, ${Math.max(0, Math.min(1, d.a * fade)).toFixed(3)})`);
-      g.addColorStop(1, "rgba(251, 240, 220, 0)");
+      g.addColorStop(0, `rgba(247, 229, 208, ${Math.max(0, Math.min(1, d.a * fade)).toFixed(3)})`);
+      g.addColorStop(1, "rgba(247, 229, 208, 0)");
       x.fillStyle = g;
       x.beginPath();
       x.arc(px, d.y, d.r * 4, 0, Math.PI * 2);
@@ -2346,7 +2346,7 @@ function heartBurst(from) {
     p.style.setProperty("--dy", Math.sin(a) * dist - 30 + "px");
     p.style.setProperty("--s", (0.5 + Math.random() * 0.7).toFixed(2));
     p.style.setProperty("--rot", (Math.random() * 60 - 30).toFixed(0) + "deg");
-    p.style.color = i % 3 === 0 ? "#e8d5b5" : i % 3 === 1 ? "#a3304a" : "#7d1a30";
+    p.style.color = i % 3 === 0 ? "#ecd2b2" : i % 3 === 1 ? "#8e1212" : "#720000";
     layer.append(p);
   }
   document.body.append(layer);
@@ -2574,7 +2574,7 @@ function viewQuestAdmin(screen) {
       const n = q.getModuleCount();
       let d = "";
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4},${r + 4}h1v1h-1z`;
-      return `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+      return `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fbfaf4"/><path d="${d}" fill="#0c0c0c"/></svg>`;
     };
     box.replaceChildren(
       h("p", { class: "fineprint" }, t("questCodesHint")),
@@ -3507,20 +3507,20 @@ function viewRecap(screen) {
     c.height = 1920;
     const x = c.getContext("2d");
     const g = x.createLinearGradient(0, 0, 0, 1920);
-    g.addColorStop(0, "#0B0B0C");
-    g.addColorStop(0.45, "#4A0F1D");
-    g.addColorStop(0.75, "#7D1A30");
-    g.addColorStop(1, "#A3304A");
+    g.addColorStop(0, "#0C0C0C");
+    g.addColorStop(0.45, "#420000");
+    g.addColorStop(0.75, "#720000");
+    g.addColorStop(1, "#8E1212");
     x.fillStyle = g;
     x.fillRect(0, 0, 1080, 1920);
-    x.fillStyle = "rgba(244,233,214,0.9)";
+    x.fillStyle = "rgba(247,229,208,0.9)";
     x.beginPath();
     x.arc(540, 1560, 230, 0, Math.PI * 2);
     x.fill();
-    x.fillStyle = "rgba(11,11,12,0.88)";
+    x.fillStyle = "rgba(12,12,12,0.88)";
     x.fillRect(0, 1600, 1080, 320);
     const font = (w, s) => `${w} ${s}px -apple-system, "SF Pro Display", "Inter", "Segoe UI", sans-serif`;
-    x.fillStyle = "#fff";
+    x.fillStyle = "#fbfaf4";
     x.font = font(800, 64);
     x.fillText("EUROXPRO'27", 90, 170);
     x.font = font(500, 36);
@@ -3534,11 +3534,11 @@ function viewRecap(screen) {
     const stats = [[d.matches, t("recapMet")], [d.messages, t("recapMessages")], [d.points, t("recapPoints")], [countries, t("recapCountries")]];
     stats.forEach(([n, label], i) => {
       const cx = 90 + (i % 2) * 470, cy = 640 + Math.floor(i / 2) * 300;
-      x.fillStyle = "rgba(255,255,255,0.12)";
+      x.fillStyle = "rgba(251,250,244,0.12)";
       x.beginPath();
       x.roundRect(cx, cy, 430, 260, 36);
       x.fill();
-      x.fillStyle = "#fff";
+      x.fillStyle = "#fbfaf4";
       x.font = font(800, 120);
       x.fillText(fmtNum(n), cx + 36, cy + 150);
       x.font = font(600, 34);
