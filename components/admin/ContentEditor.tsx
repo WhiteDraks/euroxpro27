@@ -420,15 +420,15 @@ export function ContentEditor({ initialContent, mode }: { initialContent: SiteCo
   const tabData = (data as Record<string, Json>)[tab];
 
   return (
-    <div className="pt-16 lg:pt-20 pb-32 bg-[#F4EDE2] text-[#140D0E] min-h-screen">
+    <div className="pt-16 lg:pt-20 pb-32 bg-[#F7E5D0] text-[#0C0C0C] min-h-screen">
       {/* Toolbar */}
-      <div className="sticky top-16 lg:top-20 z-30 bg-white/95 backdrop-blur border-b border-[#DCCFBE]">
+      <div className="sticky top-16 lg:top-20 z-30 bg-white/95 backdrop-blur border-b border-[#DBCBB9]">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-          <h1 className="font-serif-title text-lg text-[#140D0E] mr-auto">İçerik Editörü</h1>
+          <h1 className="font-serif-title text-lg text-[#0C0C0C] mr-auto">İçerik Editörü</h1>
           <button
             type="button"
             onClick={logout}
-            className="inline-flex items-center gap-1.5 text-xs text-[#6B5B55] hover:text-[#140D0E] px-2 py-2"
+            className="inline-flex items-center gap-1.5 text-xs text-[#6A635B] hover:text-[#0C0C0C] px-2 py-2"
           >
             <LogOut size={14} /> Çıkış
           </button>
@@ -442,8 +442,8 @@ export function ContentEditor({ initialContent, mode }: { initialContent: SiteCo
               className={cn(
                 "whitespace-nowrap px-3 py-1.5 text-xs font-mono rounded-sm border",
                 tab === t.key
-                  ? "bg-[#140D0E] text-white border-[#140D0E]"
-                  : "bg-white text-[#6B5B55] border-[#DCCFBE] hover:text-[#140D0E]"
+                  ? "bg-[#0C0C0C] text-white border-[#0C0C0C]"
+                  : "bg-white text-[#6A635B] border-[#DBCBB9] hover:text-[#0C0C0C]"
               )}
             >
               {t.label}
@@ -458,7 +458,7 @@ export function ContentEditor({ initialContent, mode }: { initialContent: SiteCo
         )}
         {status?.kind === "error" && <Notice {...status} />}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B5B55]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6A635B]">
           <p>
             Metinlerde <strong>**kalın**</strong> ve <em>*italik*</em> yazabilirsiniz. Yüklenen fotoğraflar
             otomatik küçültülür ve sıkıştırılır.
@@ -467,7 +467,7 @@ export function ContentEditor({ initialContent, mode }: { initialContent: SiteCo
             href={activeTab.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#7D1A30] font-semibold hover:underline"
+            className="inline-flex items-center gap-1 text-[#720000] font-semibold hover:underline"
           >
             Sayfayı aç <ExternalLink size={12} />
           </a>
@@ -475,18 +475,18 @@ export function ContentEditor({ initialContent, mode }: { initialContent: SiteCo
 
         {SECTIONED_TABS.has(tab) ? (
           Object.entries(tabData as Record<string, Json>).map(([section, value]) => (
-            <details key={section} className="bg-white border border-[#DCCFBE] rounded-sm shadow-sm group" open={section === "hero"}>
-              <summary className="cursor-pointer select-none px-5 py-4 font-serif-title text-base text-[#140D0E] flex items-center justify-between">
+            <details key={section} className="bg-white border border-[#DBCBB9] rounded-sm shadow-sm group" open={section === "hero"}>
+              <summary className="cursor-pointer select-none px-5 py-4 font-serif-title text-base text-[#0C0C0C] flex items-center justify-between">
                 {SECTION_LABELS[section] ?? labelFor(section)}
-                <span className="text-xs font-mono text-[#8C7A72] group-open:hidden">düzenle</span>
+                <span className="text-xs font-mono text-[#8D8378] group-open:hidden">düzenle</span>
               </summary>
-              <div className="px-5 pb-5 border-t border-[#DCCFBE] pt-4">
+              <div className="px-5 pb-5 border-t border-[#DBCBB9] pt-4">
                 <FieldGroup value={value} path={[tab, section]} ctx={ctx} />
               </div>
             </details>
           ))
         ) : (
-          <div className="bg-white border border-[#DCCFBE] rounded-sm shadow-sm p-5">
+          <div className="bg-white border border-[#DBCBB9] rounded-sm shadow-sm p-5">
             <FieldGroup value={tabData} path={[tab]} ctx={ctx} />
           </div>
         )}
@@ -541,8 +541,8 @@ function SaveBar({
       role="region"
       aria-label="Kaydet"
       className={cn(
-        "fixed bottom-0 inset-x-0 z-40 border-t shadow-[0_-6px_20px_rgba(16,27,53,0.12)] pb-[env(safe-area-inset-bottom)]",
-        tone === "dirty" ? "bg-[#140D0E] border-[#3A2A2A]" : "bg-white border-[#DCCFBE]"
+        "fixed bottom-0 inset-x-0 z-40 border-t shadow-[0_-6px_20px_rgba(12,12,12,0.12)] pb-[env(safe-area-inset-bottom)]",
+        tone === "dirty" ? "bg-[#0C0C0C] border-[#352F2F]" : "bg-white border-[#DBCBB9]"
       )}
     >
       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
@@ -553,7 +553,7 @@ function SaveBar({
             tone === "dirty" && "text-white",
             tone === "ok" && "text-green-800",
             tone === "error" && "text-red-800",
-            tone === "idle" && "text-[#6B5B55]"
+            tone === "idle" && "text-[#6A635B]"
           )}
         >
           {saving ? (
@@ -582,7 +582,7 @@ function SaveBar({
             type="button"
             onClick={onDiscard}
             title="Değişiklikleri geri al"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B8A69C] hover:text-white px-2 py-2.5"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#BCAF9F] hover:text-white px-2 py-2.5"
           >
             <RotateCcw size={14} /> <span className="hidden sm:inline">Geri al</span>
           </button>
@@ -595,8 +595,8 @@ function SaveBar({
           className={cn(
             "inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-sm flex-shrink-0 transition-colors",
             canSave
-              ? "bg-[#7D1A30] text-white hover:bg-[#64142A]"
-              : "bg-[#F1E9DC] text-[#8C7A72] cursor-not-allowed"
+              ? "bg-[#720000] text-white hover:bg-[#5A0000]"
+              : "bg-[#F7E5D0] text-[#8D8378] cursor-not-allowed"
           )}
         >
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
@@ -614,7 +614,7 @@ function Notice({ kind, text, details, link }: { kind: "ok" | "error" | "info"; 
         "rounded-sm border px-4 py-3 text-sm",
         kind === "ok" && "bg-green-50 border-green-200 text-green-900",
         kind === "error" && "bg-red-50 border-red-200 text-red-900",
-        kind === "info" && "bg-white border-[#DCCFBE] text-[#374151]"
+        kind === "info" && "bg-white border-[#DBCBB9] text-[#374151]"
       )}
     >
       <p>{text}</p>
@@ -655,8 +655,8 @@ function Field({ name, value, path, ctx }: { name: string | number; value: Json;
 
   if (Array.isArray(value) || (value && typeof value === "object")) {
     return (
-      <fieldset className="border border-[#DCCFBE] rounded-sm p-4">
-        <legend className="px-1.5 text-xs font-mono uppercase tracking-wider text-[#7D1A30]">{label}</legend>
+      <fieldset className="border border-[#DBCBB9] rounded-sm p-4">
+        <legend className="px-1.5 text-xs font-mono uppercase tracking-wider text-[#720000]">{label}</legend>
         <FieldGroup value={value} path={path} ctx={ctx} />
       </fieldset>
     );
@@ -674,12 +674,12 @@ function Field({ name, value, path, ctx }: { name: string | number; value: Json;
   if (typeof value === "number") {
     return (
       <label className="block">
-        <span className="block text-xs font-semibold text-[#140D0E] mb-1">{label}</span>
+        <span className="block text-xs font-semibold text-[#0C0C0C] mb-1">{label}</span>
         <input
           type="number"
           value={value}
           onChange={(e) => ctx.update(path, e.target.value === "" ? 0 : Number(e.target.value))}
-          className="w-40 border border-[#DCCFBE] rounded-sm px-3 py-2 text-sm focus:border-[#7D1A30] outline-none"
+          className="w-40 border border-[#DBCBB9] rounded-sm px-3 py-2 text-sm focus:border-[#720000] outline-none"
         />
       </label>
     );
@@ -698,8 +698,8 @@ function Field({ name, value, path, ctx }: { name: string | number; value: Json;
     const problem = teamContactError(key, text);
     return (
       <label className="block">
-        <span className="block text-xs font-semibold text-[#140D0E] mb-1">
-          {label} <span className="font-normal text-[#8C7A72]">(isteğe bağlı)</span>
+        <span className="block text-xs font-semibold text-[#0C0C0C] mb-1">
+          {label} <span className="font-normal text-[#8D8378]">(isteğe bağlı)</span>
         </span>
         <input
           type={field.type}
@@ -712,14 +712,14 @@ function Field({ name, value, path, ctx }: { name: string | number; value: Json;
           aria-invalid={problem ? true : undefined}
           onChange={(e) => ctx.update(path, e.target.value)}
           className={cn(
-            "w-full border rounded-sm px-3 py-2 text-sm bg-white text-[#140D0E] placeholder:text-[#A8978E] outline-none",
-            problem ? "border-red-600 focus:border-red-700" : "border-[#DCCFBE] focus:border-[#7D1A30]"
+            "w-full border rounded-sm px-3 py-2 text-sm bg-white text-[#0C0C0C] placeholder:text-[#8D8378] outline-none",
+            problem ? "border-red-600 focus:border-red-700" : "border-[#DBCBB9] focus:border-[#720000]"
           )}
         />
         {problem ? (
           <span className="block mt-1 text-xs text-red-700">{problem.charAt(0).toUpperCase() + problem.slice(1)}.</span>
         ) : field.hint ? (
-          <span className="block mt-1 text-[11px] text-[#8C7A72]">{field.hint}</span>
+          <span className="block mt-1 text-[11px] text-[#8D8378]">{field.hint}</span>
         ) : null}
       </label>
     );
@@ -728,11 +728,11 @@ function Field({ name, value, path, ctx }: { name: string | number; value: Json;
   if (options) {
     return (
       <label className="block">
-        <span className="block text-xs font-semibold text-[#140D0E] mb-1">{label}</span>
+        <span className="block text-xs font-semibold text-[#0C0C0C] mb-1">{label}</span>
         <select
           value={text}
           onChange={(e) => ctx.update(path, e.target.value)}
-          className="border border-[#DCCFBE] rounded-sm px-3 py-2 text-sm bg-white focus:border-[#7D1A30] outline-none"
+          className="border border-[#DBCBB9] rounded-sm px-3 py-2 text-sm bg-white focus:border-[#720000] outline-none"
         >
           {options.map((o) => (
             <option key={o} value={o}>{o}</option>
@@ -745,20 +745,20 @@ function Field({ name, value, path, ctx }: { name: string | number; value: Json;
   const long = text.length > 70 || (typeof name === "string" && LONG_TEXT_KEYS.has(name)) || typeof name === "number";
   return (
     <label className="block">
-      <span className="block text-xs font-semibold text-[#140D0E] mb-1">{label}</span>
+      <span className="block text-xs font-semibold text-[#0C0C0C] mb-1">{label}</span>
       {long ? (
         <textarea
           value={text}
           rows={Math.min(10, Math.max(2, Math.ceil(text.length / 90) + 1))}
           onChange={(e) => ctx.update(path, e.target.value)}
-          className="w-full border border-[#DCCFBE] rounded-sm px-3 py-2 text-sm leading-relaxed focus:border-[#7D1A30] outline-none"
+          className="w-full border border-[#DBCBB9] rounded-sm px-3 py-2 text-sm leading-relaxed focus:border-[#720000] outline-none"
         />
       ) : (
         <input
           type="text"
           value={text}
           onChange={(e) => ctx.update(path, e.target.value)}
-          className="w-full border border-[#DCCFBE] rounded-sm px-3 py-2 text-sm focus:border-[#7D1A30] outline-none"
+          className="w-full border border-[#DBCBB9] rounded-sm px-3 py-2 text-sm focus:border-[#720000] outline-none"
         />
       )}
     </label>
@@ -813,15 +813,15 @@ function ListField({ items, path, ctx }: { items: Json[]; path: Path; ctx: Edito
         }
 
         return (
-          <details key={index} className="border border-[#DCCFBE] rounded-sm bg-[#FBF7F0]">
+          <details key={index} className="border border-[#DBCBB9] rounded-sm bg-[#FBFAF4]">
             <summary className="cursor-pointer select-none px-3 py-2.5 flex items-center justify-between gap-3">
-              <span className="text-sm text-[#140D0E] truncate">
-                <span className="font-mono text-xs text-[#8C7A72] mr-2">{index + 1}.</span>
+              <span className="text-sm text-[#0C0C0C] truncate">
+                <span className="font-mono text-xs text-[#8D8378] mr-2">{index + 1}.</span>
                 {summary || "(başlıksız)"}
               </span>
               {controls}
             </summary>
-            <div className="p-4 border-t border-[#DCCFBE]">
+            <div className="p-4 border-t border-[#DBCBB9]">
               <FieldGroup value={item} path={[...path, index]} ctx={ctx} />
             </div>
           </details>
@@ -830,7 +830,7 @@ function ListField({ items, path, ctx }: { items: Json[]; path: Path; ctx: Edito
       <button
         type="button"
         onClick={add}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7D1A30] border border-dashed border-[#7D1A30]/50 rounded-sm px-3 py-2 hover:bg-[#7D1A30]/5"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#720000] border border-dashed border-[#720000]/50 rounded-sm px-3 py-2 hover:bg-[#720000]/5"
       >
         <Plus size={13} /> Yeni ekle
       </button>
@@ -852,8 +852,8 @@ function IconButton({
         onClick();
       }}
       className={cn(
-        "w-7 h-7 inline-flex items-center justify-center rounded-sm border border-[#DCCFBE] bg-white disabled:opacity-30",
-        danger ? "text-red-700 hover:bg-red-50" : "text-[#6B5B55] hover:text-[#140D0E]"
+        "w-7 h-7 inline-flex items-center justify-center rounded-sm border border-[#DBCBB9] bg-white disabled:opacity-30",
+        danger ? "text-red-700 hover:bg-red-50" : "text-[#6A635B] hover:text-[#0C0C0C]"
       )}
     >
       {children}
@@ -891,11 +891,11 @@ function ImageField({
 
   return (
     <div>
-      <span className="block text-xs font-semibold text-[#140D0E] mb-1">{label}</span>
+      <span className="block text-xs font-semibold text-[#0C0C0C] mb-1">{label}</span>
       <div className="flex flex-col sm:flex-row gap-3">
         <div
           className={cn(
-            "bg-[#140D0E] overflow-hidden flex-shrink-0",
+            "bg-[#0C0C0C] overflow-hidden flex-shrink-0",
             profile ? "w-28 h-28 rounded-full" : "w-full sm:w-48 aspect-[16/10] rounded-sm"
           )}
         >
@@ -910,7 +910,7 @@ function ImageField({
             type="button"
             disabled={busy || !ctx.uploadsEnabled}
             onClick={() => input.current?.click()}
-            className="inline-flex items-center gap-2 bg-[#140D0E] text-white text-xs font-semibold px-3 py-2 rounded-sm disabled:opacity-40"
+            className="inline-flex items-center gap-2 bg-[#0C0C0C] text-white text-xs font-semibold px-3 py-2 rounded-sm disabled:opacity-40"
           >
             <ImageUp size={14} /> {busy ? "Yükleniyor…" : "Yeni fotoğraf yükle"}
           </button>
@@ -918,7 +918,7 @@ function ImageField({
             <button
               type="button"
               onClick={() => ctx.update(path, "")}
-              className="ml-2 inline-flex items-center gap-2 border border-[#DCCFBE] bg-white text-red-700 text-xs font-semibold px-3 py-2 rounded-sm hover:bg-red-50"
+              className="ml-2 inline-flex items-center gap-2 border border-[#DBCBB9] bg-white text-red-700 text-xs font-semibold px-3 py-2 rounded-sm hover:bg-red-50"
             >
               <Trash2 size={14} /> Fotoğrafı kaldır
             </button>
@@ -935,9 +935,9 @@ function ImageField({
             value={value}
             onChange={(e) => ctx.update(path, e.target.value)}
             placeholder="/uploads/... veya https://images.unsplash.com/..."
-            className="w-full border border-[#DCCFBE] rounded-sm px-3 py-1.5 text-xs font-mono text-[#6B5B55] focus:border-[#7D1A30] outline-none"
+            className="w-full border border-[#DBCBB9] rounded-sm px-3 py-1.5 text-xs font-mono text-[#6A635B] focus:border-[#720000] outline-none"
           />
-          <p className="text-[11px] text-[#8C7A72]">
+          <p className="text-[11px] text-[#8D8378]">
             {profile
               ? "JPG, PNG veya WebP. Fotoğraf kare kırpılır ve sitede yuvarlak gösterilir. Boş kalırsa baş harfler görünür."
               : "Bilgisayarınızdan veya telefonunuzdan yükleyin ya da bir Unsplash adresi yapıştırın."}

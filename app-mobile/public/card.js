@@ -171,7 +171,7 @@ export function makeCard(ctx) {
     const n = q.getModuleCount();
     let d = "";
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 3},${r + 3}h1v1h-1z`;
-    return `<svg viewBox="0 0 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#140d0e"/></svg>`;
+    return `<svg viewBox="0 0 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fbfaf4"/><path d="${d}" fill="#0c0c0c"/></svg>`;
   };
   const cardUrl = (tok) => `${location.origin}/c/${tok}`;
   const subLine = (p) => [p.position && posLabel(p.position), p.entity].filter(Boolean).join(" · ");

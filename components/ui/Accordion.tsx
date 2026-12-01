@@ -22,14 +22,14 @@ export function AccordionItem({ question, answer, defaultOpen = false }: Accordi
       >
         <span className={cn(
           "font-medium text-base transition-colors",
-          isOpen ? "text-[#E0647D]" : "text-[#FBF7F0] group-hover:text-[#E0647D]"
+          isOpen ? "text-[#E8938C]" : "text-[#FBFAF4] group-hover:text-[#E8938C]"
         )}>
           {question}
         </span>
         <ChevronDown
           size={18}
           className={cn(
-            "flex-shrink-0 text-[#E0647D] transition-transform duration-200",
+            "flex-shrink-0 text-[#E8938C] transition-transform duration-200",
             isOpen && "rotate-180"
           )}
         />
@@ -40,7 +40,7 @@ export function AccordionItem({ question, answer, defaultOpen = false }: Accordi
           isOpen ? "max-h-[500px] pb-4" : "max-h-0"
         )}
       >
-        <p className="text-[#D6C8BC] text-base leading-relaxed max-w-2xl">{answer}</p>
+        <p className="text-[#D4C4B3] text-base leading-relaxed max-w-2xl">{answer}</p>
       </div>
     </div>
   );

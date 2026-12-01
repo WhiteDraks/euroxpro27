@@ -56,17 +56,17 @@ const baseUrl = (u) => String(u || "").replace(/\/+$/, "");
 
 function layout(title, bodyHtml, footer) {
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;background:#f5f5f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f">
+<body style="margin:0;background:#fbfaf4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0c0c0c">
 <div style="max-width:520px;margin:0 auto;padding:24px 16px">
-<div style="background:#fff;border-radius:16px;padding:24px">
-<p style="margin:0 0 4px;font-size:13px;color:#8e1b3a;font-weight:600;letter-spacing:.04em">EUROXPRO'27</p>
+<div style="background:#fbfaf4;border-radius:16px;padding:24px">
+<p style="margin:0 0 4px;font-size:13px;color:#720000;font-weight:600;letter-spacing:.04em">EUROXPRO'27</p>
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3">${escapeHtml(title)}</h1>
 ${bodyHtml}
 </div>
 <p style="font-size:12px;color:#8e8e93;margin:12px 4px 0">${escapeHtml(footer)}</p>
 </div></body></html>`;
 }
-const button = (href, label) => `<p style="margin:24px 0 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#8e1b3a;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${escapeHtml(label)}</a></p>`;
+const button = (href, label) => `<p style="margin:24px 0 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#720000;color:#fbfaf4;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${escapeHtml(label)}</a></p>`;
 
 // ------------------------------------------------------------ templates
 export function signupEmail(user, appUrl) {

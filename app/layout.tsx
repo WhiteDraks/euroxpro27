@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -17,6 +17,11 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+
+// Brand black for the browser / phone status bar.
+export const viewport: Viewport = {
+  themeColor: "#0c0c0c",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),

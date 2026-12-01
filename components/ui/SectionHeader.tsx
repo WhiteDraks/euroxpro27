@@ -21,7 +21,7 @@ export function SectionHeader({
       <h2
         className={cn(
           "font-serif-title text-[2.1rem] md:text-5xl lg:text-[3.6rem] leading-[1.02]",
-          light ? "text-white" : "text-[#FBF7F0]"
+          light ? "text-white" : "text-[#FBFAF4]"
         )}
       >
         {title}
@@ -30,7 +30,7 @@ export function SectionHeader({
         <p
           className={cn(
             "mt-4 text-base md:text-lg leading-relaxed max-w-2xl",
-            light ? "text-[#D6C8BC]" : "text-[#D6C8BC]",
+            light ? "text-[#D4C4B3]" : "text-[#D4C4B3]",
             centered && "mx-auto"
           )}
         >

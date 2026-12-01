@@ -12,11 +12,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#7D1A30] text-white hover:bg-[#64142A] border border-transparent",
+    "bg-[#720000] text-white hover:bg-[#5A0000] border border-transparent",
   secondary:
-    "bg-[#1C1416] text-white hover:bg-[#2A1D1E] border border-white/10",
+    "bg-[#1C1A1A] text-white hover:bg-[#2A2525] border border-white/10",
   outline:
-    "bg-transparent text-[#FBF7F0] border-2 border-white/25 hover:bg-[#7D1A30] hover:text-white",
+    "bg-transparent text-[#FBFAF4] border-2 border-white/25 hover:bg-[#720000] hover:text-white",
   ghost:
     "bg-transparent text-current hover:bg-white/10 border border-transparent",
   danger:
@@ -49,7 +49,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           "inline-flex items-center justify-center gap-2 font-semibold",
           "transition-all duration-200 ease-in-out",
-          "sheen rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7D1A30] focus-visible:ring-offset-2 ring-offset-black",
+          "sheen rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#720000] focus-visible:ring-offset-2 ring-offset-black",
           "disabled:opacity-50 disabled:cursor-not-allowed",
           variantStyles[variant],
           sizeStyles[size],

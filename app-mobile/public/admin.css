@@ -2,7 +2,7 @@
    Uses the bordeaux, black and cream tokens from app.css. */
 
 /* ---------- home tile ---------- */
-.tile.admin-tile { --tile-bg: linear-gradient(135deg, #2a0d14 0%, #120708 60%, #000 100%); --tile-fg: var(--cream-hi); min-height: 0; }
+.tile.admin-tile { --tile-bg: linear-gradient(135deg, #2a0606 0%, #120909 60%, #0c0c0c 100%); --tile-fg: var(--cream-hi); min-height: 0; }
 .tile.admin-tile .tile-ic { color: var(--cream-deep); }
 .admin-pending-pill {
   align-self: flex-start;
@@ -10,16 +10,16 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--bordeaux);
-  color: #fff;
+  color: #fbfaf4;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 0 0 0 rgba(160, 32, 60, 0.6);
+  box-shadow: 0 0 0 0 rgba(142, 18, 18, 0.6);
   animation: adm-pulse 2s ease-out infinite;
 }
 @keyframes adm-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(160, 32, 60, 0.55); }
-  70% { box-shadow: 0 0 0 10px rgba(160, 32, 60, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(160, 32, 60, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(142, 18, 18, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(142, 18, 18, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(142, 18, 18, 0); }
 }
 
 /* ---------- panel ---------- */
@@ -46,8 +46,8 @@
 a.adm-stat:active { background: var(--card-press); }
 .adm-stat strong { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .adm-stat span { font-size: 13px; color: var(--label-2); line-height: 1.25; }
-.adm-stat.hot { background: var(--bordeaux); color: #fff; }
-.adm-stat.hot span { color: rgba(255, 255, 255, 0.85); }
+.adm-stat.hot { background: var(--bordeaux); color: #fbfaf4; }
+.adm-stat.hot span { color: rgba(251, 250, 244, 0.85); }
 
 .adm-pending-list { display: flex; flex-direction: column; gap: 10px; }
 .adm-all { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 600; border: 0; cursor: pointer; }
@@ -64,7 +64,7 @@ a.adm-stat:active { background: var(--card-press); }
 .adm-actions { display: flex; gap: 8px; }
 .adm-actions .btn { flex: 1; min-height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center; }
 .adm-actions .btn .icon { width: 18px; height: 18px; margin-right: 6px; }
-.adm-approve { background: var(--bordeaux) !important; color: #fff !important; }
+.adm-approve { background: var(--bordeaux) !important; color: #fbfaf4 !important; }
 .adm-empty { margin-top: 0; }
 .adm-switch { cursor: pointer; }
 .adm-switch .row-label { margin-top: 2px; }
@@ -98,7 +98,7 @@ a.adm-stat:active { background: var(--card-press); }
 .adm-form .field textarea { flex: 1; min-height: 44px; padding: 10px 0; border: 0; background: none; resize: vertical; outline: none; }
 .adm-danger { margin-top: 28px; }
 .adm-delete { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
-.btn.armed, .adm-delete.armed { background: var(--danger) !important; color: #fff !important; }
+.btn.armed, .adm-delete.armed { background: var(--danger) !important; color: #fbfaf4 !important; }
 .adm-msg { align-items: flex-start; }
 .adm-msg .row-value { font-size: 16px; white-space: pre-wrap; }
 .adm-msg .btn { margin-top: 2px; }
@@ -126,7 +126,7 @@ a.adm-stat:active { background: var(--card-press); }
   padding: 28px 20px 18px;
   border-radius: 24px;
   background: var(--card);
-  box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 50px -30px rgba(12, 12, 12, 0.5);
 }
 .wait-card .wordmark { font-size: 22px; }
 .wait-icon {
@@ -172,9 +172,9 @@ a.adm-stat:active { background: var(--card-press); }
   min-height: 44px;
   padding: 0 14px 0 11px;
   border-radius: 22px;
-  background: rgba(20, 10, 12, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #fff;
+  background: rgba(16, 10, 10, 0.55);
+  border: 1px solid rgba(251, 250, 244, 0.28);
+  color: #fbfaf4;
   font-size: 15px;
   font-weight: 600;
   -webkit-backdrop-filter: blur(10px);
@@ -190,8 +190,8 @@ a.adm-stat:active { background: var(--card-press); }
   min-height: 64px;
   padding: 12px 16px;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, #8a1d36 0%, #5a1022 100%);
-  color: #fff;
+  background: linear-gradient(135deg, #720000 0%, #4a0000 100%);
+  color: #fbfaf4;
 }
 .admin-entry:active { filter: brightness(0.92); }
 .admin-entry > .icon:first-child, .admin-entry > .icon:first-child svg { width: 26px; height: 26px; }
