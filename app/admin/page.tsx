@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { isAdminConfigured, isAuthenticated } from "@/lib/admin/auth";
+import { isAdminConfigured, isAuthenticated, isWeakAdminPassword } from "@/lib/admin/auth";
 import { readContent, storageMode } from "@/lib/admin/store";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { ContentEditor } from "@/components/admin/ContentEditor";
@@ -37,7 +37,7 @@ export default async function AdminPage() {
     return null;
   });
   if (content) {
-    return <ContentEditor initialContent={content} mode={storageMode()} />;
+    return <ContentEditor initialContent={content} mode={storageMode()} weakPassword={isWeakAdminPassword()} />;
   }
 
   return (

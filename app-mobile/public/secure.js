@@ -5,6 +5,25 @@ import { getLang } from "./i18n.js";
 
 const S = {
   tr: {
+    changePw: "Şifreyi değiştir",
+    changePwHint: "Değiştirince diğer cihazlardaki oturumlar kapanır.",
+    changePwForced: "Organizatörün verdiği geçici şifreyle girdin. Devam etmeden önce kendi şifreni belirle.",
+    currentPw: "Mevcut şifre",
+    newPw: "Yeni şifre",
+    savePw: "Şifreyi kaydet",
+    pwChanged: "Şifren değiştirildi. Diğer cihazlardan çıkış yapıldı.",
+    forgot: "Şifremi unuttum",
+    forgotTitle: "Şifreni sıfırla",
+    forgotHint: "Hesabının e-posta adresini yaz. Hesap varsa 30 dakika geçerli, tek kullanımlık bir bağlantı göndereceğiz.",
+    forgotSend: "Bağlantıyı gönder",
+    forgotSent: "Bu adresle bir hesap varsa e-posta yolda. Gelen kutunu ve spam klasörünü kontrol et; bağlantı 30 dakika geçerli.",
+    forgotNoMail: "Uygulamada e-posta gönderimi henüz açık değil. Yeni şifre için bir organizatöre yaz; verdiği geçici şifre 48 saat geçerli olur.",
+    resetTitle: "Yeni şifre belirle",
+    resetSave: "Şifreyi kaydet ve giriş yap",
+    backToLogin: "Girişe dön",
+    err_reset_invalid: "Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bir bağlantı iste.",
+    err_bad_current: "Mevcut şifre yanlış.",
+    err_temp_expired: "Geçici şifrenin 48 saatlik süresi doldu. \"Şifremi unuttum\" ile ya da bir organizatörden yeni şifre al.",
     security: "Güvenlik",
     logoutAll: "Diğer tüm cihazlardan çık",
     logoutAllHint: "Hesabın açık kaldığı başka telefon ve bilgisayarlar hemen çıkış yapar.",
@@ -34,6 +53,25 @@ const S = {
     err_cant_block: "Organizatörler engellenemez, istersen bildirebilirsin.",
   },
   en: {
+    changePw: "Change password",
+    changePwHint: "Other devices are signed out when you change it.",
+    changePwForced: "You signed in with a temporary password from an organizer. Choose your own password to continue.",
+    currentPw: "Current password",
+    newPw: "New password",
+    savePw: "Save password",
+    pwChanged: "Password changed. Other devices are signed out.",
+    forgot: "Forgot password?",
+    forgotTitle: "Reset your password",
+    forgotHint: "Enter your account's e-mail. If the account exists, we'll send a one-time link that works for 30 minutes.",
+    forgotSend: "Send link",
+    forgotSent: "If an account uses this address, the e-mail is on its way. Check your inbox and spam folder; the link works for 30 minutes.",
+    forgotNoMail: "E-mail isn't switched on in the app yet. Ask an organizer for a new password; their temporary password works for 48 hours.",
+    resetTitle: "Set a new password",
+    resetSave: "Save password and sign in",
+    backToLogin: "Back to sign in",
+    err_reset_invalid: "This link is invalid or has expired. Ask for a new one.",
+    err_bad_current: "The current password is wrong.",
+    err_temp_expired: "Your temporary password expired after 48 hours. Use \"Forgot password?\" or ask an organizer for a new one.",
     security: "Security",
     logoutAll: "Sign out of all other devices",
     logoutAllHint: "Other phones and computers where your account is open are signed out at once.",
@@ -63,6 +101,25 @@ const S = {
     err_cant_block: "Organizers can't be blocked, but you can report them.",
   },
   pl: {
+    changePw: "Zmień hasło",
+    changePwHint: "Po zmianie inne urządzenia zostaną wylogowane.",
+    changePwForced: "Zalogowano się tymczasowym hasłem od organizatora. Ustaw własne hasło, aby kontynuować.",
+    currentPw: "Obecne hasło",
+    newPw: "Nowe hasło",
+    savePw: "Zapisz hasło",
+    pwChanged: "Hasło zmienione. Inne urządzenia zostały wylogowane.",
+    forgot: "Nie pamiętasz hasła?",
+    forgotTitle: "Zresetuj hasło",
+    forgotHint: "Wpisz e-mail konta. Jeśli konto istnieje, wyślemy jednorazowy link ważny 30 minut.",
+    forgotSend: "Wyślij link",
+    forgotSent: "Jeśli konto z tym adresem istnieje, wiadomość jest w drodze. Sprawdź skrzynkę i spam; link działa 30 minut.",
+    forgotNoMail: "Wysyłka e-maili nie jest jeszcze włączona. Poproś organizatora o nowe hasło; tymczasowe hasło działa 48 godzin.",
+    resetTitle: "Ustaw nowe hasło",
+    resetSave: "Zapisz hasło i zaloguj się",
+    backToLogin: "Wróć do logowania",
+    err_reset_invalid: "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
+    err_bad_current: "Obecne hasło jest nieprawidłowe.",
+    err_temp_expired: "Hasło tymczasowe wygasło po 48 godzinach. Użyj \"Nie pamiętasz hasła?\" lub poproś organizatora o nowe.",
     security: "Bezpieczeństwo",
     logoutAll: "Wyloguj ze wszystkich innych urządzeń",
     logoutAllHint: "Inne telefony i komputery, na których konto jest otwarte, zostaną od razu wylogowane.",
@@ -128,11 +185,57 @@ export function makeSecurity(ctx) {
       }
       allBtn.disabled = false;
     });
+    const pwBtn = h("button", { type: "button", class: "row row-action", onclick: () => passwordSheet() }, icon("lock", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value tint" }, st("changePw")), h("span", { class: "row-label" }, st("changePwHint"))));
     return [
       h("h2", { class: "group-header" }, st("security")),
       h("div", { class: "group" },
+        pwBtn,
         allBtn),
     ];
+  }
+
+  // Change your own password. "forced": signed in with a temporary password
+  // an organizer handed out, so the sheet can't be dismissed until it's done.
+  function passwordSheet({ forced = false } = {}) {
+    const { box, close } = gcSheet("password-sheet", { locked: forced });
+    box.setAttribute("aria-label", st("changePw"));
+    const pwInput = (name, label, autocomplete) => {
+      const input = h("input", { type: "password", name, autocomplete, required: true, maxlength: 200, autocapitalize: "off", spellcheck: "false", id: "pw-" + name });
+      return { input, row: h("label", { class: "field", for: "pw-" + name }, h("span", { class: "field-label" }, label), input) };
+    };
+    const cur = pwInput("current", st("currentPw"), "current-password");
+    const next = pwInput("password", st("newPw"), "new-password");
+    const error = h("p", { class: "form-error", role: "alert", hidden: true });
+    const save = h("button", { type: "submit", class: "btn btn-filled" }, st("savePw"));
+    const form = h("form", { class: "auth-form", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      save.disabled = true;
+      try {
+        const { user } = await api("POST", "/api/auth/password", { current: cur.input.value, password: next.input.value });
+        state.user = user;
+        saveUser(user);
+        toast(st("pwChanged"));
+        haptic?.(10);
+        close();
+      } catch (err) {
+        error.textContent = errText(err);
+        error.hidden = false;
+      }
+      save.disabled = false;
+    } },
+      h("div", { class: "group" }, cur.row, next.row),
+      error,
+      save,
+      forced ? "" : h("button", { type: "button", class: "btn btn-plain", onclick: close }, st("cancel")));
+    box.append(
+      h("div", { class: "sheet-grab", "aria-hidden": "true" }),
+      h("h2", { class: "sheet-name" }, st("changePw")),
+      forced ? h("p", { class: "fineprint center" }, st("changePwForced")) : "",
+      form
+    );
+    setTimeout(() => cur.input.focus(), 300);
+    return { close };
   }
 
   // ------------------------------------------------------------ block / report
@@ -243,5 +346,5 @@ export function makeSecurity(ctx) {
     };
   }
 
-  return { profileGroup, personActions, reportSheet, setBlocked, captcha };
+  return { profileGroup, personActions, reportSheet, setBlocked, captcha, passwordSheet };
 }
