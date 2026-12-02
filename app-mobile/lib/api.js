@@ -217,7 +217,7 @@ const EMOJIS = ["😀", "😎", "🤓", "🥳", "🤩", "😇", "🦊", "🐼", 
 // Delegate positions, as the 2024 app grouped people and agendas.
 const POSITIONS = ["MCPc", "MCPe", "MCVP", "LCP", "LCVP", "Other"];
 const publicUser = (u) => ({ id: u.id, name: u.name, entity: u.entity || "", lang: u.lang, role: u.role, emoji: u.emoji || "", photo: u.photoV ? `/api/photo/${u.id}?v=${u.photoV}` : "", position: u.position || "", title: u.role === "admin" ? u.title || "" : "" });
-const me = (u) => ({ ...publicUser(u), email: u.email, bio: u.bio || "", meet: u.meet !== false, status: statusOf(u), mustChange: !!u.mustChange });
+const me = (u) => ({ ...publicUser(u), email: u.email, bio: u.bio || "", meet: u.meet !== false, status: statusOf(u), mustChange: !!u.mustChange, phone: u.card?.phone || "", sharePhone: u.card?.sharePhone === true });
 // Account status. Accounts made before sign-up approval existed have no
 // status and count as active. Organizers are always active.
 const STATUSES = ["pending", "active", "suspended", "rejected"];
@@ -233,7 +233,7 @@ const isOwner = (u) => adminEmails().includes(String(u.email || "").toLowerCase(
 // wait. Off by default, because e-mail addresses are not verified.
 const SETTINGS_DEFAULT = { approval: true, signups: true, lite: false, rosterApprove: false };
 // Keep in step with KVKK_VERSION in public/kvkk.js.
-const KVKK_VERSION = "2026-12-02";
+const KVKK_VERSION = "2026-12-02b";
 async function loadSettings() {
     return { ...SETTINGS_DEFAULT, ...(parse(await cmd("GET", "dset")) || {}) };
 }
@@ -468,6 +468,8 @@ route("POST", "auth/register", async ({ req }) => {
         throw new HttpError(400, "kvkk_required");
     if (b.abroad !== true)
         throw new HttpError(400, "abroad_required");
+    // Optional phone. Other delegates see it only if they tick "share".
+    const phone = phoneIn(b.phone);
     const ownerEmail = adminEmails().includes(email);
     const [settings, reg] = await Promise.all([loadSettings(), rosterEntry(email)]);
     if (!settings.signups && !ownerEmail)
@@ -500,6 +502,8 @@ route("POST", "auth/register", async ({ req }) => {
         // Proof of consent: which notice version, and when.
         consent: { v: KVKK_VERSION, kvkkAt: Date.now(), abroadAt: Date.now() },
     };
+    if (phone)
+        user.card = { phone, sharePhone: b.sharePhone === true };
     // On the organizers' delegate roster: official LC, country, position and flight fill in.
     if (reg)
         applyRoster(user, reg);
@@ -730,6 +734,8 @@ route("PATCH", "me", async ({ req, user }) => {
     }
     if (b.entity !== undefined)
         u.entity = clean(b.entity, 60);
+    if (b.phone !== undefined || typeof b.sharePhone === "boolean")
+        u.card = phoneCard(u, b);
     if (isLang(b.lang))
         u.lang = b.lang;
     if (b.emoji !== undefined)
@@ -1084,12 +1090,24 @@ async function allUsers() {
     const ids = await cmd("SMEMBERS", "dusers");
     return usersByIds(ids);
 }
+// A phone number is only ever on one person's own profile, never in the
+// /people list, and only when they chose to share it (organizers always see
+// it). Opening more than 150 profiles an hour stops showing numbers, so an
+// account can't walk the directory and copy everyone's phone.
+async function phoneFor(viewer, p) {
+    const phone = p.card?.phone || "";
+    if (!phone || p.id === viewer.id || blockedBy(viewer).has(p.id) || (p.card?.sharePhone !== true && viewer.role !== "admin"))
+        return {};
+    if (viewer.role !== "admin" && (await limited("pph:" + viewer.id, 150, 3600)))
+        return { phoneLimited: true };
+    return { phone };
+}
 route("GET", "people/([\\w-]+)", async ({ user, m }) => {
     const p = await getUser(m[1]);
     if (!p || (!listed(p) && user.role !== "admin" && p.id !== user.id))
         throw new HttpError(404, "not_found");
     const [out] = await withBio(user, [p]);
-    return json({ person: { ...out, blocked: (user.blocked || []).includes(p.id), canBlock: p.role !== "admin" && !p.demo } });
+    return json({ person: { ...out, ...(await phoneFor(user, p)), blocked: (user.blocked || []).includes(p.id), canBlock: p.role !== "admin" && !p.demo } });
 });
 // ------------------------------------------------------------ block and report
 // Blocking hides the person's messages, keeps them out of each other's Meet
@@ -1304,7 +1322,23 @@ route("POST", "announcements/([\\w-]+)/delete", async ({ user, m }) => {
 // field removed later disappears for everyone. A new code stops the old QR.
 const CONTACTS_MAX = 500;
 const PHONE_RE = /^\+?[0-9 ()-]{5,24}$/;
-const cardOf = (u) => ({ phone: u.card?.phone || "", instagram: u.card?.instagram || "", linkedin: u.card?.linkedin || "", showEmail: u.card?.showEmail === true });
+const cardOf = (u) => ({ phone: u.card?.phone || "", sharePhone: u.card?.sharePhone === true, instagram: u.card?.instagram || "", linkedin: u.card?.linkedin || "", showEmail: u.card?.showEmail === true });
+function phoneIn(raw) {
+    const v = clean(raw, 24);
+    if (v && !PHONE_RE.test(v))
+        throw new HttpError(400, "bad_phone");
+    return v;
+}
+// The one phone number (also on the QR card). sharePhone is the delegate's
+// own choice to show it to every approved delegate, off unless they tick it.
+function phoneCard(u, b) {
+    const card = { ...(u.card || {}) };
+    if (b.phone !== undefined)
+        card.phone = phoneIn(b.phone);
+    if (typeof b.sharePhone === "boolean")
+        card.sharePhone = b.sharePhone;
+    return card;
+}
 const instaHandle = (v) => {
     const m = String(v || "").trim().match(/^(?:https?:\/\/(?:www\.)?instagram\.com\/)?@?([A-Za-z0-9._]{1,30})\/?$/);
     return m ? m[1] : null;
@@ -1325,13 +1359,7 @@ async function cardToken(u) {
 route("GET", "card", async ({ user }) => json({ token: await cardToken(user), card: cardOf(user) }));
 route("POST", "card", async ({ req, user }) => {
     const b = await readJson(req);
-    const card = cardOf(user);
-    if (b.phone !== undefined) {
-        const v = clean(b.phone, 24);
-        if (v && !PHONE_RE.test(v))
-            throw new HttpError(400, "bad_phone");
-        card.phone = v;
-    }
+    const card = { ...cardOf(user), ...phoneCard(user, b) };
     if (b.instagram !== undefined) {
         const v = String(b.instagram || "").trim();
         const hdl = v ? instaHandle(v) : "";
@@ -2699,7 +2727,7 @@ async function exportTable() {
             email, name: u.name, entity: u.entity || e.entity || "", country: u.country || countryCode(u) || e.country || "", position: u.position || e.position || "",
             app_status: u.role === "admin" ? "organizer" : statusOf(u), on_list: roster.has(email) ? "yes" : "", signed_up: iso(u.createdAt), approved: iso(u.approvedAt), kvkk_consent: iso(u.consent?.kvkkAt),
             bus: busOf.get(u.id) || e.bus || "", arrival_flight: flightOf(u)?.no || e.arrivalFlight || "", arrival: t(flightOf(u)?.at || e.arrivalAt), departure_flight: e.departureFlight || "", departure: t(e.departureAt),
-            hotel: e.hotel || "", room: e.room || "", phone: e.phone || "", ref: e.ref || "", note: e.note || "",
+            hotel: e.hotel || "", room: e.room || "", phone: e.phone || u.card?.phone || "", ref: e.ref || "", note: e.note || "",
         });
     }
     for (const e of roster.values()) {
