@@ -3,7 +3,7 @@
 // phone camera, which opens /c/<code>) saves that delegate to their contacts.
 // Extra card fields are optional and only shown to people who saved the card;
 // the server enforces that. app.js hands in its helpers.
-import { getLang } from "./i18n.js";
+import { getLang, t } from "./i18n.js";
 
 const C = {
   tr: {
@@ -15,7 +15,7 @@ const C = {
     scanCardHint: "Diğer delegenin kartvizit kodunu çerçeveye getir",
     notCard: "Bu bir kartvizit kodu değil",
     onCard: "Kartında görünenler",
-    onCardHint: "Hepsi isteğe bağlı. Sadece kartını kaydeden delegeler görür; uygulama dışında paylaşılmaz. İstediğin zaman silebilirsin.",
+    onCardHint: "Hepsi isteğe bağlı. Sadece kartını kaydeden delegeler görür (telefonu tüm onaylı delegelere açmadıysan); uygulama dışında paylaşılmaz. İstediğin zaman silebilirsin.",
     phone: "Telefon",
     phoneHint: "+90 555 123 45 67",
     instagram: "Instagram",
@@ -60,7 +60,7 @@ const C = {
     scanCardHint: "Point at another delegate's card code",
     notCard: "That's not a card code",
     onCard: "On your card",
-    onCardHint: "All optional. Only delegates who saved your card see these; they are never shared outside the app. Remove them any time.",
+    onCardHint: "All optional. Only delegates who saved your card see these (unless you show your phone to all approved delegates); they are never shared outside the app. Remove them any time.",
     phone: "Phone",
     phoneHint: "+44 7700 900123",
     instagram: "Instagram",
@@ -105,7 +105,7 @@ const C = {
     scanCardHint: "Skieruj aparat na kod wizytówki innego delegata",
     notCard: "To nie jest kod wizytówki",
     onCard: "Na Twojej wizytówce",
-    onCardHint: "Wszystko opcjonalne. Widzą to tylko delegaci, którzy zapisali Twoją wizytówkę; nic nie wychodzi poza aplikację. Możesz to usunąć w każdej chwili.",
+    onCardHint: "Wszystko opcjonalne. Widzą to tylko delegaci, którzy zapisali Twoją wizytówkę (chyba że pokazujesz numer wszystkim zatwierdzonym delegatom); nic nie wychodzi poza aplikację. Możesz to usunąć w każdej chwili.",
     phone: "Telefon",
     phoneHint: "+48 512 345 678",
     instagram: "Instagram",
@@ -210,6 +210,7 @@ export function makeCard(ctx) {
     const linked = h("input", { type: "text", maxlength: 140, autocapitalize: "off", autocorrect: "off", spellcheck: false, placeholder: ct("linkedinHint"), "aria-label": ct("linkedin") });
     insta.placeholder = getLang() === "tr" ? "@kullaniciadi" : "@username";
     const showEmail = h("input", { type: "checkbox", class: "switch", role: "switch", "aria-label": ct("showEmail") });
+    const sharePhone = h("input", { type: "checkbox", class: "switch", role: "switch", "aria-label": t("sharePhone") });
     const saveBtn = h("button", { type: "submit", class: "btn btn-filled" }, ct("save"));
     let token = null;
 
@@ -255,7 +256,7 @@ export function makeCard(ctx) {
         e.preventDefault();
         saveBtn.disabled = true;
         try {
-          const { card } = await api("POST", "/api/card", { phone: phone.value, instagram: insta.value, linkedin: linked.value, showEmail: showEmail.checked });
+          const { card } = await api("POST", "/api/card", { phone: phone.value, sharePhone: sharePhone.checked, instagram: insta.value, linkedin: linked.value, showEmail: showEmail.checked });
           fill(card);
           haptic();
           toast(ct("saved"));
@@ -268,6 +269,7 @@ export function makeCard(ctx) {
         h("h2", { class: "group-header" }, ct("onCard")),
         h("div", { class: "group" },
           h("label", { class: "field" }, h("span", { class: "field-label" }, ct("phone")), phone),
+          h("label", { class: "field switch-row" }, h("span", { class: "field-label" }, t("sharePhone")), sharePhone),
           h("label", { class: "field" }, h("span", { class: "field-label" }, ct("instagram")), insta),
           h("label", { class: "field" }, h("span", { class: "field-label" }, ct("linkedin")), linked),
           h("label", { class: "field switch-row" }, h("span", { class: "field-label" }, ct("showEmail")), showEmail)),
@@ -280,6 +282,7 @@ export function makeCard(ctx) {
       insta.value = card.instagram ? "@" + card.instagram : "";
       linked.value = card.linkedin || "";
       showEmail.checked = !!card.showEmail;
+      sharePhone.checked = !!card.sharePhone;
     };
     api("GET", "/api/card").then(async (d) => {
       token = d.token;
