@@ -3002,3 +3002,49 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
   opacity: 0.3;
   mix-blend-mode: overlay;
 }
+
+/* ===================================================== editorial pass (Dec 2026)
+   Fewer "app template" tells: no glass boxes, no spotlight glows, no
+   gradient tiles, no tracked capitals. Flat brand colours, plain
+   outlines and the headline face, like the brand kit's badges. */
+.cd { gap: 0; }
+.cd-cell {
+  flex: none;
+  align-items: flex-start;
+  padding: 2px 14px 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-left: 1px solid rgba(251, 250, 244, 0.28);
+}
+.cd-cell:first-child { padding-left: 0; border-left: 0; }
+.cd-num { font-family: var(--font-headline); font-size: 34px; font-weight: 800; }
+.cd-cell:first-child .cd-num { font-size: 44px; }
+.cd-unit { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; }
+.hero-kicker,
+.kicker,
+.tile.wide .tile-label { text-transform: none; letter-spacing: 0; }
+.hero-kicker { font-size: 14px; font-weight: 500; }
+.hero .live-card { background: rgba(12, 12, 12, 0.6); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid rgba(251, 250, 244, 0.2); }
+
+.tile { border-radius: 18px; transform: none; }
+.tile::after { display: none; }
+.tile:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover { box-shadow: 4px 4px 0 var(--bordeaux); }
+}
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) { box-shadow: inset 0 0 0 1px var(--sep); }
+.tile.accent { --tile-bg: #720000; box-shadow: inset 0 0 0 2px #0c0c0c; }
+.tile.dark { --tile-bg: #0c0c0c; box-shadow: inset 0 0 0 1px rgba(251, 250, 244, 0.22); }
+.tile.sunset-tile { --tile-bg: #5a0000; }
+.tile-label,
+.tile-big { font-family: var(--font-headline); font-weight: 800; letter-spacing: -0.005em; }
+.tile-label { font-size: 19px; }
+.tile.wide .tile-label { font-family: var(--font-text); font-size: 13px; font-weight: 600; opacity: 0.7; }
+.tile-big { font-size: 21px; line-height: 1.15; }
+.quest-pts,
+.appr-big,
+.story-num,
+.res-sum strong { font-family: var(--font-headline); }
