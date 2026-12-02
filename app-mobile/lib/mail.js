@@ -15,7 +15,7 @@
 //                        Default: SMTP_USER for SMTP, Resend's test sender
 //                        (delivers only to the Resend account's own address)
 //                        for Resend.
-//   MAIL_REPLY_TO        Where replies go, e.g. support@euroxpro27.com.
+//   MAIL_REPLY_TO        Where replies go, e.g. euroxpro27@gmail.com.
 //                        Optional; invalid values are ignored.
 //   SIGNUP_NOTIFY_EMAIL  Who hears about sign-ups, comma-separated.
 //                        Default below; "off" turns it off.

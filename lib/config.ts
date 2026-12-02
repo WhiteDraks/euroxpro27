@@ -39,8 +39,8 @@ export const siteConfig = {
   registrationLabel: "Registration to be Announced",
 
   // Contact
-  contactEmail: "contact@euroxpro27.com",
-  supportEmail: "support@euroxpro27.com",
+  contactEmail: "euroxpro27@gmail.com",
+  supportEmail: "euroxpro27@gmail.com",
 
   // Social Media
   social: {
