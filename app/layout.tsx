@@ -6,15 +6,24 @@ import { MotionLayer } from "@/components/common/MotionLayer";
 import { OfflineSupport } from "@/components/common/OfflineSupport";
 import { siteConfig } from "@/lib/config";
 import { Analytics } from "@vercel/analytics/next";
-import { Inter } from "next/font/google";
+import { Montserrat, Fraunces } from "next/font/google";
 
 // Fonts are downloaded at build time and served with the site, so they
 // keep working offline and never call Google from the visitor's browser.
-// Apple devices use the system face (SF Pro); everyone else gets Inter,
-// which is drawn in the same spirit.
-const inter = Inter({
+// Brand kit (Dec 2026): Montserrat for text, TAN Headline for titles.
+// TAN Headline is not on Google Fonts, so titles use Fraunces with its
+// "soft" and "wonky" axes, the closest free match to its chunky, rounded
+// serif. To switch to the licensed TAN file, load it with next/font/local
+// under the same --font-headline variable.
+const montserrat = Montserrat({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-inter",
+  variable: "--font-montserrat",
+  display: "swap",
+});
+const headline = Fraunces({
+  subsets: ["latin", "latin-ext"],
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-headline",
   display: "swap",
 });
 
@@ -57,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${montserrat.variable} ${headline.variable}`}>
       <body className="min-h-screen flex flex-col antialiased">
         <Navbar />
         <main className="flex-1">{children}</main>

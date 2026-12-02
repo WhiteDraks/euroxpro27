@@ -63,10 +63,10 @@ export function Navbar() {
               <Image
                 src="/images/euroxpro-logo-light.png"
                 alt="EUROXPRO Türkiye"
-                width={130}
-                height={41}
+                width={146}
+                height={45}
                 loading="eager"
-                className="h-8 lg:h-9 w-auto object-contain"
+                className="h-9 lg:h-10 w-auto object-contain"
               />
             </Link>
 

@@ -65,7 +65,7 @@
       ]
     },
     {
-      "source": "/(icons|vendor)/(.*)",
+      "source": "/(icons|vendor|brand|fonts)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

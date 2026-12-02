@@ -44,10 +44,11 @@ export default function HomePage() {
           <div className="drift-a absolute left-[8%] top-[10%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(232,147,140,0.35),transparent)] blur-2xl" />
           <div className="drift-b absolute right-[6%] top-[28%] h-[380px] w-[380px] rounded-full bg-[radial-gradient(closest-side,rgba(86,0,0,0.7),transparent)] blur-2xl" />
           <div className="grid-floor absolute left-1/2 top-[300px] sm:top-[360px] h-[520px] w-[220%] sm:w-[160%] -translate-x-1/2" />
+          <div className="grain-layer" />
         </div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 lg:pt-24 text-center flex flex-col items-center">
           <p className="rise glass inline-flex rounded-full text-sm font-semibold px-4 py-1.5">{siteConfig.datesLabel}</p>
-          <h1 className="rise rise-2 title-gradient mt-6 text-[3.4rem] sm:text-8xl lg:text-[8.5rem] leading-[0.9] tracking-[-0.045em]">
+          <h1 className="rise rise-2 title-gradient mt-6 text-[3.4rem] sm:text-8xl lg:text-[8.5rem] leading-[0.95] tracking-[-0.02em]">
             {hero.title}
           </h1>
           <p className="rise rise-3 mt-5 text-lg sm:text-2xl text-[#F7E5D0]/85 max-w-xl">{hero.text}</p>
@@ -73,7 +74,7 @@ export default function HomePage() {
         </div>
 
         <div className="relative max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 mt-12 sm:mt-16">
-          <div className="tilt-in relative aspect-[4/3] sm:aspect-[21/9] rounded-[28px] sm:rounded-[36px] overflow-hidden border border-white/10 bg-[#1C1A1A] shadow-[0_40px_120px_-30px_rgba(142,18,18,0.7)]">
+          <div data-parallax-img className="tilt-in relative aspect-[4/3] sm:aspect-[21/9] rounded-[28px] sm:rounded-[36px] overflow-hidden border border-white/10 bg-[#1C1A1A] shadow-[0_40px_120px_-30px_rgba(142,18,18,0.7)]">
             <Image src={hero.image} alt={hero.imageAlt} fill preload quality={65} sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover object-center" />
           </div>
           {hero.themeNote && <p className="mt-3 px-2 text-xs text-[#BCAF9F] text-center">{hero.themeNote}</p>}
