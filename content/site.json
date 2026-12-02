@@ -877,10 +877,71 @@
         "department": "President",
         "bio": "",
         "image": "",
-        "email": "",
+        "email": "dilanduran@aiesec.org.tr",
         "phone": "",
+        "telegram": "@diilandurann",
         "linkedin": "",
-        "instagram": ""
+        "instagram": "@diilandurann"
+      },
+      {
+        "name": "Mehmet Ali Daşgın",
+        "role": "CCVP PD&PR",
+        "department": "PD & PR",
+        "bio": "",
+        "image": "",
+        "email": "mehmetalidasgin@aiesec.org.tr",
+        "phone": "",
+        "telegram": "@malidasgin",
+        "linkedin": "",
+        "instagram": "@m.alidasgin"
+      },
+      {
+        "name": "Esra Karatepe",
+        "role": "CCVP PD&PR",
+        "department": "PD & PR",
+        "bio": "",
+        "image": "",
+        "email": "esrakaratepe@aiesec.org.tr",
+        "phone": "",
+        "telegram": "@esrakaratepe",
+        "linkedin": "",
+        "instagram": "@esrakaratepe3"
+      },
+      {
+        "name": "Ece Menekşe",
+        "role": "CCVP Sales",
+        "department": "Sales",
+        "bio": "",
+        "image": "",
+        "email": "ecemeneke@aiesec.org.tr",
+        "phone": "",
+        "telegram": "@eceemenekse",
+        "linkedin": "",
+        "instagram": "@eceemenekse"
+      },
+      {
+        "name": "Emre Sağıroğlu",
+        "role": "CCVP MKT",
+        "department": "Marketing",
+        "bio": "",
+        "image": "",
+        "email": "emresagrogllu@aiesec.org.tr",
+        "phone": "",
+        "telegram": "@emresagrogllu",
+        "linkedin": "",
+        "instagram": "@emresagrollu"
+      },
+      {
+        "name": "Egemen Canpolat Kaya",
+        "role": "CCVP Finance",
+        "department": "Finance",
+        "bio": "",
+        "image": "",
+        "email": "egemencanpolat@aiesec.org.tr",
+        "phone": "",
+        "telegram": "",
+        "linkedin": "",
+        "instagram": "@egemenckaya"
       },
       {
         "name": "Elif Kurnaz",
@@ -890,52 +951,9 @@
         "image": "/uploads/img-9772-mwuqqrxq.webp",
         "email": "elifkurnaz@aiesec.org.tr",
         "phone": "",
+        "telegram": "",
         "linkedin": "https://www.linkedin.com/in/elif-kurnaz/",
         "instagram": "@elifkurnaz06"
-      },
-      {
-        "name": "Egemen Canpolat Kaya",
-        "role": "CCVP Finance",
-        "department": "Finance",
-        "bio": "",
-        "image": "",
-        "email": "",
-        "phone": "",
-        "linkedin": "",
-        "instagram": ""
-      },
-      {
-        "name": "Berfin Türkü Dağlı",
-        "role": "CCVP DXP",
-        "department": "DXP",
-        "bio": "",
-        "image": "",
-        "email": "",
-        "phone": "",
-        "linkedin": "",
-        "instagram": ""
-      },
-      {
-        "name": "Melek Yaren Akman",
-        "role": "CCVP DXP",
-        "department": "DXP",
-        "bio": "",
-        "image": "",
-        "email": "",
-        "phone": "",
-        "linkedin": "",
-        "instagram": ""
-      },
-      {
-        "name": "Yağmur Duman",
-        "role": "CCVP DXP",
-        "department": "DXP",
-        "bio": "",
-        "image": "",
-        "email": "",
-        "phone": "",
-        "linkedin": "",
-        "instagram": ""
       },
       {
         "name": "Çağsel Şentürk",
@@ -943,10 +961,11 @@
         "department": "Logistics",
         "bio": "",
         "image": "",
-        "email": "",
+        "email": "cagselsenturk@aiesec.org.tr",
         "phone": "",
+        "telegram": "@rxbbe",
         "linkedin": "",
-        "instagram": ""
+        "instagram": "@cagselsenturk"
       },
       {
         "name": "Gül Sıla Top",
@@ -954,54 +973,47 @@
         "department": "Logistics",
         "bio": "",
         "image": "",
-        "email": "",
+        "email": "silatop@aiesec.org.tr",
         "phone": "",
+        "telegram": "",
         "linkedin": "",
-        "instagram": ""
+        "instagram": "@glsilatp"
       },
       {
-        "name": "Mehmet Ali Daşgın",
-        "role": "CCVP PD/PR",
-        "department": "PD",
+        "name": "Berfin Türkü Dağlı",
+        "role": "CCVP DXP",
+        "department": "DXP",
         "bio": "",
         "image": "",
-        "email": "",
+        "email": "berfinturkudagli@aiesec.org.tr",
         "phone": "",
+        "telegram": "@berfinturku",
         "linkedin": "",
-        "instagram": ""
+        "instagram": "@berfinturkuu"
       },
       {
-        "name": "Ece Menekşe",
-        "role": "CCVP Sales",
-        "department": "Sales",
+        "name": "Melek Yaren Akman",
+        "role": "CCVP DXP",
+        "department": "DXP",
         "bio": "",
         "image": "",
-        "email": "",
+        "email": "melekyarenakman@aiesec.org.tr",
         "phone": "",
+        "telegram": "@melekkkyaren",
         "linkedin": "",
-        "instagram": ""
+        "instagram": "@melekkkyaren"
       },
       {
-        "name": "Esra Karatepe",
-        "role": "CCVP PD/PR",
-        "department": "PR",
+        "name": "Yağmur Duman",
+        "role": "CCVP DXP",
+        "department": "DXP",
         "bio": "",
         "image": "",
-        "email": "",
+        "email": "yagmur.duman@2aiesec.org.ro",
         "phone": "",
+        "telegram": "@yagmurdumany",
         "linkedin": "",
-        "instagram": ""
-      },
-      {
-        "name": "Emre Sağıroğlu",
-        "role": "CCVP Marketing",
-        "department": "Marketing",
-        "bio": "",
-        "image": "",
-        "email": "",
-        "phone": "",
-        "linkedin": "",
-        "instagram": ""
+        "instagram": "@yagmurdumany"
       }
     ],
     "contactTitle": "Want to reach us?",
