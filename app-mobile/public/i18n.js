@@ -10,6 +10,7 @@ export const LANGS = [
 const T = {
   tr: {
     tagline: "Avrupa'nın Akdeniz'le buluştuğu yer",
+    signoff: "31 Mart'ta görüşürüz.",
     dates: "31 Mart – 4 Nisan 2027 · Antalya",
     signup: "Kayıt ol",
     login: "Giriş yap",
@@ -408,6 +409,7 @@ const T = {
   },
   en: {
     tagline: "Where Europe meets the Mediterranean",
+    signoff: "See you on 31 March.",
     dates: "31 March – 4 April 2027 · Antalya",
     signup: "Sign up",
     login: "Log in",
@@ -806,6 +808,7 @@ const T = {
   },
   pl: {
     tagline: "Gdzie Europa spotyka Morze Śródziemne",
+    signoff: "Do zobaczenia 31 marca.",
     dates: "31 marca – 4 kwietnia 2027 · Antalya",
     signup: "Zarejestruj się",
     login: "Zaloguj się",

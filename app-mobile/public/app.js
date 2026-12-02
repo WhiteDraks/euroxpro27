@@ -3953,7 +3953,9 @@ function viewHome(screen) {
     h("div", { class: "bento" + (homeSeen ? " seen" : ""), onpointermove: spot, onpointerdown: spot, onpointerout: unspot }, [...(adminT ? [adminT] : []), ...(nowMs() > CONGRESS_END - 864e5 ? [recapT] : []), agendaT, busT, peopleT, hallT, cardT, gcT, meetT, questT, apprT, storeT, teamT, annT, reqT, mapT].map((x, i) => {
       x.el.style.setProperty("--i", i);
       return x.el;
-    }))
+    })),
+    // Signed off like the website's footer.
+    h("footer", { class: "home-signoff" }, h("p", { class: "so-title" }, t("signoff")), h("p", { class: "so-credit" }, "by CCVP IT Elif Kurnaz"))
   );
 
   homeSeen = true;
