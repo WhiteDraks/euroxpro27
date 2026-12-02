@@ -22,7 +22,7 @@ export function PageHero({ title, intro, image, imageAlt, children, className }:
     <section className={cn("text-[#FBFAF4]", className)}>
       {/* Crumpled bordeaux paper from the brand kit, with the tulip X
           stamped in the corner. */}
-      <div className="relative overflow-hidden paper-red bg-[#720000] text-[#FBFAF4] border-b-2 border-[#0C0C0C]">
+      <div className="relative overflow-hidden riso-red bg-[#720000] text-[#FBFAF4] border-b-2 border-[#0C0C0C]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <Image
             src="/images/euroxpro-mark.png"
