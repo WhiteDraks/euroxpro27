@@ -649,6 +649,8 @@ function viewRegister(screen) {
       field({ label: t("password"), name: "password", type: "password", autocomplete: "new-password", hint: t("passwordHint") }),
       field({ label: t("entity"), name: "entity", autocomplete: "organization", required: false, maxlength: 60, placeholder: t("entityHint") }),
       { row: h("label", { class: "field" }, h("span", { class: "field-label" }, t("position")), positionSelect("", "position")) },
+      field({ label: t("phone"), name: "phone", type: "tel", autocomplete: "tel", required: false, maxlength: 24, placeholder: t("phoneHint") }),
+      { row: h("label", { class: "field switch-row" }, h("span", { class: "field-label" }, t("sharePhone")), h("input", { type: "checkbox", name: "sharePhone", value: "1", class: "switch", role: "switch", "aria-label": t("sharePhone") })) },
       langField,
     ],
     extra: h("div", {}, consentBlock(), bot.el),
@@ -659,7 +661,7 @@ function viewRegister(screen) {
       if (!data.abroad) throw Object.assign(new Error("abroad_required"), { code: "abroad_required" });
       const captcha = await bot.token();
       try {
-        const { user } = await api("POST", "/api/auth/register", { ...data, captcha, lang, kvkk: true, abroad: true, kvkkVersion: KVKK_VERSION });
+        const { user } = await api("POST", "/api/auth/register", { ...data, sharePhone: data.sharePhone === "1", captcha, lang, kvkk: true, abroad: true, kvkkVersion: KVKK_VERSION });
         await afterAuth(user);
       } catch (err) {
         bot.reset(); // a Turnstile token works only once
@@ -667,7 +669,7 @@ function viewRegister(screen) {
       }
     },
   });
-  form.querySelector(".group-footer").textContent = `${t("passwordHint")}. ${t("languageHint")}`;
+  form.querySelector(".group-footer").textContent = `${t("passwordHint")}. ${t("languageHint")} ${t("sharePhoneHint")}`;
 }
 
 // KVKK: the privacy notice must be acknowledged and the transfer abroad
@@ -2039,13 +2041,17 @@ function viewProfile(screen) {
   const nameIn = h("input", { type: "text", value: u.name, maxlength: 60, autocomplete: "name", "aria-label": t("name") });
   const entityIn = h("input", { type: "text", value: u.entity, maxlength: 60, placeholder: t("entityHint"), "aria-label": t("entity") });
   const posIn = positionSelect(u.position || "");
+  const phoneIn = h("input", { type: "tel", value: u.phone || "", maxlength: 24, autocomplete: "tel", placeholder: t("phoneHint"), "aria-label": t("phone") });
+  const shareIn = h("input", { type: "checkbox", class: "switch", role: "switch", "aria-label": t("sharePhone") });
+  shareIn.checked = !!u.sharePhone;
   const titleIn = u.role === "admin" ? h("input", { type: "text", value: u.title || "", maxlength: 40, placeholder: t("teamTitleHint"), "aria-label": t("teamTitle") }) : null;
   const saveBtn = h("button", { type: "submit", class: "btn btn-filled", hidden: true }, t("save"));
   const dirty = () =>
     (saveBtn.hidden =
-      nameIn.value.trim() === u.name && entityIn.value.trim() === u.entity && posIn.value === (u.position || "") && (!titleIn || titleIn.value.trim() === (u.title || "")));
-  for (const el of [nameIn, entityIn, posIn, titleIn]) el?.addEventListener("input", dirty);
+      nameIn.value.trim() === u.name && entityIn.value.trim() === u.entity && posIn.value === (u.position || "") && phoneIn.value.trim() === (u.phone || "") && shareIn.checked === !!u.sharePhone && (!titleIn || titleIn.value.trim() === (u.title || "")));
+  for (const el of [nameIn, entityIn, posIn, phoneIn, titleIn]) el?.addEventListener("input", dirty);
   posIn.addEventListener("change", dirty);
+  shareIn.addEventListener("change", dirty);
 
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -2077,7 +2083,7 @@ function viewProfile(screen) {
         onsubmit: async (e) => {
           e.preventDefault();
           try {
-            const { user } = await api("PATCH", "/api/me", { name: nameIn.value, entity: entityIn.value, position: posIn.value, ...(titleIn ? { title: titleIn.value } : {}) });
+            const { user } = await api("PATCH", "/api/me", { name: nameIn.value, entity: entityIn.value, position: posIn.value, phone: phoneIn.value, sharePhone: shareIn.checked, ...(titleIn ? { title: titleIn.value } : {}) });
             state.user = user;
             saveUser(user);
             toast(t("saved"));
@@ -2094,8 +2100,11 @@ function viewProfile(screen) {
         h("label", { class: "field" }, h("span", { class: "field-label" }, t("name")), nameIn),
         h("label", { class: "field" }, h("span", { class: "field-label" }, t("entity")), entityIn),
         h("label", { class: "field" }, h("span", { class: "field-label" }, t("position")), posIn),
-        titleIn ? h("label", { class: "field" }, h("span", { class: "field-label" }, t("teamTitle")), titleIn) : null
+        titleIn ? h("label", { class: "field" }, h("span", { class: "field-label" }, t("teamTitle")), titleIn) : null,
+        h("label", { class: "field" }, h("span", { class: "field-label" }, t("phone")), phoneIn),
+        h("label", { class: "field switch-row" }, h("span", { class: "field-label" }, t("sharePhone")), shareIn)
       ),
+      h("p", { class: "group-footer" }, t("sharePhoneHint")),
       saveBtn
     ),
     h("div", { class: "group group-spaced" },
@@ -4062,6 +4071,21 @@ function positionSelect(value, name) {
   return sel;
 }
 
+// LC and (when they chose to share it) phone, with call / WhatsApp buttons.
+function personFacts(p) {
+  const rows = [];
+  if (p.entity) rows.push(h("div", { class: "row" }, icon("globe", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-label" }, t("lc")), h("span", { class: "row-value" }, p.entity))));
+  if (p.phone) {
+    const digits = p.phone.replace(/[^+0-9]/g, "");
+    rows.push(h("div", { class: "row person-phone" }, icon("phone", "row-icon"),
+      h("span", { class: "row-text" }, h("span", { class: "row-label" }, t("phone")), h("a", { class: "row-value", href: "tel:" + digits, dir: "ltr" }, p.phone)),
+      h("span", { class: "person-phone-acts" },
+        h("a", { class: "btn btn-tinted btn-small", href: "tel:" + digits }, t("callPhone")),
+        h("a", { class: "btn btn-tinted btn-small", href: "https://wa.me/" + digits.replace(/^\+/, ""), target: "_blank", rel: "noopener noreferrer" }, t("whatsapp")))));
+  } else if (p.phoneLimited) rows.push(h("p", { class: "fineprint center" }, t("phoneLimited")));
+  return rows.length ? h("div", { class: "group person-facts" }, rows) : "";
+}
+
 // Bottom sheet with someone's card and a message button.
 async function openPerson(id) {
   if (id === state.user.id) return;
@@ -4082,7 +4106,8 @@ async function openPerson(id) {
       h("div", { class: "sheet-grab", "aria-hidden": "true" }),
       avatar(p, "avatar-xl"),
       h("h2", { class: "sheet-name" }, p.name),
-      h("p", { class: "sheet-sub" }, [p.title, p.position && posLabel(p.position), p.entity].filter(Boolean).join(" · ")),
+      p.title || p.position ? h("p", { class: "sheet-sub" }, [p.title, p.position && posLabel(p.position)].filter(Boolean).join(" · ")) : "",
+      personFacts(p),
       // replaceChildren() prints null as text, so empty strings here.
       p.bio ? h("p", { class: "sheet-bio" }, p.bio) : "",
       p.bioTranslated ? h("p", { class: "fineprint center" }, t("translatedFrom")) : "",
