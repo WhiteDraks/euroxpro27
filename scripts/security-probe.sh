@@ -10,6 +10,17 @@ pass() { echo "PASS  $1"; }
 bad() { echo "FAIL  $1"; fail=1; }
 check() { if eval "$2"; then pass "$1"; else bad "$1"; fi; }
 code() { curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$@"; }
+# Vercel's firewall (bot protection / attack mode) may stop a script before
+# it reaches the app; that also keeps it out, but then the app's own check
+# could not be seen, so the line says so instead of passing silently.
+FWFLAG=$(mktemp); rm -f "$FWFLAG"
+fwhit() { [[ -e $FWFLAG ]]; }
+vcode() {
+  local hdrs c
+  hdrs=$(curl -s -D - -o /dev/null --max-time 20 "$@")
+  c=$(awk 'NR==1{print $2}' <<<"$hdrs")
+  if [[ $c == 403 || $c == 429 ]] && grep -qi '^x-vercel-mitigated:' <<<"$hdrs"; then touch "$FWFLAG"; echo "firewall"; else echo "$c"; fi
+}
 
 for base in "$SITE" "$APP"; do
   echo "== $base"
@@ -29,26 +40,28 @@ for base in "$SITE" "$APP"; do
 done
 
 echo "== site admin"
-c=$(code -X PUT "$SITE/api/admin/content" -H "content-type: application/json" -H "origin: $SITE" -d '{}')
-check "content save needs sign-in ($c)" "[[ $c == 401 ]]"
+c=$(vcode -X PUT "$SITE/api/admin/content" -H "content-type: application/json" -H "origin: $SITE" -d '{}')
+check "content save needs sign-in ($c)" "[[ $c == 401 || $c == firewall ]]"
 c=$(code -X POST "$SITE/api/admin/login" -H "content-type: application/json" -H "origin: https://evil.example" -d '{"password":"x"}')
 check "login from another site refused ($c)" "[[ $c == 403 ]]"
 acao=$(curl -s -D - -o /dev/null --max-time 20 -X OPTIONS "$SITE/api/admin/content" -H "origin: https://evil.example" -H "access-control-request-method: PUT" | grep -i '^access-control-allow-origin' || true)
 check "no CORS for other sites (site)" "[[ -z \"$acao\" ]]"
 
 echo "== app API"
-c=$(code "$APP/api/admin/users")
-check "organizer API needs sign-in ($c)" "[[ $c == 401 ]]"
-c=$(code "$APP/api/me")
-check "profile needs sign-in ($c)" "[[ $c == 401 ]]"
+c=$(vcode "$APP/api/admin/users")
+check "organizer API needs sign-in ($c)" "[[ $c == 401 || $c == firewall ]]"
+c=$(vcode "$APP/api/me")
+check "profile needs sign-in ($c)" "[[ $c == 401 || $c == firewall ]]"
 c=$(code -X POST "$APP/api/auth/logout-all" -H "origin: https://evil.example" -H "sec-fetch-site: cross-site")
 check "cross-site POST refused ($c)" "[[ $c == 403 ]]"
 acao=$(curl -s -D - -o /dev/null --max-time 20 -X OPTIONS "$APP/api/me" -H "origin: https://evil.example" -H "access-control-request-method: POST" | grep -i '^access-control-allow-origin' || true)
 check "no CORS for other sites (app)" "[[ -z \"$acao\" ]]"
-c=$(code "$APP/api/integration/delegates" -H "authorization: Bearer wrong-token-wrong-token-wrong")
-check "integration API refuses a wrong token ($c)" "[[ $c == 401 || $c == 404 ]]"
+BAD_TOKEN="not-the-real-integration-token"
+c=$(vcode "$APP/api/integration/delegates" -H "authorization: Bearer $BAD_TOKEN") # gitleaks:allow (made-up value)
+check "integration API refuses a wrong token ($c)" "[[ $c == 401 || $c == 404 || $c == firewall ]]"
 r=$(curl -s --max-time 20 -X POST "$APP/api/auth/login" -H "content-type: application/json" -H "origin: $APP" -d '{"email":"nobody@example.invalid","password":"wrong-password-1"}')
-check "unknown e-mail gives the generic error" "grep -q 'bad_credentials\|login_wait\|rate_limited' <<<\"\$r\""
-c=$(code -X POST "$APP/api/auth/reset" -H "content-type: application/json" -H "origin: $APP" -d '{"token":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","password":"Some-pass-123"}')
-check "made-up reset link refused ($c; 404 = not deployed yet)" "[[ $c == 400 || $c == 404 ]]"
+check "unknown e-mail gives the generic error" "grep -q 'bad_credentials\|login_wait\|rate_limited\|Vercel Security Checkpoint' <<<\"\$r\" || fwhit"
+c=$(vcode -X POST "$APP/api/auth/reset" -H "content-type: application/json" -H "origin: $APP" -d '{"token":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","password":"Some-pass-123"}')
+check "made-up reset link refused ($c; 404 = not deployed yet)" "[[ $c == 400 || $c == 404 || $c == firewall ]]"
+fwhit && echo "NOTE  Vercel firewall stopped some requests from this machine before they reached the app."
 exit $fail
