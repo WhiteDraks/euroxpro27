@@ -28,7 +28,7 @@ A separate web app for delegates that can be added to the home screen. It lives 
    - E-mail (optional): organizers get an e-mail for every new sign-up (default recipient `elifkurnaz@aiesec.org.tr`, change with `SIGNUP_NOTIFY_EMAIL`, comma-separated, `off` to stop), and delegates get a "your account is approved" e-mail (`APPROVAL_EMAIL=off` to stop). Pick one sender:
      - **Gmail / Google Workspace (no domain needed):** `SMTP_HOST=smtp.gmail.com`, `SMTP_USER=<the sending address>`, `SMTP_PASS=<a Google app password>` (needs 2-step verification on that account). Optional `SMTP_PORT` (default 465), `MAIL_FROM` (default `SMTP_USER`).
      - **Resend:** `RESEND_API_KEY`, plus `MAIL_FROM` on a domain verified in Resend. Without a verified domain Resend only delivers to the Resend account's own address, so approval e-mails to delegates would not arrive.
-     - `MAIL_REPLY_TO` (optional, e.g. `support@euroxpro27.com`): where replies to these e-mails go. Full domain setup (forwarding, Resend, SPF/DKIM/DMARC): `docs/email-setup.md`.
+     - `MAIL_REPLY_TO` (optional, e.g. `euroxpro27@gmail.com`): where replies to these e-mails go. Setup: `docs/email-setup.md`.
      - `APP_URL` (e.g. `https://app-mobile-murex.vercel.app`) sets the links in the e-mails. The app stops at `MAIL_DAILY_MAX` e-mails a day (default 450 for SMTP, 95 for Resend, below the free limits). Sending is best-effort: an e-mail problem never blocks sign-up or approval.
 5. **Deployments → Redeploy.** The app is now live at an address like `euroxpro27-app.vercel.app`. You can also add a domain such as `app.euroxpro27.com`.
 
