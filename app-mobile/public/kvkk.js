@@ -3,7 +3,7 @@
 // controller's official title and address filled in (CONTROLLER below).
 // When the text changes in substance, bump KVKK_VERSION here AND in
 // lib/api.js so new consents record which version people accepted.
-export const KVKK_VERSION = "2026-11-22";
+export const KVKK_VERSION = "2026-12-02";
 
 const CONTROLLER = {
   tr: "AIESEC in Türkiye (EUROXPRO'27 Organizasyon Komitesi)",
@@ -29,6 +29,7 @@ const TR = {
           "Kartvizit: isteğe bağlı telefon, Instagram, LinkedIn ve e-posta gösterme tercihi (yalnızca QR kodunuzu okutup sizi kaydeden delegeler görür), kaydettiğiniz kişiler ve onlara yazdığınız özel notlar",
           "Uygulama içi etkileşimler: genel sohbet ve özel mesajlar, Meet beğeni ve eşleşmeleri, programınıza eklediğiniz oturumlar, talepler, mağaza rezervasyonları, Explorer Quest ilerlemesi, oturum salonundaki çevrimiçi durumunuz",
           "Bildirim: izin verirseniz anlık bildirim abonelik bilgileri",
+          "Kongre kaydı: kongre kayıt sürecinde organizasyon ekibine ilettiğiniz ve Uygulamaya aktarılan ülke, birim, pozisyon, telefon, geliş ve dönüş uçuşu, otel, oda ve otobüs bilgileri, kayıt numaranız. Pasaport, sağlık, alerji, beslenme ve din bilgisi Uygulamaya aktarılmaz",
         ],
       ],
     ],
@@ -47,7 +48,7 @@ const TR = {
     [
       "4. Hukuki sebepler ve toplama yöntemi",
       [
-        "Verileriniz, kayıt formu ve Uygulama kullanımınız sırasında elektronik ortamda, otomatik yollarla toplanır. İşleme, KVKK m. 5/2 kapsamında; bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (c), veri sorumlusunun hukuki yükümlülüğü (ç), bir hakkın tesisi, kullanılması veya korunması (e) ve temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (f) hukuki sebeplerine dayanır.",
+        "Verileriniz, Uygulamanın kayıt formu, Uygulama kullanımınız ve organizasyon ekibinin kongre kayıt listesinden (e-posta adresinizle eşleştirilerek) elektronik ortamda, otomatik veya kısmen otomatik yollarla toplanır. İşleme, KVKK m. 5/2 kapsamında; bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (c), veri sorumlusunun hukuki yükümlülüğü (ç), bir hakkın tesisi, kullanılması veya korunması (e) ve temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (f) hukuki sebeplerine dayanır.",
       ],
     ],
     [
@@ -90,6 +91,7 @@ const EN = {
           "Business card: optional phone, Instagram, LinkedIn and whether to show your e-mail (seen only by delegates who scan your QR code and save you), the people you saved and your private notes on them",
           "Activity in the App: general chat and direct messages, Meet likes and matches, sessions you add to your programme, requests, store reservations, Explorer Quest progress, your online presence in the plenary hall",
           "Notifications: push subscription details, if you allow them",
+          "Congress registration: the country, entity, position, phone, arrival and return flights, hotel, room and bus details and registration number you gave the organizing team when registering for the congress, brought into the App. Passport, health, allergy, diet and religion details are never brought into the App",
         ],
       ],
     ],
@@ -108,7 +110,7 @@ const EN = {
     [
       "4. Legal grounds and how we collect it",
       [
-        "We collect your data electronically through the sign-up form and your use of the App. Processing relies on KVKK Art. 5/2: it is directly needed to set up or perform an agreement (c), to meet a legal obligation (ç), to establish, exercise or protect a right (e), and the controller's legitimate interest, provided it does not harm your fundamental rights (f).",
+        "We collect your data electronically through the App's sign-up form, your use of the App and the organizing team's congress registration list (matched to you by your e-mail address). Processing relies on KVKK Art. 5/2: it is directly needed to set up or perform an agreement (c), to meet a legal obligation (ç), to establish, exercise or protect a right (e), and the controller's legitimate interest, provided it does not harm your fundamental rights (f).",
       ],
     ],
     [

@@ -5,6 +5,7 @@
 import { getLang, locale } from "./i18n.js";
 import { tt, BUS_ICON } from "./transfer.js";
 import { st } from "./secure.js";
+import { rt } from "./roster.js";
 
 const S = {
   tr: {
@@ -640,6 +641,7 @@ export function makeAdmin(ctx) {
           h("h2", { class: "group-header" }, a("tools")),
           h("div", { class: "group" },
             tool("/admin/users", "team", a("toolUsers"), a("toolUsersSub")),
+            tool("/admin/roster", "list", rt("title"), rt("tile")),
             tool("/admin/chat", "messages", a("toolChat"), a("toolChatSub")),
             tool("/admin/reports", "shield", a("toolReports"), a("toolReportsSub")),
             tool("/admin/health", "tv", a("toolHealth"), a("toolHealthSub")),
@@ -732,6 +734,15 @@ export function makeAdmin(ctx) {
         load();
       };
       const post = (body) => api("POST", "/api/admin/users/" + u.id, body);
+      // What the organizers' delegate roster says about this person.
+      const regInfo = (e) => {
+        const when = (x) => (x ? new Date(x + ":00+03:00").toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }) : "");
+        const rows = [
+          ["country", e.country], ["arrival", [e.arrivalFlight, when(e.arrivalAt)].filter(Boolean).join(" · ")], ["departure", [e.departureFlight, when(e.departureAt)].filter(Boolean).join(" · ")],
+          ["hotel", e.hotel], ["room", e.room], ["bus", e.bus], ["phone", e.phone], ["ref", e.ref], ["note", e.note],
+        ].filter(([, v]) => v);
+        return [h("h2", { class: "group-header" }, rt("title")), h("div", { class: "group" }, rows.length ? rows.map(([k, v]) => info(rt(k), v)) : info(rt("cTotal"), e.email))];
+      };
       const info = (label, value) => h("div", { class: "row" }, h("span", { class: "row-text" }, h("span", { class: "row-label" }, label), h("span", { class: "row-value" }, value)));
       const action = (label, ic, onclick, cls = "") => h("button", { type: "button", class: "row row-action " + cls, onclick }, ic ? icon(ic, "row-icon") : null, h("span", { class: "row-text" }, h("span", { class: "row-value tint" }, label)));
 
@@ -797,7 +808,7 @@ export function makeAdmin(ctx) {
           h("div", {},
             h("p", { class: "profile-name" }, u.name),
             h("p", { class: "profile-sub" }, u.demo ? a("demo") : u.email),
-            h("span", { class: "adm-badges" }, statusBadge(u.status), roleBadge(u)))),
+            h("span", { class: "adm-badges" }, statusBadge(u.status), roleBadge(u), u.roster ? h("span", { class: "status status-ok" }, rt("cTotal")) : null))),
         self ? h("p", { class: "fineprint" }, a("selfNote")) : u.owner ? h("p", { class: "fineprint" }, a("ownerNote")) : null,
         h("h2", { class: "group-header" }, a("actions")),
         actions.length ? h("div", { class: "group" }, actions) : null,
@@ -810,6 +821,7 @@ export function makeAdmin(ctx) {
           info(a("language"), String(u.lang || "").toUpperCase()),
           info(a("questPts"), `${u.points} · ${u.stations}/12`),
           info(a("matchesChats"), `${u.matches} / ${u.chats}`)),
+        ...(u.reg ? regInfo(u.reg) : []),
         h("h2", { class: "group-header" }, a("editProfile")),
         form,
         !self && !u.owner

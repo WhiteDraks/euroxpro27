@@ -221,3 +221,42 @@ a.adm-stat:active { background: var(--card-press); }
 .adm-report-text { margin: 0; overflow-wrap: anywhere; }
 .adm-report .adm-actions { margin-top: 4px; }
 .adm-report .adm-actions .btn { text-decoration: none; }
+
+/* ---------- delegate roster (/admin/roster) ---------- */
+.rst-stats .adm-stat { border: 0; font: inherit; text-align: left; cursor: pointer; }
+.rst-done { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius); background: color-mix(in srgb, #2e9d63 14%, transparent); color: var(--label); }
+.rst-import-card { padding: 12px 14px 4px; }
+.rst-hint { margin: 0 0 8px; text-align: left; }
+.rst-kvkk { color: var(--tint); font-weight: 600; }
+.rst-file { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow: hidden; cursor: pointer; }
+.rst-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rst-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.rst-or { margin: 10px 0 0; text-align: left; }
+.rst-text { min-height: 130px; margin-top: 6px; }
+.rst-import-card .adm-switch { margin: 8px -14px 0; }
+.rst-btns { display: flex; gap: 10px; margin-top: 12px; }
+.rst-btns .btn { flex: 1; margin: 0; }
+.rst-preview { margin-top: 4px; }
+.rst-preview > .btn { width: 100%; margin-top: 12px; gap: 8px; }
+.rst-pv-card { margin-top: 12px; padding: 12px 14px; }
+.rst-pv { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; }
+.rst-pv .strong { font-weight: 700; }
+.rst-pv .warn { color: var(--danger); font-weight: 600; }
+.rst-pv-k { margin: 12px 0 6px; color: var(--label-2); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+.rst-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rst-problems { margin: 0; padding-left: 18px; color: var(--label-2); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.rst-sample { display: flex; flex-direction: column; gap: 8px; }
+.rst-sample-row { display: flex; flex-direction: column; gap: 1px; font-size: 14px; overflow-wrap: anywhere; }
+.rst-sample-row span { color: var(--label-2); font-size: 13px; }
+.rst-item + .rst-item { border-top: 0.5px solid var(--sep); }
+.rst-row { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.rst-row .row-label { overflow-wrap: anywhere; }
+.rst-chev { transition: transform 0.2s; }
+.rst-row.open .rst-chev { transform: rotate(90deg); }
+.rst-details { padding: 0 14px 12px; }
+.rst-kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
+.rst-kv span { color: var(--label-2); flex: none; }
+.rst-kv strong { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.rst-row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rst-api { padding: 12px 14px; }
+.rst-code { display: block; padding: 10px 12px; border-radius: 10px; background: var(--fill); font: 12px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
