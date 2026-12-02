@@ -3738,9 +3738,15 @@ function viewHome(screen) {
       if (!heroBody.querySelector(".cd")) {
         heroBody.replaceChildren(
           h("p", { class: "hero-hello" }, t("hello", { name: u.name.split(" ")[0] })),
-          h("p", { class: "hero-kicker" }, t("untilCongress")),
-          h("div", { class: "cd" }, units.map((k, i) => h("span", { class: "cd-cell" }, cells[i], h("span", { class: "cd-unit" }, t(k))))),
-          h("p", { class: "hero-sub" }, t("dates"))
+          // A delegate pass: where you are going, when, and how long is left.
+          h("div", { class: "hero-pass" },
+            h("div", { class: "hp-top" },
+              h("span", { class: "hp-to" }, "AYT"),
+              h("img", { class: "hp-mark", src: "/brand/mark-x.webp", alt: "", width: 40, height: 36 })),
+            h("p", { class: "hp-dates" }, t("dates")),
+            h("div", { class: "hp-perf", "aria-hidden": "true" }),
+            h("p", { class: "hero-kicker" }, t("untilCongress")),
+            h("div", { class: "cd" }, units.map((k, i) => h("span", { class: "cd-cell" }, cells[i], h("span", { class: "cd-unit" }, t(k))))))
         );
       }
       // Digits that change roll up into place (they are already in place if the animation never runs).

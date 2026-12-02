@@ -373,3 +373,85 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* ============================================================
+   Hand-made layer (Dec 2026, round 3)
+   ============================================================ */
+
+/* Pen marks draw themselves in once. */
+.pen path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.pen-hover .pen path { stroke-dashoffset: 1; opacity: 0; }
+.pen-hover:hover .pen path, .pen-hover:focus-visible .pen path { stroke-dashoffset: 0; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .pen:not(.pen-hover .pen) path { stroke-dashoffset: 1; animation: pen-draw 1.1s cubic-bezier(0.6, 0, 0.3, 1) 0.9s forwards; }
+  .pen-hover .pen path { transition: stroke-dashoffset 0.45s cubic-bezier(0.6, 0, 0.3, 1), opacity 0.1s; }
+}
+@keyframes pen-draw { to { stroke-dashoffset: 0; } }
+
+/* Crumpled bordeaux paper from the brand kit. */
+.paper-red {
+  background-color: #720000;
+  background-image: url("/images/tex-paper-red.jpg");
+  background-size: 410px 410px;
+}
+
+/* Delegate pass: a ticket with two punched notches on the tear line. */
+.pass {
+  position: relative;
+  background: #F7E5D0;
+  color: #0C0C0C;
+  border-radius: 20px;
+}
+.pass-notch {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--notch-bg, #0C0C0C);
+}
+.perforation {
+  display: block;
+  border-left: 2px dashed rgba(12, 12, 12, 0.3);
+}
+@media (max-width: 639px) {
+  .perforation { border-left: 0; border-top: 2px dashed rgba(12, 12, 12, 0.3); }
+}
+
+/* A photo print taped to the page. */
+.print {
+  background: #FBFAF4;
+  padding: 10px 10px 0;
+  box-shadow: 0 1px 0 rgba(12, 12, 12, 0.25), 0 18px 30px -18px rgba(0, 0, 0, 0.7);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.print:hover, .print:focus-visible { translate: 0 -6px; }
+.tilt { transition: rotate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tilt:hover, .tilt:focus-within { rotate: 0deg !important; }
+.tape {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 92px;
+  height: 28px;
+  translate: -50% 0;
+  background: rgba(247, 229, 208, 0.55) url("/images/tex-wrap.webp") center / cover;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: none;
+}
+
+/* Photo sleeve: plastic-wrap sheen and a warm light leak on top. */
+.sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/images/tex-wrap.webp") center / cover;
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+.leak {
+  position: absolute;
+  pointer-events: none;
+  background: url("/images/tex-leak.webp") center / cover;
+  mix-blend-mode: screen;
+}
