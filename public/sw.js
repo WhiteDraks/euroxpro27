@@ -5,7 +5,7 @@
 // The editor (/admin) and API routes are never cached.
 // ============================================================
 
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const IMAGES = `images-${VERSION}`;

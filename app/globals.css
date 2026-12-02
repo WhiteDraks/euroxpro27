@@ -5,8 +5,8 @@
      text-white, bg-white/10, bg-black … class uses the brand values. */
   --color-white: #fbfaf4;
   --color-black: #0c0c0c;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
-  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-montserrat), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-headline), Georgia, serif;
 }
 
 /* ============================================================
@@ -27,8 +27,9 @@
   --color-cream-hi: #FBFAF4;
   --color-cream-deep: #ECD2B2;
   --color-border: #DBCBB9;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
-  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  /* Brand kit type: headline face for titles, Montserrat for everything else. */
+  --font-display: var(--font-headline), Georgia, "Times New Roman", serif;
+  --font-text: var(--font-montserrat), "Helvetica Neue", Arial, sans-serif;
 }
 
 @layer base {
@@ -50,16 +51,25 @@
     background-color: var(--color-black);
     color: var(--color-cream-hi);
     line-height: 1.5;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.005em;
     overflow-x: hidden;
   }
 
-  /* HIG "Large Title": heavy, tight, no decoration. */
-  h1, h2, h3, h4, h5, h6 {
+  /* Titles use the brand headline face: heavy, soft serif. Small
+     headings (h4–h6) stay in Montserrat so short labels stay crisp. */
+  h1, h2, h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 800;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    letter-spacing: -0.015em;
     line-height: 1.05;
+    text-wrap: balance;
+  }
+  h4, h5, h6 {
+    font-family: var(--font-text);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
     text-wrap: balance;
   }
 
@@ -86,8 +96,21 @@
 /* Older class name kept so every page picks up the title face. */
 .font-serif-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.015em;
+}
+
+/* Film grain from the brand kit. Put a .grain-layer div inside a
+   dark background layer (behind the content). */
+.grain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/images/grain.webp") repeat;
+  background-size: 256px 256px;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
 }
 .font-serif-title.italic,
 .font-serif-title .italic,
@@ -273,19 +296,14 @@
   .rise-4 { animation-delay: 0.36s; }
   .rise-5 { animation-delay: 0.48s; }
 
-  /* Scroll reveal: hidden only once the motion script is running. */
+  /* Scroll reveal: hidden only once the motion script (GSAP) is
+     running; GSAP animates each element in and then adds `.in`. */
   .motion .reveal {
     opacity: 0;
     transform: translateY(36px);
     filter: blur(6px);
-    transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.8s;
   }
   .motion .reveal.in { opacity: 1; transform: none; filter: none; }
-  .motion [data-stagger] > .reveal:nth-child(2) { transition-delay: 0.08s; }
-  .motion [data-stagger] > .reveal:nth-child(3) { transition-delay: 0.16s; }
-  .motion [data-stagger] > .reveal:nth-child(4) { transition-delay: 0.24s; }
-  .motion [data-stagger] > .reveal:nth-child(5) { transition-delay: 0.32s; }
-  .motion [data-stagger] > .reveal:nth-child(6) { transition-delay: 0.40s; }
 
   @supports (animation-timeline: view()) {
     .tilt-in {
@@ -303,3 +321,9 @@
 }
 
 .img-zoom {}
+
+/* Lenis smooth scrolling (desktop wheel/trackpad only). */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }

@@ -469,8 +469,13 @@ function langSwitch(onChange) {
   );
 }
 
-function wordmark() {
-  return h("div", { class: "wordmark", "aria-label": "EUROXPRO'27" }, h("span", {}, "EURO"), h("span", { class: "x" }, "X"), h("span", {}, "PRO"), h("span", { class: "yr" }, "’27"));
+// Brand-kit lockup. Default is the cream version for dark/photo areas;
+// { auto: true } follows the light/dark appearance (for cards).
+function wordmark(opts = {}) {
+  const img = (cls, src) => h("img", { class: cls, src, alt: "", width: 900, height: 277, decoding: "async" });
+  return h("div", { class: "wordmark" + (opts.auto ? " auto" : ""), role: "img", "aria-label": "EUROXPRO Türkiye 2027" },
+    img("wm-on-dark", "/brand/logo-on-dark.webp"),
+    opts.auto ? img("wm-on-light", "/brand/logo-on-light.webp") : null);
 }
 
 function viewWelcome(screen) {
