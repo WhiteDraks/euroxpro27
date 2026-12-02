@@ -15,6 +15,8 @@
 //                        Default: SMTP_USER for SMTP, Resend's test sender
 //                        (delivers only to the Resend account's own address)
 //                        for Resend.
+//   MAIL_REPLY_TO        Where replies go, e.g. euroxpro27@gmail.com.
+//                        Optional; invalid values are ignored.
 //   SIGNUP_NOTIFY_EMAIL  Who hears about sign-ups, comma-separated.
 //                        Default below; "off" turns it off.
 //   APPROVAL_EMAIL       "off" stops the approval e-mail to delegates.
@@ -140,6 +142,9 @@ export async function sendMail({ to, subject, text, html }, { env = process.env,
     if (!rcpt.length)
         return { sent: false, reason: "no_recipient" };
     const msg = { to: rcpt, subject: oneLine(subject, 200), text, html };
+    const replyTo = oneLine(env.MAIL_REPLY_TO, 200);
+    if (validEmail(replyTo))
+        msg.reply_to = replyTo;
     if (kind === "resend")
         await sendResend(msg, env, fetchImpl);
     else
@@ -172,12 +177,13 @@ function parseFrom(s, fallback) {
 const encWord = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s, "utf8").toString("base64")}?=`);
 const b64lines = (s) => Buffer.from(s, "utf8").toString("base64").replace(/.{76}/g, "$&\r\n");
 
-export function buildMime({ from, to, subject, text, html }) {
+export function buildMime({ from, to, subject, text, html, reply_to }) {
     const boundary = "b_" + randomBytes(12).toString("hex");
     const fromHdr = from.name ? `${encWord(from.name.replace(/["\\]/g, ""))} <${from.address}>` : from.address;
     return [
         `From: ${fromHdr}`,
         `To: ${to.join(", ")}`,
+        ...(reply_to ? [`Reply-To: ${reply_to}`] : []),
         `Subject: ${encWord(subject)}`,
         `Date: ${new Date().toUTCString()}`,
         `Message-ID: <${randomBytes(12).toString("hex")}@${from.address.split("@")[1]}>`,

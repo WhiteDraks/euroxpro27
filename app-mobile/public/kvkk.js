@@ -8,7 +8,7 @@ export const KVKK_VERSION = "2026-12-02b";
 const CONTROLLER = {
   tr: "AIESEC in Türkiye (EUROXPRO'27 Organizasyon Komitesi)",
   en: "AIESEC in Türkiye (EUROXPRO'27 Organising Committee)",
-  email: "contact@euroxpro27.com",
+  email: "euroxpro27@gmail.com",
 };
 
 // Each section is [heading, paragraphs[]]; a paragraph that is an array is a bullet list.
