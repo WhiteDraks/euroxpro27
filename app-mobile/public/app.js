@@ -66,6 +66,7 @@ const ICON = {
     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/></svg>',
   pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
   people:
     '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.3"/><path d="M3 19c.7-3 3-4.6 6-4.6s5.3 1.6 6 4.6"/><circle cx="17" cy="8" r="2.6"/><path d="M16.5 13.2c2.4.1 4.1 1.5 4.6 4"/></svg>',
   shirt: '<svg viewBox="0 0 24 24"><path d="M8.5 3.5 4 6l1.8 4 2-1V20.5h8.4V9l2 1L20 6l-4.5-2.5c-.5 1.5-1.9 2.5-3.5 2.5S9 5 8.5 3.5z"/></svg>',
@@ -246,6 +247,8 @@ const ROUTES = [
   { path: "/welcome", view: viewWelcome, guest: true },
   { path: "/login", view: viewLogin, guest: true },
   { path: "/register", view: viewRegister, guest: true },
+  { path: "/forgot", view: viewForgot, guest: true },
+  { path: "/reset", view: viewReset, guest: true, open: true },
   { path: "/home", view: viewHome, tab: "home" },
   { path: "/agenda", view: viewAgenda, tab: "agenda" },
   { path: "/agenda/:id", view: viewSession, tab: "agenda" },
@@ -358,7 +361,7 @@ function render() {
   const found = match(here());
   if (!found) return go(state.user ? "/home" : "/welcome", { replace: true });
   const { route, params } = found;
-  if (route.guest && state.user) return go("/home", { replace: true });
+  if (route.guest && state.user && !route.open) return go("/home", { replace: true });
   if (!route.guest && !state.user) {
     if (route.path === "/q/:code") sessionStorage.setItem("questCode", params.code);
     if (route.path === "/c/:token") sessionStorage.setItem("cardToken", params.token);
@@ -561,6 +564,8 @@ async function afterAuth(user) {
     pushResync();
   }
   go("/home", { replace: true });
+  // Signed in with a temporary password from an organizer: pick your own now.
+  if (user.mustChange) SECURITY.passwordSheet({ forced: true });
 }
 
 function viewLogin(screen) {
@@ -571,9 +576,54 @@ function viewLogin(screen) {
       field({ label: t("email"), name: "email", type: "email", autocomplete: "email", placeholder: "name@example.com" }),
       field({ label: t("password"), name: "password", type: "password", autocomplete: "current-password" }),
     ],
-    footer: h("p", { class: "auth-switch" }, t("noAccount") + " ", h("a", { href: "/register", "data-link": true }, t("signup"))),
+    footer: h("div", {},
+      h("p", { class: "auth-switch" }, h("a", { href: "/forgot", "data-link": true }, st("forgot"))),
+      h("p", { class: "auth-switch" }, t("noAccount") + " ", h("a", { href: "/register", "data-link": true }, t("signup")))),
     onSubmit: async (data) => {
       const { user } = await api("POST", "/api/auth/login", data);
+      await afterAuth(user);
+    },
+  });
+}
+
+// "Forgot password": asks for a one-time e-mail link (30 minutes).
+function viewForgot(screen) {
+  const note = h("p", { class: "group-footer", role: "status" }, st("forgotHint"));
+  const form = authForm(screen, {
+    title: st("forgotTitle"),
+    submitLabel: st("forgotSend"),
+    fields: [field({ label: t("email"), name: "email", type: "email", autocomplete: "email", placeholder: "name@example.com" })],
+    extra: note,
+    footer: h("p", { class: "auth-switch" }, h("a", { href: "/login", "data-link": true }, st("backToLogin"))),
+    onSubmit: async (data) => {
+      const r = await api("POST", "/api/auth/forgot", { email: data.email });
+      note.textContent = r.mail ? st("forgotSent") : st("forgotNoMail");
+      note.classList.add("form-ok");
+      form.querySelector("button[type=submit]").hidden = true;
+    },
+  });
+}
+
+// The link from the e-mail: /reset#t=<code>. The code is read once and
+// removed from the address bar, so it doesn't stay in the history.
+function viewReset(screen) {
+  const token = new URLSearchParams(location.hash.slice(1)).get("t") || sessionStorage.getItem("resetToken") || "";
+  if (location.hash) {
+    try {
+      sessionStorage.setItem("resetToken", token);
+    } catch {}
+    history.replaceState(history.state, "", location.pathname);
+  }
+  authForm(screen, {
+    title: st("resetTitle"),
+    submitLabel: st("resetSave"),
+    fields: [field({ label: st("newPw"), name: "password", type: "password", autocomplete: "new-password", hint: t("passwordHint") })],
+    footer: h("p", { class: "auth-switch" }, h("a", { href: "/forgot", "data-link": true }, st("forgot"))),
+    onSubmit: async (data) => {
+      const { user } = await api("POST", "/api/auth/reset", { token, password: data.password });
+      try {
+        sessionStorage.removeItem("resetToken");
+      } catch {}
       await afterAuth(user);
     },
   });
@@ -3201,10 +3251,11 @@ function gcCountries(delegates) {
 }
 
 // A bottom sheet that can scroll; returns its box and a close function.
-function gcSheet(cls = "") {
+// locked: no closing by tapping outside or Escape (the sheet closes itself).
+function gcSheet(cls = "", { locked = false } = {}) {
   const box = h("div", { class: "sheet " + cls, role: "dialog", "aria-modal": "true" });
-  const back = h("div", { class: "sheet-backdrop", onclick: (e) => e.target === back && close() }, box);
-  const onKey = (e) => e.key === "Escape" && close();
+  const back = h("div", { class: "sheet-backdrop", onclick: (e) => !locked && e.target === back && close() }, box);
+  const onKey = (e) => !locked && e.key === "Escape" && close();
   const close = () => {
     back.classList.remove("show");
     setTimeout(() => back.remove(), 250);
@@ -4521,11 +4572,13 @@ async function boot() {
       if (!ready(user)) stopStream();
       render();
     }
+    if (user.mustChange) SECURITY.passwordSheet({ forced: true });
     return;
   }
   if (user) {
     state.user = user;
     setLang(user.lang);
+    if (user.mustChange) setTimeout(() => SECURITY.passwordSheet({ forced: true }), 0);
     if (ready(user)) {
       startStream();
       pushResync();
