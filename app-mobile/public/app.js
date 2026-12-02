@@ -7,6 +7,7 @@ import { KVKK_VERSION, kvkkText } from "./kvkk.js";
 import { makeSecurity, st } from "./secure.js";
 import { makeCard, ct } from "./card.js";
 import { makeTransfer, tt, BUS_ICON } from "./transfer.js";
+import { makeRoster } from "./roster.js";
 
 const root = document.getElementById("app");
 // Set to e.g. "/app" if the app is ever served from a sub-folder.
@@ -283,6 +284,7 @@ const ROUTES = [
   { path: "/admin/chat", view: (s) => ADMIN.chat(s), tab: "home" },
   { path: "/admin/reports", view: (s) => ADMIN.reports(s), tab: "home" },
   { path: "/admin/health", view: (s) => ADMIN.health(s), tab: "home" },
+  { path: "/admin/roster", view: (s) => ROSTER.screen(s), tab: "home" },
 ];
 // Signed in but not let in (yet): waiting for approval, suspended or rejected.
 const approved = (u) => !u || !u.status || u.status === "active";
@@ -4443,6 +4445,8 @@ const CARD = makeCard({
 const TRANSFER = makeTransfer({
   h, api, toast, errText, icon, state, navBar, avatar, go, gcSheet, haptic, posLabel, locale, openPerson,
 });
+
+const ROSTER = makeRoster({ h, api, toast, errText, navBar, icon, go, state, posLabel, haptic, adminText });
 
 const SECURITY = makeSecurity({
   h, api, toast, errText, icon, state, render: () => render(), gcSheet, wordmark, langSwitch, avatar, loadScript, saveUser, haptic,

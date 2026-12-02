@@ -54,6 +54,10 @@ Live updates come from the app calling `/api/sync` while it is on screen: every 
 
 **Crowd sizing (10k open phones):** about 330 syncs a second, so the Vercel project must be on Pro (Hobby's 1M requests a month last under an hour) and Upstash should be on a fixed plan (commands are not metered there; pay-as-you-go would bill every sync).
 
+## Delegate roster and integration (Dec 2026)
+
+Organizers import the official registration list (CSV / Excel / Google Sheets paste) at `/admin/roster`; it is matched to accounts by e-mail (LC, country, position, flight and bus fill in, "approve people on the list"), and everyone can be exported as one CSV. Other systems can push and pull the list through `/api/integration/*` once `INTEGRATION_TOKEN` is set. KVKK-sensitive columns (passport, health, diet ...) are never stored. Details and a Google Sheets script: [docs/delegate-integration.md](../docs/delegate-integration.md).
+
 ## Local testing
 
 ```bash

@@ -14,6 +14,7 @@ import { LANGS, isLang, peekMany, providerName, translate } from "./translate.js
 import { approvalEnabled, provider as mailProvider, sendApprovedEmail, sendMail, sendSignupDigest, sendSignupEmail, signupRecipients } from "./mail.js";
 import { hasSubscription, publicKey, pushers, removeSubscription, saveSubscription, sendToUser, validSubscription } from "./push.js";
 import { turnstileSiteKey, verifyTurnstile } from "./security.js";
+import { ROSTER_MAX, cleanEntry, parseRoster, toCsv } from "./roster.js";
 
 // Run work after the response is sent. On Vercel the platform's request
 // context keeps the function alive until it is done (same mechanism the
@@ -217,9 +218,11 @@ const isOwner = (u) => adminEmails().includes(String(u.email || "").toLowerCase(
 // lite: "load mode" for crowded moments. Phones poll less often, the hall
 // refreshes slower and messages that aren't translated yet arrive in the
 // original language (no wait on the translator).
-const SETTINGS_DEFAULT = { approval: true, signups: true, lite: false };
+// rosterApprove: sign-ups whose e-mail is on the delegate roster skip the
+// wait. Off by default, because e-mail addresses are not verified.
+const SETTINGS_DEFAULT = { approval: true, signups: true, lite: false, rosterApprove: false };
 // Keep in step with KVKK_VERSION in public/kvkk.js.
-const KVKK_VERSION = "2026-11-22";
+const KVKK_VERSION = "2026-12-02";
 async function loadSettings() {
     return { ...SETTINGS_DEFAULT, ...(parse(await cmd("GET", "dset")) || {}) };
 }
@@ -449,7 +452,7 @@ route("POST", "auth/register", async ({ req }) => {
     if (b.abroad !== true)
         throw new HttpError(400, "abroad_required");
     const ownerEmail = adminEmails().includes(email);
-    const settings = await loadSettings();
+    const [settings, reg] = await Promise.all([loadSettings(), rosterEntry(email)]);
     if (!settings.signups && !ownerEmail)
         throw new HttpError(403, "signups_closed");
     const id = newId();
@@ -475,15 +478,20 @@ route("POST", "auth/register", async ({ req }) => {
         salt,
         role: owner ? "admin" : "delegate",
         // ADMIN_EMAILS addresses always wait for an organizer, even with approval off.
-        status: owner || (!settings.approval && !ownerEmail) ? "active" : "pending",
+        status: owner || (!ownerEmail && (!settings.approval || (reg && settings.rosterApprove === true))) ? "active" : "pending",
         createdAt: Date.now(),
         // Proof of consent: which notice version, and when.
         consent: { v: KVKK_VERSION, kvkkAt: Date.now(), abroadAt: Date.now() },
     };
+    // On the organizers' delegate roster: official LC, country, position and flight fill in.
+    if (reg)
+        applyRoster(user, reg);
     const generalCount = (await cmd("LLEN", "dm:" + GENERAL));
     await pipe(["SET", "du:" + id, JSON.stringify(user)], ["SADD", "dusers", id], ["HSET", "dr:" + id, GENERAL, generalCount] // no backlog of "unread" history
     );
     await pushEvent({ at: Date.now(), type: "signup", pending: user.status === "pending" });
+    if (reg?.bus)
+        background(() => seatFromRoster(req, [[id, reg.bus]]));
     countStat("signup");
     if (user.status === "pending") {
         // Tell the organizers someone is waiting for them.
@@ -1133,7 +1141,7 @@ async function translatedFields(reader, items, keys) {
 }
 // Organizers can address an announcement to some countries only. A
 // delegate's country comes from their committee ("AIESEC in Poland").
-const countryCode = (u) => countryOf(u.entity)?.code || "";
+const countryCode = (u) => countryOf(u.entity)?.code || u.country || "";
 const annFor = (a, u) => !a.countries?.length || u.role === "admin" || a.countries.includes(countryCode(u));
 route("GET", "announcements", async ({ user }) => {
     const list = (await loadAnnouncements()).filter((a) => annFor(a, user));
@@ -1669,7 +1677,7 @@ async function sharedWorld() {
 route("GET", "world", async () => json(await cached("world", 30000, sharedWorld)));
 async function worldMap() {
     const users = await listedUsers();
-    const home = new Map(users.map((u) => [u.id, countryOf(u.entity)?.code || ""]));
+    const home = new Map(users.map((u) => [u.id, countryCode(u)]));
     const links = users.length ? await pipe(...users.flatMap((u) => [["SMEMBERS", "dmatch:" + u.id], ["SMEMBERS", "dconvs:" + u.id]])) : [];
     const pairs = new Set();
     users.forEach((u, i) => {
@@ -2261,10 +2269,345 @@ route("GET", "health/check", async ({ req, url }) => {
     const crit = r.checks.some((c) => c.level === "crit");
     return json({ ok: r.ok, checks: r.checks.map(({ id, level, value }) => ({ id, level, value })) }, crit ? 503 : 200);
 }, true);
+// ------------------------------------------------------------ delegate roster (integration)
+// The organizers' own list of registered delegates, brought in from outside
+// (registration form export, Excel, Google Sheets, another system) and kept
+// in one hash: drost {e-mail -> entry}. Entries are matched to app accounts
+// by e-mail, now and whenever someone signs up later, so the official LC,
+// country, position, flight and bus fill in on their own. Parsing and the
+// KVKK field filter live in lib/roster.js.
+//
+// Two ways in, same code path:
+//   - organizers paste or upload a file in /admin/roster (preview first);
+//   - another system calls /api/integration/* with INTEGRATION_TOKEN.
+const ROSTER_LOG_KEPT = 30;
+async function loadRoster() {
+    const raw = hashToObject(await cmd("HGETALL", "drost"));
+    const out = new Map();
+    for (const [email, v] of Object.entries(raw)) {
+        const e = parse(v);
+        if (e)
+            out.set(email, e);
+    }
+    return out;
+}
+async function rosterEntry(email) {
+    return email ? parse(await cmd("HGET", "drost", String(email).toLowerCase())) : null;
+}
+// Fill an account from its roster entry. Organizer-official fields (country,
+// the roster mark) always follow the list; what the delegate typed in
+// themselves (LC, position, flight) is only filled when it is empty.
+function applyRoster(u, e) {
+    let changed = false;
+    const set = (k, v) => {
+        if (v && u[k] !== v) {
+            u[k] = v;
+            changed = true;
+        }
+    };
+    if (!u.entity)
+        set("entity", e.entity);
+    if (!u.position)
+        set("position", e.position);
+    set("country", e.country);
+    if (!u.roster) {
+        u.roster = true;
+        changed = true;
+    }
+    if (!flightOf(u) && (e.arrivalFlight || e.arrivalAt)) {
+        try {
+            const f = cleanFlight(e.arrivalFlight, e.arrivalAt);
+            if (f) {
+                u.flight = f;
+                changed = true;
+            }
+        }
+        catch { }
+    }
+    return changed;
+}
+// Put roster people on the bus their entry names, unless an organizer has
+// already seated them somewhere (the transfer screen wins over the list).
+async function seatFromRoster(req, pairs) {
+    const want = pairs.filter(([, bus]) => bus);
+    if (!want.length)
+        return 0;
+    const pushes = [];
+    const fold = (s) => String(s).replace(/İ/g, "i").toLowerCase().replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+    await editBuses((d) => {
+        const seated = new Set(d.buses.flatMap((b) => b.uids));
+        for (const [uid, name] of want) {
+            if (seated.has(uid))
+                continue;
+            let bus = d.buses.find((x) => fold(x.name) === fold(name));
+            if (!bus) {
+                if (d.buses.length >= BUS_MAX)
+                    continue;
+                bus = busFields({ id: newId(), createdAt: Date.now() }, { name });
+                d.buses.push(bus);
+            }
+            const { fresh } = moveTo(d, [uid], bus.id);
+            if (fresh.length) {
+                seated.add(uid);
+                pushes.push([bus, uid]);
+            }
+        }
+    });
+    if (!pushes.length)
+        return 0;
+    await busEvent();
+    const perBus = new Map();
+    for (const [bus, uid] of pushes)
+        perBus.set(bus, [...(perBus.get(bus) || []), uid]);
+    for (const [bus, uids] of perBus)
+        busPush(req, bus, "assigned", uids);
+    return pushes.length;
+}
+// Write entries, link them to existing accounts and record who did it.
+async function importRoster(req, entries, { replace = false, by, source }) {
+    return withLock("roster", async () => {
+        const before = await loadRoster();
+        const fresh = entries.filter((e) => !before.has(e.email)).length;
+        if (!replace && before.size + fresh > ROSTER_MAX)
+            throw new HttpError(400, "too_many");
+        const now = Date.now();
+        const merged = entries.map((e) => ({ ...(replace ? {} : before.get(e.email)), ...e, src: source, at: now }));
+        if (replace)
+            await cmd("DEL", "drost");
+        for (let i = 0; i < merged.length; i += 400)
+            await cmd("HSET", "drost", ...merged.slice(i, i + 400).flatMap((e) => [e.email, JSON.stringify(e)]));
+        // Link to accounts that already exist.
+        const byEmail = new Map(merged.map((e) => [e.email, e]));
+        const users = (await allUsers()).filter((u) => !u.demo);
+        const changed = [];
+        const seats = [];
+        for (const u of users) {
+            const e = byEmail.get(String(u.email || "").toLowerCase());
+            if (!e)
+                continue;
+            if (applyRoster(u, e))
+                changed.push(u);
+            seats.push([u.id, e.bus]);
+        }
+        // With "replace", people who dropped off the list lose the mark.
+        if (replace)
+            for (const u of users)
+                if (u.roster && !byEmail.has(String(u.email || "").toLowerCase())) {
+                    delete u.roster;
+                    changed.push(u);
+                }
+        for (let i = 0; i < changed.length; i += 200)
+            await pipe(...changed.slice(i, i + 200).map((u) => { const { blocked: _b, blockedBy: _bb, ...rec } = u; return ["SET", "du:" + u.id, JSON.stringify(rec)]; }));
+        if (changed.length) {
+            forget("listed", "hall", "world", "qboard");
+            await pushEvent({ at: now, type: "users" });
+        }
+        const seated = await seatFromRoster(req, seats).catch(() => 0);
+        const result = { total: merged.length, added: replace ? merged.length : fresh, updated: replace ? 0 : merged.length - fresh, linked: seats.length, profiles: changed.length, seated, replace };
+        await pipe(["LPUSH", "drostlog", JSON.stringify({ at: now, by, source, ...result })], ["LTRIM", "drostlog", 0, ROSTER_LOG_KEPT - 1]);
+        return result;
+    });
+}
+function rosterRows(roster, users) {
+    const byEmail = new Map(users.filter((u) => !u.demo).map((u) => [String(u.email || "").toLowerCase(), u]));
+    return [...roster.values()].map((e) => {
+        const u = byEmail.get(e.email);
+        return { ...e, user: u ? { id: u.id, name: u.name, status: statusOf(u), createdAt: u.createdAt || 0 } : null };
+    }).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, "tr"));
+}
+route("GET", "admin/roster", async ({ user }) => {
+    needAdmin(user);
+    const [roster, users, log, settings] = await Promise.all([loadRoster(), allUsers(), cmd("LRANGE", "drostlog", 0, 9), loadSettings()]);
+    const rows = rosterRows(roster, users);
+    const onList = new Set(roster.keys());
+    const notOnList = users.filter((u) => !u.demo && u.role !== "admin" && !onList.has(String(u.email || "").toLowerCase())).length;
+    return json({
+        entries: rows,
+        counts: {
+            total: rows.length,
+            signedUp: rows.filter((r) => r.user).length,
+            notSignedUp: rows.filter((r) => !r.user).length,
+            pending: rows.filter((r) => r.user?.status === "pending").length,
+            notOnList,
+        },
+        log: log.map((x) => parse(x)).filter(Boolean),
+        settings: { rosterApprove: settings.rosterApprove === true },
+        integration: !!integrationToken(),
+    });
+});
+// dryRun: parse and report what would happen, write nothing.
+route("POST", "admin/roster/import", async ({ req, user }) => {
+    needAdmin(user);
+    if (await limited("rostimp:" + user.id, 60, 3600))
+        throw new HttpError(429, "rate_limited");
+    const b = await readJson(req, 2 * 1024 * 1024);
+    const r = parseRoster(String(b.text || ""));
+    if (r.error)
+        throw new HttpError(400, r.error);
+    if (!r.entries.length)
+        throw new HttpError(400, "no_rows");
+    const replace = b.replace === true;
+    if (b.dryRun) {
+        const [roster, users] = await Promise.all([loadRoster(), allUsers()]);
+        const emails = new Set(users.filter((u) => !u.demo).map((u) => String(u.email || "").toLowerCase()));
+        return json({
+            preview: {
+                rows: r.rows,
+                valid: r.entries.length,
+                added: r.entries.filter((e) => !roster.has(e.email)).length,
+                updated: replace ? 0 : r.entries.filter((e) => roster.has(e.email)).length,
+                removed: replace ? [...roster.keys()].filter((k) => !r.entries.some((e) => e.email === k)).length : 0,
+                linked: r.entries.filter((e) => emails.has(e.email)).length,
+                fields: r.fields,
+                ignored: r.ignored,
+                blocked: r.blocked,
+                problems: r.problems.slice(0, 30),
+                problemCount: r.problems.length,
+                sample: r.entries.slice(0, 5),
+            },
+        });
+    }
+    const result = await importRoster(req, r.entries, { replace, by: user.name, source: "file" });
+    return json({ result, problems: r.problems.slice(0, 30), problemCount: r.problems.length });
+});
+route("POST", "admin/roster/delete", async ({ req, user }) => {
+    needAdmin(user);
+    const b = await readJson(req);
+    const users = (await allUsers()).filter((u) => u.roster && !u.demo);
+    let gone;
+    if (b.all === true) {
+        await cmd("DEL", "drost");
+        gone = users;
+    }
+    else {
+        const email = clean(b.email, 120).toLowerCase();
+        if (!(await cmd("HDEL", "drost", email)))
+            throw new HttpError(404, "not_found");
+        gone = users.filter((u) => String(u.email || "").toLowerCase() === email);
+    }
+    for (const u of gone)
+        delete u.roster;
+    if (gone.length)
+        await pipe(...gone.map((u) => { const { blocked: _b, blockedBy: _bb, ...rec } = u; return ["SET", "du:" + u.id, JSON.stringify(rec)]; }));
+    await pipe(["LPUSH", "drostlog", JSON.stringify({ at: Date.now(), by: user.name, source: b.all === true ? "clear" : "delete", total: b.all === true ? 0 : 1 })], ["LTRIM", "drostlog", 0, ROSTER_LOG_KEPT - 1]);
+    return json({ ok: true });
+});
+// Approve everyone waiting whose e-mail is on the list.
+route("POST", "admin/roster/approve", async ({ req, user }) => {
+    needAdmin(user);
+    const roster = await loadRoster();
+    const waiting = (await allUsers()).filter((u) => statusOf(u) === "pending" && roster.has(String(u.email || "").toLowerCase()));
+    const now = Date.now();
+    for (const u of waiting)
+        Object.assign(u, { status: "active", approvedBy: user.name, approvedAt: now });
+    if (waiting.length) {
+        await pipe(...waiting.map((u) => ["SET", "du:" + u.id, JSON.stringify(u)]));
+        forget("listed", "hall", "world", "qboard");
+        await pushEvent({ at: now, type: "users" });
+        const subject = pushSubject(req);
+        background(() => notify("messages", subject, (p) => ({ title: pt(p, "approved"), body: pt(p, "approvedBody"), url: "/home", tag: "approved" }), waiting.map((u) => u.id)));
+        const appUrl = appAddress(req);
+        background(() => mailApproved(waiting, appUrl));
+    }
+    return json({ approved: waiting.length });
+});
+// Everyone in one table: app accounts and roster people who haven't signed
+// up yet. Built on the server so formula-looking cells are made safe.
+const EXPORT_COLS = ["email", "name", "entity", "country", "position", "app_status", "on_list", "signed_up", "approved", "kvkk_consent", "bus", "arrival_flight", "arrival", "departure_flight", "departure", "hotel", "room", "phone", "ref", "note"];
+async function exportTable() {
+    const [roster, users, { buses }] = await Promise.all([loadRoster(), allUsers(), loadBuses()]);
+    const busOf = new Map(buses.flatMap((b) => b.uids.map((id) => [id, b.name])));
+    const iso = (ms) => (ms ? new Date(ms + 3 * 3600000).toISOString().slice(0, 16).replace("T", " ") : "");
+    const t = (s) => String(s || "").replace("T", " ");
+    const rows = [];
+    const seen = new Set();
+    for (const u of users) {
+        if (u.demo)
+            continue;
+        const email = String(u.email || "").toLowerCase();
+        const e = roster.get(email) || {};
+        seen.add(email);
+        rows.push({
+            email, name: u.name, entity: u.entity || e.entity || "", country: u.country || countryCode(u) || e.country || "", position: u.position || e.position || "",
+            app_status: u.role === "admin" ? "organizer" : statusOf(u), on_list: roster.has(email) ? "yes" : "", signed_up: iso(u.createdAt), approved: iso(u.approvedAt), kvkk_consent: iso(u.consent?.kvkkAt),
+            bus: busOf.get(u.id) || e.bus || "", arrival_flight: flightOf(u)?.no || e.arrivalFlight || "", arrival: t(flightOf(u)?.at || e.arrivalAt), departure_flight: e.departureFlight || "", departure: t(e.departureAt),
+            hotel: e.hotel || "", room: e.room || "", phone: e.phone || "", ref: e.ref || "", note: e.note || "",
+        });
+    }
+    for (const e of roster.values()) {
+        if (seen.has(e.email))
+            continue;
+        rows.push({
+            email: e.email, name: e.name || "", entity: e.entity || "", country: e.country || "", position: e.position || "", app_status: "not_signed_up", on_list: "yes", signed_up: "", approved: "", kvkk_consent: "",
+            bus: e.bus || "", arrival_flight: e.arrivalFlight || "", arrival: t(e.arrivalAt), departure_flight: e.departureFlight || "", departure: t(e.departureAt), hotel: e.hotel || "", room: e.room || "", phone: e.phone || "", ref: e.ref || "", note: e.note || "",
+        });
+    }
+    return rows.sort((a, b) => a.name.localeCompare(b.name, "tr"));
+}
+route("GET", "admin/export", async ({ user }) => {
+    needAdmin(user);
+    const rows = await exportTable();
+    return json({ csv: toCsv([EXPORT_COLS, ...rows.map((r) => EXPORT_COLS.map((c) => r[c]))]), count: rows.length });
+});
+// ---- machine-to-machine: Google Sheets (Apps Script), a registration
+// platform or any script. Off until INTEGRATION_TOKEN (24+ characters) is set
+// on Vercel. Send it as "Authorization: Bearer <token>". No cookies, no
+// browser: the origin check doesn't apply because such callers send none.
+function integrationToken() {
+    const t = String(process.env.INTEGRATION_TOKEN || "").trim();
+    return t.length >= 24 ? t : "";
+}
+async function integrationAuth(req) {
+    const t = integrationToken();
+    if (!t)
+        throw new HttpError(404, "not_found");
+    if (await limited("integ:" + clientIp(req), 120, 3600))
+        throw new HttpError(429, "rate_limited");
+    const got = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "")?.[1]?.trim() || "";
+    const a = Buffer.from(sha256(got), "hex"), b = Buffer.from(sha256(t), "hex");
+    if (!got || !timingSafeEqual(a, b)) {
+        countStat("integ_denied");
+        throw new HttpError(401, "unauthorized");
+    }
+}
+route("GET", "integration/delegates", async ({ req }) => {
+    await integrationAuth(req);
+    const rows = await exportTable();
+    return json({ delegates: rows, count: rows.length, at: Date.now() }, 200, { "cache-control": "no-store" });
+}, true);
+// Body: { delegates: [{ email, name, entity, country, position, arrivalFlight,
+// arrivalAt, departureFlight, departureAt, hotel, room, bus, phone, ref, note }],
+// replace?: bool } or { csv: "<file text>", replace?: bool }.
+route("POST", "integration/roster", async ({ req }) => {
+    await integrationAuth(req);
+    const b = await readJson(req, 2 * 1024 * 1024);
+    let entries = [], problems = [];
+    if (typeof b.csv === "string") {
+        const r = parseRoster(b.csv);
+        if (r.error)
+            throw new HttpError(400, r.error);
+        ({ entries, problems } = r);
+    }
+    else if (Array.isArray(b.delegates)) {
+        const map = new Map();
+        b.delegates.slice(0, ROSTER_MAX).forEach((d, i) => {
+            const { entry, error } = cleanEntry(d && typeof d === "object" ? d : {});
+            if (error)
+                problems.push({ line: i + 1, error });
+            else
+                map.set(entry.email, { ...map.get(entry.email), ...entry });
+        });
+        entries = [...map.values()];
+    }
+    if (!entries.length)
+        throw new HttpError(400, "no_rows");
+    const result = await importRoster(req, entries, { replace: b.replace === true, by: "integration", source: "api" });
+    return json({ result, problems: problems.slice(0, 50), problemCount: problems.length });
+}, true);
 // ------------------------------------------------------------ organizer panel (/admin in the app)
 // Sign-up approval, people management, app settings and chat moderation.
 // Every route checks the organizer role here, not only in the app.
-const adminView = (u, seen = 0) => ({ ...me(u), createdAt: u.createdAt || 0, lastSeen: seen, owner: isOwner(u) && u.role === "admin", demo: !!u.demo, approvedBy: u.approvedBy || "", approvedAt: u.approvedAt || 0, consentAt: u.consent?.kvkkAt || 0, consentV: u.consent?.v || "" });
+const adminView = (u, seen = 0) => ({ ...me(u), createdAt: u.createdAt || 0, lastSeen: seen, owner: isOwner(u) && u.role === "admin", demo: !!u.demo, approvedBy: u.approvedBy || "", approvedAt: u.approvedAt || 0, consentAt: u.consent?.kvkkAt || 0, consentV: u.consent?.v || "", roster: !!u.roster, country: u.country || "" });
 async function adminUsers() {
     const ids = await cmd("SMEMBERS", "dusers");
     if (!ids.length)
@@ -2320,7 +2663,8 @@ route("GET", "admin/users/([\\w-]+)", async ({ user, m }) => {
     if (!u)
         throw new HttpError(404, "not_found");
     const [seen, quest, matches, convs] = await Promise.all([cmd("ZSCORE", "dpres", u.id), questOf(u.id), cmd("SCARD", "dmatch:" + u.id), cmd("SCARD", "dconvs:" + u.id)]);
-    return json({ user: { ...adminView(u, Number(seen) || 0), bio: u.bio || "", points: quest.points, stations: quest.done.length, matches: Number(matches) || 0, chats: Number(convs) || 0 } });
+    const reg = await rosterEntry(u.email);
+    return json({ user: { ...adminView(u, Number(seen) || 0), bio: u.bio || "", points: quest.points, stations: quest.done.length, matches: Number(matches) || 0, chats: Number(convs) || 0, reg } });
 });
 // Change status, role or profile fields of someone else.
 route("POST", "admin/users/([\\w-]+)", async ({ req, user, m }) => {
