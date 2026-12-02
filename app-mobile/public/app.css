@@ -3094,3 +3094,162 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
   .hero-pass .cd-num { font-size: 28px; }
   .hero-pass .cd-cell:first-child .cd-num { font-size: 38px; }
 }
+
+/* ===================================================== website language (round 5)
+   The same objects as euroxpro27.vercel.app: bordeaux with a fine
+   halftone, cream luggage tags on the home screen, a delegate pass for
+   the countdown, hand-drawn pen underlines, pill buttons, a sign-off. */
+:root { --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c38-5 79 2 118-2s76-6 116 1' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.tile.accent,
+.tile.sunset-tile,
+.tile.recap-tile {
+  --tile-bg:
+    linear-gradient(115deg, #720000 30%, rgba(114, 0, 0, 0.55) 62%, rgba(114, 0, 0, 0) 92%),
+    radial-gradient(circle at center, rgba(247, 229, 208, 0.22) 1.1px, transparent 1.6px) 0 0 / 7px 7px,
+    #720000;
+}
+
+/* Plain tiles are luggage tags: punched hole, dashed tear line, a slight lean. */
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) {
+  --tile-bg: #f7e5d0;
+  --tile-fg: #0c0c0c;
+  padding-top: 26px;
+  border-radius: 6px 6px 16px 16px;
+  box-shadow: 0 14px 22px -16px rgba(0, 0, 0, 0.8);
+}
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile)::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 3px #e3cbb0;
+}
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) .tile-ic,
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) .tile-meta.strong { color: #720000; }
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) .tile-sub {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1.5px dashed rgba(12, 12, 12, 0.25);
+  opacity: 0.75;
+}
+.tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) .tile-num { background: rgba(12, 12, 12, 0.08); color: #0c0c0c; }
+.bento > .tile:nth-child(4n + 1) { rotate: -0.7deg; }
+.bento > .tile:nth-child(4n + 2) { rotate: 0.6deg; }
+.bento > .tile:nth-child(4n + 3) { rotate: 0.4deg; }
+.bento > .tile:nth-child(4n) { rotate: -0.5deg; }
+.bento > .tile.wide { rotate: 0deg; }
+/* On the cream light theme the tags are white paper with a thin edge. */
+:root[data-theme="light"] .tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) { --tile-bg: #fbfaf4; box-shadow: inset 0 0 0 1px rgba(12, 12, 12, 0.14), 0 12px 20px -16px rgba(12, 12, 12, 0.5); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .tile:not(.accent):not(.dark):not(.sunset-tile):not(.recap-tile):not(.gc-tile) { --tile-bg: #fbfaf4; box-shadow: inset 0 0 0 1px rgba(12, 12, 12, 0.14), 0 12px 20px -16px rgba(12, 12, 12, 0.5); }
+}
+
+/* Pen underline under large titles, the welcome line and the active tab. */
+.large-title h1::after,
+.welcome-tagline::after {
+  content: "";
+  display: block;
+  width: min(150px, 70%);
+  height: 10px;
+  margin-top: 4px;
+  background: var(--tint);
+  -webkit-mask: var(--pen) no-repeat center / 100% 100%;
+  mask: var(--pen) no-repeat center / 100% 100%;
+}
+.welcome-tagline::after { background: #e8938c; width: 180px; }
+.tab-icon::before { display: none; }
+.tab { position: relative; }
+.tab.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 3px);
+  width: 34px;
+  height: 6px;
+  margin-left: -17px;
+  background: var(--tint);
+  -webkit-mask: var(--pen) no-repeat center / 100% 100%;
+  mask: var(--pen) no-repeat center / 100% 100%;
+}
+
+/* Pill buttons, like the website. */
+.btn { border-radius: 999px; }
+
+/* Agenda countdown printed on a delegate pass. */
+.live-card:has(> .countdown) {
+  position: relative;
+  background: #f7e5d0;
+  color: #0c0c0c;
+  border: 0;
+  border-radius: 18px;
+  rotate: -0.8deg;
+  box-shadow: 0 18px 30px -22px rgba(0, 0, 0, 0.85);
+}
+.live-card:has(> .countdown) .countdown { font-family: var(--font-headline); color: #0c0c0c; }
+.live-card:has(> .countdown) .live-kicker { color: rgba(12, 12, 12, 0.6); text-transform: none; letter-spacing: 0; }
+.live-card:has(> .countdown) .live-sub {
+  position: relative;
+  margin: 12px -16px 0;
+  padding: 10px 16px 0;
+  border-top: 2px dashed rgba(12, 12, 12, 0.28);
+  color: rgba(12, 12, 12, 0.65);
+}
+.live-card:has(> .countdown) .live-sub::before,
+.live-card:has(> .countdown) .live-sub::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.live-card:has(> .countdown) .live-sub::before { left: -11px; }
+.live-card:has(> .countdown) .live-sub::after { right: -11px; }
+
+/* Home sign-off. */
+.home-signoff { padding: 34px 6px 10px; }
+.so-title { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
+.so-credit { margin: 10px 0 0; font-size: 12px; color: var(--label-2); }
+:root[data-theme="light"] .live-card:has(> .countdown) { background: #fbfaf4; box-shadow: inset 0 0 0 1px rgba(12, 12, 12, 0.14), 0 14px 24px -18px rgba(12, 12, 12, 0.5); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .live-card:has(> .countdown) { background: #fbfaf4; box-shadow: inset 0 0 0 1px rgba(12, 12, 12, 0.14), 0 14px 24px -18px rgba(12, 12, 12, 0.5); }
+}
+
+/* Team as film credits, like the website: role small, name large, rules between. */
+.team-grid { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--sep); }
+.team-card,
+.team-card.lead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "av title" "av name";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 0;
+  padding: 14px 4px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--sep);
+  background: none;
+  color: var(--label);
+  text-align: left;
+}
+.team-card:active { background: var(--card-press); }
+.team-card .avatar { grid-area: av; margin: 0; width: 48px; height: 48px; }
+.team-card .team-initials.avatar-xl { font-size: 17px; }
+.team-card.lead .avatar { width: 68px; height: 68px; }
+.team-card.lead .team-initials.avatar-xl { font-size: 24px; background: var(--bordeaux); color: #fbfaf4; }
+.team-name { grid-area: name; font-family: var(--font-headline); font-weight: 800; font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.team-card.lead .team-name { font-size: 30px; }
+.team-title { grid-area: title; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--label-2); }
+.team-card.lead .team-title { color: var(--tint); }
+
+/* Labels in sentence case, no tracked capitals (as on the website). */
+.group-header, .live-kicker, .live-label, .session-type, .req-kind, .kicker, .product-cat, .bus-kicker, .gc-stat-l, .hero-kicker, .cd-unit, .tile.wide .tile-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
