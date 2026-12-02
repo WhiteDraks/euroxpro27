@@ -322,7 +322,7 @@ type EditorContext = {
   uploadsEnabled: boolean;
 };
 
-export function ContentEditor({ initialContent, mode }: { initialContent: SiteContent; mode: StorageMode }) {
+export function ContentEditor({ initialContent, mode, weakPassword = false }: { initialContent: SiteContent; mode: StorageMode; weakPassword?: boolean }) {
   const router = useRouter();
   const [data, setData] = useState<Json>(initialContent as unknown as Json);
   const [savedData, setSavedData] = useState<Json>(initialContent as unknown as Json);
@@ -457,6 +457,9 @@ export function ContentEditor({ initialContent, mode }: { initialContent: SiteCo
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
         {mode === "unconfigured" && (
           <Notice kind="error" text="Kaydetme kapalı: sunucuda GITHUB_TOKEN ayarlanmamış. Kurulum adımları README dosyasında." />
+        )}
+        {weakPassword && (
+          <Notice kind="error" text="Güvenlik: editör şifresi (ADMIN_PASSWORD) 16 karakterden kısa. Vercel → Settings → Environment Variables bölümünden daha uzun bir şifre verin; değiştirince tüm açık oturumlar kapanır." />
         )}
         {status?.kind === "error" && <Notice {...status} />}
 

@@ -3002,3 +3002,9 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
   opacity: 0.3;
   mix-blend-mode: overlay;
 }
+
+/* Confirmation under a form (password reset link sent). */
+.group-footer.form-ok {
+  color: var(--tint);
+  font-weight: 500;
+}
