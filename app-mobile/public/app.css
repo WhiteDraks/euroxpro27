@@ -1739,6 +1739,8 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
 }
 .switch:checked { background: var(--bordeaux); }
 .switch:checked::after { transform: translateX(20px); }
+/* .field input clears backgrounds; an off switch still needs its track. */
+.field .switch:not(:checked) { background: var(--fill); }
 .field .switch {
   flex: none;
   min-height: 0;
@@ -3252,4 +3254,16 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
 .group-header, .live-kicker, .live-label, .session-type, .req-kind, .kicker, .product-cat, .bus-kicker, .gc-stat-l, .hero-kicker, .cd-unit, .tile.wide .tile-label {
   text-transform: none;
   letter-spacing: 0;
+}
+
+/* Someone's LC and shared phone in the profile sheet */
+.person-facts { width: 100%; margin: 14px 0 4px; }
+.sheet .person-facts .row { padding-top: 10px; padding-bottom: 10px; }
+.person-phone .row-value { color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.person-phone-acts { display: flex; gap: 6px; flex: none; }
+.person-phone-acts .btn-small { min-height: 32px; padding: 0 12px; font-size: 14px; }
+@media (max-width: 480px) {
+  .person-phone { flex-wrap: wrap; row-gap: 8px; }
+  .person-phone-acts { width: 100%; padding-left: 36px; }
+  .person-phone-acts .btn-small { flex: 1; }
 }

@@ -3,7 +3,7 @@
 // controller's official title and address filled in (CONTROLLER below).
 // When the text changes in substance, bump KVKK_VERSION here AND in
 // lib/api.js so new consents record which version people accepted.
-export const KVKK_VERSION = "2026-12-02";
+export const KVKK_VERSION = "2026-12-02b";
 
 const CONTROLLER = {
   tr: "AIESEC in Türkiye (EUROXPRO'27 Organizasyon Komitesi)",
@@ -22,11 +22,12 @@ const TR = {
       [
         [
           "Kimlik ve iletişim: ad soyad, e-posta adresi",
-          "Kurumsal bilgi: bağlı olduğunuz AIESEC birimi (entity) ve pozisyonunuz",
+          "Kurumsal bilgi: bağlı olduğunuz AIESEC birimi (LC/entity) ve pozisyonunuz. Bunları giriş yapmış, onaylı delegeler görebilir",
           "Hesap güvenliği: şifrenizin geri döndürülemez özeti (şifrenin kendisi saklanmaz), oturum bilgileri, IP adresi",
           "Profil: isteğe bağlı fotoğraf, emoji ve kısa tanıtım yazısı, dil tercihi",
           "Transfer: havalimanı otobüsünüz, otobüse binip binmediğiniz ve isteğe bağlı olarak (sizin ya da organizasyon ekibinin girdiği) uçuş numaranız ve iniş saatiniz. Uçuş bilgisini yalnızca siz ve organizasyon ekibi görür; aynı otobüsteki ve diğer delegeler hangi otobüste olduğunuzu görebilir",
-          "Kartvizit: isteğe bağlı telefon, Instagram, LinkedIn ve e-posta gösterme tercihi (yalnızca QR kodunuzu okutup sizi kaydeden delegeler görür), kaydettiğiniz kişiler ve onlara yazdığınız özel notlar",
+          "Telefon: kayıtta veya profilde isteğe bağlı verdiğiniz telefon numaranız. Organizasyon ekibi ve QR kodunuzu okutup sizi kaydeden delegeler görür. \"Numaram onaylı delegelere görünsün\" seçeneğini kendiniz açarsanız (varsayılan olarak kapalıdır) giriş yapmış, onaylı delegeler de profilinizde görebilir; numara delege listelerinde yer almaz ve seçeneği istediğiniz zaman kapatabilirsiniz",
+          "Kartvizit: isteğe bağlı Instagram, LinkedIn ve e-posta gösterme tercihi (yalnızca QR kodunuzu okutup sizi kaydeden delegeler görür), kaydettiğiniz kişiler ve onlara yazdığınız özel notlar",
           "Uygulama içi etkileşimler: genel sohbet ve özel mesajlar, Meet beğeni ve eşleşmeleri, programınıza eklediğiniz oturumlar, talepler, mağaza rezervasyonları, Explorer Quest ilerlemesi, oturum salonundaki çevrimiçi durumunuz",
           "Bildirim: izin verirseniz anlık bildirim abonelik bilgileri",
           "Kongre kaydı: kongre kayıt sürecinde organizasyon ekibine ilettiğiniz ve Uygulamaya aktarılan ülke, birim, pozisyon, telefon, geliş ve dönüş uçuşu, otel, oda ve otobüs bilgileri, kayıt numaranız. Pasaport, sağlık, alerji, beslenme ve din bilgisi Uygulamaya aktarılmaz",
@@ -84,11 +85,12 @@ const EN = {
       [
         [
           "Identity and contact: full name, email address",
-          "Organisation: your AIESEC entity and position",
+          "Organisation: your AIESEC entity (LC) and position. Signed-in, approved delegates can see these",
           "Account security: a one-way hash of your password (the password itself is never stored), session data, IP address",
           "Profile: optional photo, emoji and short bio, language preference",
           "Transfer: your airport bus, whether you boarded it, and optionally your flight number and landing time (entered by you or the organizing team). Only you and the organizing team see the flight details; other delegates can see which bus you are on",
-          "Business card: optional phone, Instagram, LinkedIn and whether to show your e-mail (seen only by delegates who scan your QR code and save you), the people you saved and your private notes on them",
+          "Phone: the number you optionally give at sign-up or in your profile. The organizing team and delegates who scan your QR code and save you see it. If you turn on \"Show my number to approved delegates\" yourself (it is off by default), signed-in approved delegates can also see it on your profile; it never appears in delegate lists and you can turn it off any time",
+          "Business card: optional Instagram, LinkedIn and whether to show your e-mail (seen only by delegates who scan your QR code and save you), the people you saved and your private notes on them",
           "Activity in the App: general chat and direct messages, Meet likes and matches, sessions you add to your programme, requests, store reservations, Explorer Quest progress, your online presence in the plenary hall",
           "Notifications: push subscription details, if you allow them",
           "Congress registration: the country, entity, position, phone, arrival and return flights, hotel, room and bus details and registration number you gave the organizing team when registering for the congress, brought into the App. Passport, health, allergy, diet and religion details are never brought into the App",
