@@ -3,7 +3,6 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)app-mobile' ':(exclude).github'",
   "git": {
     "deploymentEnabled": {
-      "claude/project-thread-6u66fc": true,
       "claude/**": false
     }
   }
