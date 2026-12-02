@@ -4,13 +4,15 @@
 // the page, so a saved value can only ever become a safe link.
 // ============================================================
 
-export type TeamContactKey = "email" | "phone" | "linkedin" | "instagram";
+export type TeamContactKey = "email" | "phone" | "telegram" | "linkedin" | "instagram";
 
-export const TEAM_CONTACT_KEYS: TeamContactKey[] = ["email", "phone", "linkedin", "instagram"];
+export const TEAM_CONTACT_KEYS: TeamContactKey[] = ["email", "phone", "telegram", "linkedin", "instagram"];
 
 const EMAIL = /^[^\s@<>()"',;:\\]+@[^\s@<>()"',;:\\]+\.[a-z]{2,}$/i;
 const PHONE = /^\+?[0-9 ()\-.]{6,24}$/;
 const INSTAGRAM_HANDLE = /^@?([A-Za-z0-9._]{1,30})$/;
+// Telegram usernames: 5–32 letters, digits or underscores.
+const TELEGRAM_HANDLE = /^@?([A-Za-z0-9_]{5,32})$/;
 
 function httpsUrl(value: string, hosts: string[]): URL | null {
   try {
@@ -35,6 +37,12 @@ export function teamContactHref(key: TeamContactKey, raw: string): string | null
       return EMAIL.test(value) ? `mailto:${value}` : null;
     case "phone":
       return PHONE.test(value) && value.replace(/\D/g, "").length >= 6 ? `tel:${value.replace(/[^\d+]/g, "")}` : null;
+    case "telegram": {
+      const handle = value.match(TELEGRAM_HANDLE);
+      if (handle) return `https://t.me/${handle[1]}`;
+      const url = httpsUrl(value, ["t.me", "telegram.me"]);
+      return url && /^\/[A-Za-z0-9_]{5,32}\/?$/.test(url.pathname) ? url.toString() : null;
+    }
     case "linkedin": {
       const url = httpsUrl(value, ["linkedin.com"]);
       return url && url.pathname.length > 1 ? url.toString() : null;
@@ -51,6 +59,12 @@ export function teamContactHref(key: TeamContactKey, raw: string): string | null
 // Short text shown beside the icon (screen readers and the admin hint).
 export function teamContactLabel(key: TeamContactKey, raw: string): string {
   const value = raw.trim();
+  if (key === "telegram") {
+    const handle = value.match(TELEGRAM_HANDLE);
+    if (handle) return `@${handle[1]}`;
+    const path = value.replace(/^https?:\/\/(www\.)?(t|telegram)\.me\//i, "").split(/[/?#]/)[0];
+    return path ? `@${path}` : value;
+  }
   if (key === "instagram") {
     const handle = value.match(INSTAGRAM_HANDLE);
     if (handle) return `@${handle[1]}`;
@@ -70,6 +84,8 @@ export function teamContactError(key: TeamContactKey, raw: unknown): string | nu
       return "geçerli bir e-posta adresi değil";
     case "phone":
       return "geçerli bir telefon numarası değil (yalnızca rakam, boşluk, + ( ) -)";
+    case "telegram":
+      return "Telegram kullanıcı adı (en az 5 karakter) veya t.me adresi olmalı";
     case "linkedin":
       return "linkedin.com profil adresi olmalı";
     case "instagram":

@@ -167,6 +167,7 @@ const FIELD_LABELS: Record<string, string> = {
   bio: "Kısa tanıtım",
   email: "E-posta",
   phone: "Telefon",
+  telegram: "Telegram",
   linkedin: "LinkedIn",
   instagram: "Instagram",
   contactTitle: "İletişim kutusu başlığı",
@@ -210,6 +211,7 @@ const PROFILE_PHOTO_SIDE = 800;
 const CONTACT_FIELDS: Record<TeamContactKey, { type: string; placeholder: string; hint: string }> = {
   email: { type: "email", placeholder: "ad.soyad@aiesec.net", hint: "" },
   phone: { type: "tel", placeholder: "+90 555 123 45 67", hint: "Ülke koduyla yazın." },
+  telegram: { type: "text", placeholder: "@kullaniciadi", hint: "Telegram kullanıcı adı veya t.me adresi." },
   linkedin: { type: "url", placeholder: "https://www.linkedin.com/in/kullanici-adi", hint: "" },
   instagram: { type: "text", placeholder: "@kullaniciadi", hint: "Kullanıcı adı veya profil adresi." },
 };
