@@ -1,0 +1,43 @@
+name: Security checks
+# Secret scan of the whole git history, known-vulnerable packages, and a
+# read-only probe of the live site and app (headers, HTTPS, exposed files,
+# admin/API access, CORS, cross-site requests).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1" # every Monday 08:17 Türkiye time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high
+
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/security-probe.sh
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://euroxpro27.vercel.app' }}
+          APP_URL: ${{ vars.APP_URL || 'https://app-mobile-murex.vercel.app' }}

@@ -11,7 +11,7 @@ import teamSeed from "./team-seed.js";
 import { ALL_CODES, countryOf } from "../public/countries.js";
 import { cmd, hashToObject, isConfigured, parse, pipe } from "./kv.js";
 import { LANGS, isLang, peekMany, providerName, translate } from "./translate.js";
-import { approvalEnabled, provider as mailProvider, sendApprovedEmail, sendMail, sendSignupDigest, sendSignupEmail, signupRecipients } from "./mail.js";
+import { approvalEnabled, provider as mailProvider, sendApprovedEmail, sendMail, sendResetEmail, sendSignupDigest, sendSignupEmail, signupRecipients } from "./mail.js";
 import { hasSubscription, publicKey, pushers, removeSubscription, saveSubscription, sendToUser, validSubscription } from "./push.js";
 import { turnstileSiteKey, verifyTurnstile } from "./security.js";
 import { ROSTER_MAX, cleanEntry, parseRoster, toCsv } from "./roster.js";
@@ -58,6 +58,17 @@ const adminEmails = () => (process.env.ADMIN_EMAILS || "")
 // ------------------------------------------------------------ helpers
 const newId = () => randomBytes(9).toString("base64url");
 const sha256 = (s) => createHash("sha256").update(s).digest("hex");
+// Compares two secrets in constant time (hashing first evens out the length).
+const safeEq = (a, b) => timingSafeEqual(Buffer.from(sha256(String(a ?? "")), "hex"), Buffer.from(sha256(String(b ?? "")), "hex"));
+// The scheduler's secret, as ?key= or "Authorization: Bearer". Open while
+// CRON_SECRET is unset (the jobs it guards are harmless and run at most once).
+const cronAllowed = (req, url) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret)
+        return true;
+    const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "")?.[1] || "";
+    return safeEq(url.searchParams.get("key") || bearer, secret);
+};
 function hashPassword(password, salt = randomBytes(16).toString("hex")) {
     return { hash: scryptSync(password, salt, 64).toString("hex"), salt };
 }
@@ -206,7 +217,7 @@ const EMOJIS = ["😀", "😎", "🤓", "🥳", "🤩", "😇", "🦊", "🐼", 
 // Delegate positions, as the 2024 app grouped people and agendas.
 const POSITIONS = ["MCPc", "MCPe", "MCVP", "LCP", "LCVP", "Other"];
 const publicUser = (u) => ({ id: u.id, name: u.name, entity: u.entity || "", lang: u.lang, role: u.role, emoji: u.emoji || "", photo: u.photoV ? `/api/photo/${u.id}?v=${u.photoV}` : "", position: u.position || "", title: u.role === "admin" ? u.title || "" : "" });
-const me = (u) => ({ ...publicUser(u), email: u.email, bio: u.bio || "", meet: u.meet !== false, status: statusOf(u) });
+const me = (u) => ({ ...publicUser(u), email: u.email, bio: u.bio || "", meet: u.meet !== false, status: statusOf(u), mustChange: !!u.mustChange });
 // Account status. Accounts made before sign-up approval existed have no
 // status and count as active. Organizers are always active.
 const STATUSES = ["pending", "active", "suspended", "rejected"];
@@ -425,17 +436,23 @@ route("GET", "health", () => json({ ok: true, storage: isConfigured, translator:
 route("GET", "auth/config", () => json({ turnstile: turnstileSiteKey() || null }, 200, { "cache-control": "public, max-age=300" }), true);
 route("POST", "auth/register", async ({ req }) => {
     // Per IP, generous: a whole venue on one Wi-Fi (or a mobile carrier) shares an address.
-    if (await limited("reg:" + clientIp(req), IP_LIMIT.register, 3600))
+    if (await limited("reg:" + clientIp(req), IP_LIMIT.register, 3600)) {
+        secLog("signup_limit", req);
         throw new HttpError(429, "rate_limited");
+    }
     const b = await readJson(req);
     if (weakPassword(String(b.password || ""), String(b.email || "")))
         throw new HttpError(400, "password_weak");
     // Bots: a hidden field people never see (bots fill every box), then
     // Cloudflare Turnstile once its keys are set on Vercel.
-    if (b.website)
+    if (b.website) {
+        secLog("signup_bot", req, { why: "honeypot" });
         throw new HttpError(400, "captcha_failed");
-    if (!(await verifyTurnstile(b.captcha, clientIp(req))))
+    }
+    if (!(await verifyTurnstile(b.captcha, clientIp(req)))) {
+        secLog("signup_bot", req, { why: "turnstile" });
         throw new HttpError(400, "captcha_failed");
+    }
     const name = clean(b.name, 60);
     const email = clean(b.email, 120).toLowerCase();
     const password = String(b.password || "");
@@ -516,21 +533,32 @@ route("POST", "auth/register", async ({ req }) => {
 route("POST", "auth/login", async ({ req }) => {
     const b = await readJson(req);
     const email = clean(b.email, 120).toLowerCase();
-    if (await limited("login:" + clientIp(req), IP_LIMIT.login, 900))
+    if (await limited("login:" + clientIp(req), IP_LIMIT.login, 900)) {
+        secLog("login_ip_limit", req);
         throw new HttpError(429, "rate_limited");
+    }
     const id = (await cmd("GET", "de:" + email));
     const user = id ? await getUser(id) : null;
     const known = knownDevice(req, user);
     if (!known) {
         const wait = await loginWait(email);
-        if (wait)
+        if (wait) {
+            secLog("login_slowed", req, { email: user ? user.email : "", wait });
             return json({ error: "login_wait", wait }, 429, { "retry-after": String(wait) });
+        }
     }
     const ok = await checkPassword(String(b.password || ""), user || { passHash: DUMMY.hash, salt: DUMMY.salt });
     if (!user || !ok) {
         if (!known)
             await loginFailed(email);
+        secLog("login_failed", req, { email: user ? user.email : "", known: !!user, admin: user?.role === "admin" });
         throw new HttpError(401, "bad_credentials");
+    }
+    // A password an organizer handed out works for 48 hours only; after
+    // that the delegate has to ask for a new one (or use the e-mail link).
+    if (user.mustChange && user.tempUntil && user.tempUntil < Date.now()) {
+        secLog("login_temp_expired", req, { email: user.email });
+        throw new HttpError(401, "temp_expired");
     }
     // Two-step sign-in (authenticator codes) was removed on 2026-11-24:
     // drop what older accounts still carry.
@@ -547,6 +575,7 @@ route("POST", "auth/login", async ({ req }) => {
     // Organizer accounts can approve and delete everyone: tell the owner when
     // one of them is signed in from a phone or computer it hasn't used before.
     if (!known && user.role === "admin" && !user.demo) {
+        secLog("admin_new_device", req, { email: user.email });
         const subject = pushSubject(req);
         const when = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
         background(() => notify("messages", subject, (p) => ({ title: pt(p, "newLogin"), body: pt(p, "newLoginBody", { t: when }), url: "/profile", tag: "login" }), [user.id]));
@@ -570,12 +599,105 @@ route("POST", "auth/logout", async ({ req }) => {
     return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
 }, true);
 // Sign out every other phone and computer; this device gets a fresh session.
-route("POST", "auth/logout-all", async ({ user }) => {
+route("POST", "auth/logout-all", async ({ req, user }) => {
     user.sv = (user.sv || 0) + 1;
     user.rev = [];
     await saveUser(user);
+    secLog("logout_all", req, { email: user.email });
     return startSession(user);
 }, "any");
+// ------------------------------------------------------------ passwords
+function checkNewPassword(password, email) {
+    if (password.length < 8 || password.length > 200)
+        throw new HttpError(400, "password_short");
+    if (weakPassword(password, email))
+        throw new HttpError(400, "password_weak");
+}
+async function setPassword(u, password) {
+    const { hash, salt } = await hashPasswordAsync(password);
+    u.passHash = hash;
+    u.salt = salt;
+    u.sv = (u.sv || 0) + 1; // every other device has to sign in again
+    u.rev = [];
+    delete u.mustChange;
+    delete u.tempUntil;
+    await saveUser(u);
+    await cmd("DEL", failKey(u.email));
+}
+// Change your own password (needs the current one). This device stays
+// signed in with a fresh session; all others are signed out.
+route("POST", "auth/password", async ({ req, user }) => {
+    if (await limited("pwc:" + user.id, 10, 900))
+        throw new HttpError(429, "rate_limited");
+    const b = await readJson(req);
+    const password = String(b.password || "");
+    if (!(await checkPassword(String(b.current || ""), user))) {
+        secLog("password_change_failed", req, { email: user.email });
+        throw new HttpError(401, "bad_current");
+    }
+    checkNewPassword(password, user.email);
+    await setPassword(user, password);
+    secLog("password_changed", req, { email: user.email });
+    return startSession(user);
+}, "any");
+// "Forgot password": e-mails a link that works once, for 30 minutes. The
+// answer is the same whether or not the address has an account, so this
+// can't be used to find out who is registered.
+const RESET_SEC = 30 * 60;
+route("POST", "auth/forgot", async ({ req }) => {
+    const mail = !!mailProvider();
+    const b = await readJson(req);
+    const email = clean(b.email, 120).toLowerCase();
+    if (await limited("fgi:" + clientIp(req), 30, 3600)) {
+        secLog("reset_limit", req);
+        throw new HttpError(429, "rate_limited");
+    }
+    if (!mail || !EMAIL_RE.test(email))
+        return json({ ok: true, mail });
+    // At most 3 links per address an hour: nobody can flood a delegate's inbox.
+    if (await limited("fge:" + sha256(email).slice(0, 24), 3, 3600))
+        return json({ ok: true, mail });
+    const id = await cmd("GET", "de:" + email);
+    const u = id ? await getUser(String(id)) : null;
+    if (u && !u.demo && statusOf(u) !== "rejected") {
+        const token = randomBytes(32).toString("base64url");
+        await cmd("SET", "dpr:" + sha256(token), `${u.id}.${u.sv || 0}`, "EX", RESET_SEC);
+        const appUrl = appAddress(req);
+        secLog("reset_requested", req, { email: u.email });
+        background(async () => {
+            if ((await mailQuota(1)) < 1)
+                return console.warn("[delegate mail] daily limit reached, reset e-mail skipped");
+            await sendResetEmail(u, appUrl, token);
+        });
+    }
+    return json({ ok: true, mail });
+}, true);
+route("POST", "auth/reset", async ({ req }) => {
+    if (await limited("rst:" + clientIp(req), 30, 900))
+        throw new HttpError(429, "rate_limited");
+    const b = await readJson(req);
+    const token = String(b.token || "");
+    const password = String(b.password || "");
+    if (!/^[\w-]{30,60}$/.test(token))
+        throw new HttpError(400, "reset_invalid");
+    const key = "dpr:" + sha256(token);
+    const v = await cmd("GET", key);
+    const [id, ver] = String(v || "").split(".");
+    const u = v ? await getUser(id) : null;
+    // The link is tied to the password it was made for: once the password
+    // changes (by this link, the user or an organizer) it stops working.
+    if (!u || String(u.sv || 0) !== ver) {
+        secLog("reset_bad_token", req);
+        throw new HttpError(400, "reset_invalid");
+    }
+    checkNewPassword(password, u.email);
+    // Only one request may use the link, even if two arrive at once.
+    if ((await cmd("DEL", key)) !== 1)
+        throw new HttpError(400, "reset_invalid");
+    await setPassword(u, password);
+    secLog("reset_used", req, { email: u.email });
+    return startSession(u);
+}, true);
 route("GET", "me", ({ user }) => json({ user: me(user) }), "any");
 route("PATCH", "me", async ({ req, user }) => {
     const u = user;
@@ -2131,8 +2253,10 @@ route("POST", "push/test", async ({ req, user }) => {
 });
 // Called every few minutes by a scheduler (see .github/workflows/app-reminders.yml).
 route("GET", "push/cron", async ({ req, url }) => {
-    if (process.env.CRON_SECRET && url.searchParams.get("key") !== process.env.CRON_SECRET && req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`)
+    if (!cronAllowed(req, url)) {
+        secLog("cron_denied", req);
         throw new HttpError(401, "unauthorized");
+    }
     // Testing aid outside Vercel: ?now=2027-04-01T09:52 (Antalya time).
     const sim = !process.env.VERCEL && url.searchParams.get("now") ? Date.parse(url.searchParams.get("now") + ":00+03:00") : NaN;
     return json({ sent: await runReminders(pushSubject(req), Number.isNaN(sim) ? Date.now() : sim) });
@@ -2153,13 +2277,52 @@ function countStat(kind, n = 1) {
         delete statBuf[k];
     background(() => pipe(...entries.flatMap(([k, v]) => [["INCRBY", `dstat:${k}:${minute}`, v], ["EXPIRE", `dstat:${k}:${minute}`, 7200]])));
 }
+// ------------------------------------------------------------ security log
+// Suspicious or sensitive events (wrong passwords, blocked origins, floods,
+// password resets, organizer changes) are kept as the latest 500 lines in
+// "dsec", shown to organizers on /admin/health, and written to the Vercel
+// log as JSON ("security"). The address is shortened (last part dropped).
+// The same event from one address is written at most 5 times a minute per
+// server instance, so a flood can't wash older lines out of the list.
+const SEC_KEPT = 500;
+const secSeen = new Map();
+const maskIp = (ip) => (ip.includes(":") ? ip.split(":").slice(0, 3).join(":") + "::" : ip.replace(/\.\d+$/, ".0"));
+function secLog(type, req, data = {}) {
+    countStat("sec_" + type);
+    const ip = maskIp(clientIp(req));
+    const k = type + "|" + ip, now = Date.now();
+    const e = secSeen.get(k);
+    if (e && now - e.at < 60000 && ++e.n > 5)
+        return;
+    if (!e || now - e.at >= 60000) {
+        if (secSeen.size > 20000)
+            secSeen.clear();
+        secSeen.set(k, { at: now, n: 1 });
+    }
+    const line = { at: now, type, ip, ua: String(req.headers.get("user-agent") || "").slice(0, 100), ...data };
+    console.warn(JSON.stringify({ security: type, ...line }));
+    background(() => pipe(["LPUSH", "dsec", JSON.stringify(line)], ["LTRIM", "dsec", 0, SEC_KEPT - 1]));
+}
+// What the security set-up looks like right now: on/off only, never a value.
+function securityConfig() {
+    const env = process.env;
+    return [
+        { id: "storage", ok: !!(env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL) },
+        { id: "turnstile", ok: !!turnstileSiteKey() },
+        { id: "cronSecret", ok: String(env.CRON_SECRET || "").length >= 16 },
+        { id: "appUrl", ok: /^https:\/\//.test(env.APP_URL || "") },
+        { id: "mail", ok: !!mailProvider() },
+        { id: "integration", ok: !env.INTEGRATION_TOKEN || integrationToken() !== "", optional: true },
+        { id: "demoOff", ok: env.DEMO_USERS === "0", optional: true },
+    ];
+}
 async function statSum(kind, minutes) {
     const now = Math.floor(Date.now() / 60000);
     const keys = Array.from({ length: minutes }, (_, i) => `dstat:${kind}:${now - i}`);
     return (await cmd("MGET", ...keys)).reduce((a, v) => a + (Number(v) || 0), 0);
 }
 // Thresholds: what counts as "someone should look at this".
-const MON = { errors10: 20, throttled10: 300, signups60: 100, slowMs: 1500, mailPct: 80 };
+const MON = { errors10: 20, throttled10: 300, signups60: 100, slowMs: 1500, mailPct: 80, loginFails15: 60 };
 const MON_TEXT = {
     tr: {
         title: "EUROXPRO'27 uygulama uyarısı",
@@ -2170,6 +2333,7 @@ const MON_TEXT = {
         signups: "Son 1 saatte {v} kayıt geldi. Bot olabilir, onay bekleyenleri kontrol et.",
         mail: "Bugünkü e-posta kotasının %{v}'i kullanıldı.",
         mailOff: "E-posta ayarı yok: kayıt ve onay e-postaları gönderilmiyor.",
+        loginFails: "Son 15 dakikada {v} hatalı giriş denemesi oldu. Şifre denemesi saldırısı olabilir; Sistem durumu > Güvenlik kayıtları'na bak.",
     },
     en: {
         title: "EUROXPRO'27 app alert",
@@ -2180,6 +2344,7 @@ const MON_TEXT = {
         signups: "{v} sign-ups in the last hour. Possibly bots: check the waiting list.",
         mail: "{v}% of today's e-mail quota is used.",
         mailOff: "No e-mail settings: sign-up and approval e-mails are not sent.",
+        loginFails: "{v} failed sign-ins in the last 15 minutes. Possibly password guessing: see System status > Security log.",
     },
 };
 const monText = (lang, id, v) => (MON_TEXT[lang] || MON_TEXT.en)[id].replace("{v}", String(v));
@@ -2205,8 +2370,9 @@ async function runMonitor(subject, appUrl) {
     }
     const ms = Date.now() - t0;
     add("slow", ms > MON.slowMs ? "warn" : "ok", ms);
-    const [errors, throttled, signups] = await Promise.all([statSum("500", 10), statSum("429", 10), statSum("signup", 60)]);
+    const [errors, throttled, signups, loginFails] = await Promise.all([statSum("500", 10), statSum("429", 10), statSum("signup", 60), statSum("sec_login_failed", 15)]);
     add("errors", errors >= MON.errors10 ? "warn" : "ok", errors);
+    add("loginFails", loginFails >= MON.loginFails15 ? "warn" : "ok", loginFails);
     add("throttled", throttled >= MON.throttled10 ? "warn" : "ok", throttled);
     add("signups", signups >= MON.signups60 ? "warn" : "ok", signups);
     const kind = mailProvider();
@@ -2256,8 +2422,10 @@ function maybeMonitor(req) {
 // wrong, so the failed run e-mails the repository owner even if the app
 // itself can't send anything.
 route("GET", "health/check", async ({ req, url }) => {
-    if (process.env.CRON_SECRET && url.searchParams.get("key") !== process.env.CRON_SECRET && req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`)
+    if (!cronAllowed(req, url)) {
+        secLog("cron_denied", req);
         throw new HttpError(401, "unauthorized");
+    }
     // At most one real check a minute, however often this is called.
     let r = null;
     try {
@@ -2731,6 +2899,8 @@ route("POST", "admin/users/([\\w-]+)", async ({ req, user, m }) => {
         const appUrl = appAddress(req);
         background(() => mailApproved([u], appUrl));
     }
+    if (b.role !== undefined || b.status !== undefined)
+        secLog("admin_user_changed", req, { by: user.email, email: u.email, role: u.role, status: statusOf(u) });
     return json({ user: adminView(u) });
 });
 // Approve everyone who is waiting.
@@ -2751,7 +2921,7 @@ route("POST", "admin/approve-all", async ({ req, user }) => {
     return json({ approved: waiting.length });
 });
 // A new password for someone who forgot theirs; the organizer passes it on.
-route("POST", "admin/users/([\\w-]+)/password", async ({ user, m }) => {
+route("POST", "admin/users/([\\w-]+)/password", async ({ req, user, m }) => {
     needAdmin(user);
     const u = await getUser(m[1]);
     if (!u || u.demo)
@@ -2764,8 +2934,14 @@ route("POST", "admin/users/([\\w-]+)/password", async ({ user, m }) => {
     u.passHash = hash;
     u.salt = salt;
     u.sv = (u.sv || 0) + 1; // signs out every device that used the old password
+    // A handed-out password is temporary: it works for 48 hours, and the
+    // delegate is asked to pick their own right after signing in with it.
+    u.mustChange = true;
+    u.tempUntil = Date.now() + 48 * 3600 * 1000;
     await saveUser(u);
-    return json({ password });
+    await cmd("DEL", failKey(u.email));
+    secLog("admin_password_reset", req, { by: user.email, email: u.email });
+    return json({ password, validHours: 48 });
 });
 // Remove an account for good: profile, photo, e-mail, Meet and Quest data.
 // Messages already sent stay in the chats they were sent to.
@@ -2792,6 +2968,11 @@ route("GET", "admin/health", async ({ req, user, url }) => {
     if (!r || Date.now() - r.at > 5 * 60000 || url.searchParams.get("fresh"))
         r = await runMonitor(pushSubject(req), appAddress(req));
     return json({ health: r, thresholds: MON, settings: await loadSettings() });
+});
+route("GET", "admin/security", async ({ user }) => {
+    needAdmin(user);
+    const raw = await cmd("LRANGE", "dsec", 0, 199);
+    return json({ events: raw.map((r) => parse(r)).filter(Boolean), config: securityConfig() });
 });
 route("GET", "admin/reports", async ({ user }) => {
     needAdmin(user);
@@ -2906,8 +3087,10 @@ function sameOrigin(req) {
 }
 export async function handle(req, segments) {
     try {
-        if (req.method !== "GET" && !sameOrigin(req))
+        if (req.method !== "GET" && !sameOrigin(req)) {
+            secLog("bad_origin", req, { origin: req.headers.get("origin") || "", site: req.headers.get("sec-fetch-site") || "" });
             return json({ error: "bad_origin" }, 403);
+        }
         const path = segments.join("/");
         for (const r of routes) {
             if (r.method !== req.method)
@@ -2926,6 +3109,7 @@ export async function handle(req, segments) {
             // an account) is cut off here, before it costs storage reads.
             if (flooding(user ? "u:" + user.id : "ip:" + clientIp(req), user ? USER_PER_MIN : IP_PER_MIN)) {
                 countStat("429");
+                secLog("flood", req, user ? { email: user.email } : {});
                 return json({ error: "rate_limited" }, 429, { "retry-after": "30" });
             }
             // Waiting, suspended and rejected accounts can only see who they are.
@@ -2943,6 +3127,9 @@ export async function handle(req, segments) {
         if (e instanceof HttpError || e.status) {
             if (e.status === 429)
                 countStat("429");
+            // Someone without organizer rights calling an organizer endpoint.
+            if (e.status === 403 && e.message === "forbidden")
+                secLog("forbidden", req, { path: segments.join("/").slice(0, 80) });
             return json({ error: e.message }, e.status || 500);
         }
         console.error("[delegate api]", err);

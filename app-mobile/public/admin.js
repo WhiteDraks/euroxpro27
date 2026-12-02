@@ -9,6 +9,40 @@ import { rt } from "./roster.js";
 
 const S = {
   tr: {
+    chk_loginFails: "Hatalı giriş denemesi (son 15 dk)",
+    secTitle: "Güvenlik kayıtları",
+    secConfig: "Güvenlik ayarları",
+    secEmpty: "Henüz şüpheli bir hareket kaydedilmedi.",
+    secHint: "Son 200 olay. IP adreslerinin son bölümü gizlenir. Aynı adresten gelen aynı olay dakikada en fazla 5 kez yazılır.",
+    cfgOn: "Açık",
+    cfgOff: "Eksik",
+    cfg_storage: "Veritabanı (Upstash)",
+    cfg_turnstile: "Kayıtta bot kontrolü (Turnstile)",
+    cfg_cronSecret: "Zamanlayıcı anahtarı (CRON_SECRET)",
+    cfg_appUrl: "Uygulama adresi (APP_URL, e-posta linkleri için)",
+    cfg_mail: "E-posta (şifre sıfırlama linki için gerekli)",
+    cfg_integration: "Entegrasyon anahtarı yeterince uzun",
+    cfg_demoOff: "Örnek delegeler kapalı (DEMO_USERS=0)",
+    ev_login_failed: "Hatalı şifre",
+    ev_login_slowed: "Çok fazla hatalı deneme, yavaşlatıldı",
+    ev_login_ip_limit: "Aynı adresten çok fazla giriş",
+    ev_login_temp_expired: "Süresi dolmuş geçici şifre",
+    ev_admin_new_device: "Organizatör yeni cihazdan girdi",
+    ev_bad_origin: "Başka siteden gelen istek engellendi",
+    ev_flood: "Aşırı istek, kesildi",
+    ev_forbidden: "Yetkisiz yönetim isteği",
+    ev_cron_denied: "Yanlış zamanlayıcı anahtarı",
+    ev_signup_bot: "Kayıtta bot yakalandı",
+    ev_signup_limit: "Aynı adresten çok fazla kayıt",
+    ev_password_changed: "Şifre değiştirildi",
+    ev_password_change_failed: "Şifre değiştirmede yanlış mevcut şifre",
+    ev_reset_requested: "Şifre sıfırlama linki istendi",
+    ev_reset_used: "Şifre sıfırlama linkiyle şifre yenilendi",
+    ev_reset_bad_token: "Geçersiz sıfırlama linki denendi",
+    ev_reset_limit: "Çok fazla sıfırlama isteği",
+    ev_admin_password_reset: "Organizatör geçici şifre verdi",
+    ev_admin_user_changed: "Organizatör rol/durum değiştirdi",
+    ev_logout_all: "Tüm cihazlardan çıkış",
     adminTitle: "Yönetim paneli",
     adminTile: "Onaylar, kullanıcılar ve ayarlar",
     adminShort: "Yönetim",
@@ -119,7 +153,7 @@ const S = {
     removeAdmin: "Organizatörlükten çıkar",
     sendMessage: "Mesaj gönder",
     resetPw: "Yeni şifre oluştur",
-    resetPwHint: "Şifresini unutan kişiye bu şifreyi ilet. Giriş yaptıktan sonra değiştiremez, bu yüzden güvenli bir yoldan gönder.",
+    resetPwHint: "Şifresini unutan kişiye bu şifreyi güvenli bir yoldan ilet. Geçici şifre 48 saat geçerli; kişi giriş yapınca kendi şifresini belirlemesi istenir.",
     newPw: "Yeni şifre",
     copy: "Kopyala",
     copied: "Kopyalandı",
@@ -164,6 +198,40 @@ const S = {
     err_bad_role: "Bu hesabın rolü değiştirilemez.",
   },
   en: {
+    chk_loginFails: "Failed sign-ins (last 15 min)",
+    secTitle: "Security log",
+    secConfig: "Security settings",
+    secEmpty: "No suspicious activity recorded yet.",
+    secHint: "Latest 200 events. The last part of each IP address is hidden. The same event from one address is written at most 5 times a minute.",
+    cfgOn: "On",
+    cfgOff: "Missing",
+    cfg_storage: "Database (Upstash)",
+    cfg_turnstile: "Sign-up bot check (Turnstile)",
+    cfg_cronSecret: "Scheduler key (CRON_SECRET)",
+    cfg_appUrl: "App address (APP_URL, for e-mail links)",
+    cfg_mail: "E-mail (needed for password reset links)",
+    cfg_integration: "Integration token long enough",
+    cfg_demoOff: "Sample delegates off (DEMO_USERS=0)",
+    ev_login_failed: "Wrong password",
+    ev_login_slowed: "Too many wrong tries, slowed down",
+    ev_login_ip_limit: "Too many sign-ins from one address",
+    ev_login_temp_expired: "Expired temporary password",
+    ev_admin_new_device: "Organizer signed in on a new device",
+    ev_bad_origin: "Request from another site blocked",
+    ev_flood: "Too many requests, cut off",
+    ev_forbidden: "Organizer request without rights",
+    ev_cron_denied: "Wrong scheduler key",
+    ev_signup_bot: "Bot caught at sign-up",
+    ev_signup_limit: "Too many sign-ups from one address",
+    ev_password_changed: "Password changed",
+    ev_password_change_failed: "Wrong current password on change",
+    ev_reset_requested: "Password reset link requested",
+    ev_reset_used: "Password reset with e-mail link",
+    ev_reset_bad_token: "Invalid reset link tried",
+    ev_reset_limit: "Too many reset requests",
+    ev_admin_password_reset: "Organizer issued a temporary password",
+    ev_admin_user_changed: "Organizer changed role/status",
+    ev_logout_all: "Signed out of all devices",
     adminTitle: "Organizer panel",
     adminTile: "Approvals, people and settings",
     adminShort: "Admin",
@@ -274,7 +342,7 @@ const S = {
     removeAdmin: "Remove organizer role",
     sendMessage: "Send a message",
     resetPw: "Create a new password",
-    resetPwHint: "Pass this password on to the person who forgot theirs, through a private channel.",
+    resetPwHint: "Pass this password on to the person who forgot theirs, through a private channel. It is temporary: it works for 48 hours, and they are asked to choose their own after signing in.",
     newPw: "New password",
     copy: "Copy",
     copied: "Copied",
@@ -319,6 +387,13 @@ const S = {
     err_bad_role: "This account's role can't be changed.",
   },
   pl: {
+    chk_loginFails: "Nieudane logowania (ostatnie 15 min)",
+    secTitle: "Dziennik bezpieczeństwa",
+    secConfig: "Ustawienia bezpieczeństwa",
+    secEmpty: "Nie zarejestrowano jeszcze podejrzanej aktywności.",
+    secHint: "Ostatnie 200 zdarzeń. Ostatnia część adresu IP jest ukryta.",
+    cfgOn: "Włączone",
+    cfgOff: "Brak",
     adminTitle: "Panel organizatora",
     adminTile: "Akceptacje, osoby i ustawienia",
     adminShort: "Panel",
@@ -429,7 +504,7 @@ const S = {
     removeAdmin: "Odbierz rolę organizatora",
     sendMessage: "Wyślij wiadomość",
     resetPw: "Utwórz nowe hasło",
-    resetPwHint: "Przekaż to hasło osobie, która zapomniała swojego, prywatnym kanałem.",
+    resetPwHint: "Przekaż to hasło osobie, która zapomniała swojego, prywatnym kanałem. Jest tymczasowe: działa 48 godzin, a po zalogowaniu trzeba ustawić własne.",
     newPw: "Nowe hasło",
     copy: "Kopiuj",
     copied: "Skopiowano",
@@ -877,6 +952,32 @@ export function makeAdmin(ctx) {
     screen.classList.add("admin-screen");
     const box = h("div", {}, h("div", { class: "loading" }));
     screen.append(navBar({ title: a("healthTitle"), back: "/admin" }), box);
+    // Security settings (on/off only) and the latest suspicious events.
+    const secBox = h("div", { class: "adm-sec" });
+    const loadSecurity = async () => {
+      try {
+        const { events, config } = await api("GET", "/api/admin/security");
+        secBox.replaceChildren(
+          h("h2", { class: "group-header" }, a("secConfig")),
+          h("div", { class: "group" }, config.map((c) =>
+            h("div", { class: "row adm-check lvl-" + (c.ok ? "ok" : c.optional ? "info" : "warn") },
+              h("span", { class: "adm-dot", "aria-hidden": "true" }),
+              h("span", { class: "row-text" }, h("span", { class: "row-value" }, a("cfg_" + c.id))),
+              h("strong", { class: "adm-check-val" }, c.ok ? a("cfgOn") : a("cfgOff"))))),
+          h("h2", { class: "group-header" }, a("secTitle")),
+          events.length
+            ? h("div", { class: "group adm-sec-list" }, events.map((e) =>
+                h("div", { class: "row" },
+                  h("span", { class: "row-text" },
+                    h("span", { class: "row-value" }, a("ev_" + e.type) === "ev_" + e.type ? e.type : a("ev_" + e.type)),
+                    h("span", { class: "row-label" }, [dateTime(e.at), e.email || "", e.by ? "← " + e.by : "", e.ip].filter(Boolean).join(" · "))))))
+            : h("p", { class: "empty" }, a("secEmpty")),
+          h("p", { class: "fineprint" }, a("secHint"))
+        );
+      } catch (e) {
+        secBox.replaceChildren(h("p", { class: "empty" }, errText(e)));
+      }
+    };
     const fmt = (c) => (c.id === "slow" ? `${c.value} ms` : c.id === "mail" ? `%${c.value}` : c.id === "storage" || c.id === "mailOff" ? "" : String(c.value));
     const load = async (fresh) => {
       try {
@@ -896,8 +997,10 @@ export function makeAdmin(ctx) {
           } }, a("healthCheck")),
           h("h2", { class: "group-header" }, a("traffic")),
           h("div", { class: "group" }, settingToggle("lite", a("setLite"), a("setLiteHint"), d.settings)),
-          h("p", { class: "fineprint" }, a("healthHint"))
+          h("p", { class: "fineprint" }, a("healthHint")),
+          secBox
         );
+        loadSecurity();
       } catch (e) {
         box.replaceChildren(h("p", { class: "empty" }, errText(e)));
       }
