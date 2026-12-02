@@ -70,7 +70,7 @@ export default function CongressPage() {
       {/* ── PROGRAMME ── */}
       <section id="schedule" className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-12 sm:pb-20 scroll-mt-24">
           {!isSchedulePublished && (
-            <div className="reveal relative overflow-hidden rounded-[6px] paper-red border-2 border-[#0C0C0C] p-6 sm:p-10">
+            <div className="reveal relative overflow-hidden rounded-[6px] riso-red border-2 border-[#0C0C0C] p-6 sm:p-10">
               <h2 className="text-4xl sm:text-5xl">{scheduleText.title}</h2>
               <p className="mt-3 text-lg text-[#F7E5D0]/85">
                 {scheduleText.comingSoonTitle}. <RichText text={scheduleText.comingSoonText} />
