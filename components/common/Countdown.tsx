@@ -26,7 +26,7 @@ export function Countdown({ start, end, labels }: { start: string; end: string; 
 
   if (now !== null && now >= startAt) {
     return (
-      <p className="glass inline-flex rounded-full px-5 py-2 text-lg font-semibold text-[#FBFAF4]">
+      <p className="font-serif-title text-2xl sm:text-3xl text-[#FBFAF4]">
         {now < endAt ? labels.liveText : labels.endedText}
       </p>
     );
@@ -41,17 +41,17 @@ export function Countdown({ start, end, labels }: { start: string; end: string; 
   ];
 
   return (
-    <div role="timer" aria-label={labels.label} className="w-full max-w-lg">
-      <p className="text-sm font-medium text-[#F7E5D0]/70 mb-3">{labels.label}</p>
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+    <div role="timer" aria-label={labels.label} className="w-full">
+      <p className="text-sm text-[#F7E5D0]/65 mb-2">{labels.label}</p>
+      <div className="flex items-end divide-x divide-[#F7E5D0]/20">
         {units.map(({ label, value }, i) => {
           const shown = value === null ? "--" : i === 0 ? String(value) : String(value).padStart(2, "0");
           return (
-            <div key={i} className="glass rounded-[20px] text-[#FBFAF4] text-center py-3 sm:py-4 overflow-hidden">
-              <span key={shown} className="tick block font-serif-title text-3xl sm:text-5xl leading-none tabular-nums">
+            <div key={i} className="flex items-baseline gap-1.5 px-2.5 sm:px-5 first:pl-0 text-[#FBFAF4]">
+              <span key={shown} className={`tick font-serif-title leading-none tabular-nums ${i === 0 ? "text-[2.6rem] sm:text-6xl" : "text-2xl sm:text-4xl"}`}>
                 {shown}
               </span>
-              <span className="block text-[11px] sm:text-xs text-[#F7E5D0]/60 mt-1.5">{label}</span>
+              <span className="text-[11px] sm:text-sm text-[#F7E5D0]/60">{label}</span>
             </div>
           );
         })}

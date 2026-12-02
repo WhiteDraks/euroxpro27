@@ -64,7 +64,7 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
             <div data-stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-10">
               {attractions.items.map((item, i) => (
                 <article key={i} className="reveal flex flex-col group">
-                  <div className="aspect-[4/3] relative overflow-hidden rounded-[24px] border border-white/10 bg-[#161414]">
+                  <div className="aspect-[4/3] relative overflow-hidden rounded-[18px] border border-white/10 bg-[#161414]">
                     <Image
                       src={item.image}
                       alt={item.name}
@@ -97,14 +97,14 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
             />
             <div data-stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {food.items.map((dish, i) => (
-                <div key={i} className="reveal spot glass rounded-[24px] p-6">
+                <div key={i} className="reveal spot glass rounded-[18px] p-6">
                   <h3 className="font-serif-title text-2xl text-[#FBFAF4] mb-1">{dish.name}</h3>
                   <p className="text-base text-[#D4C4B3]">{dish.desc}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-10 rounded-[24px] bg-[#1C1A1A] border border-white/10 p-6 sm:p-8">
+            <div className="mt-10 rounded-[18px] bg-[#1C1A1A] border border-white/10 p-6 sm:p-8">
               <h3 className="font-serif-title text-2xl text-[#FBFAF4] mb-4">{food.etiquetteTitle}</h3>
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4 text-sm text-[#D4C4B3] leading-relaxed">
                 {food.etiquette.map((tip, i) => (
@@ -168,7 +168,7 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
               ))}
             </div>
 
-            <p className="rounded-[24px] bg-[#1C1A1A] border border-white/10 px-6 py-5 text-base text-[#D4C4B3]">{map.routingText}</p>
+            <p className="rounded-[18px] bg-[#1C1A1A] border border-white/10 px-6 py-5 text-base text-[#D4C4B3]">{map.routingText}</p>
           </div>
         )}
 
@@ -188,7 +188,7 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {weather.items.map((w, i) => (
-                <div key={i} className="glass rounded-[24px] p-6">
+                <div key={i} className="glass rounded-[18px] p-6">
                   <h4 className="font-serif-title text-xl text-[#FBFAF4]">{w.season}</h4>
                   <p className="font-serif-title text-3xl text-[#E8938C] mt-2 mb-3">{w.temp}</p>
                   <p className="text-sm text-[#D4C4B3] leading-relaxed">{w.notes}</p>

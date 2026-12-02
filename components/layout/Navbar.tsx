@@ -56,7 +56,7 @@ export function Navbar() {
   return (
     <>
       {/* ── Top bar ── */}
-      <header className="fixed top-0 left-0 right-0 z-50 glass-bar border-b border-white/10">
+      <header className="fixed top-0 left-0 right-0 z-50 glass-bar border-b border-[#F7E5D0]/12">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main">
           <div className="flex items-center justify-between h-14 lg:h-16 gap-4">
             <Link href="/" onClick={close} className="flex items-center py-1" aria-label="EUROXPRO'27 home">
@@ -77,7 +77,7 @@ export function Navbar() {
                   href={link.href}
                   className={cn(
                     "px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
-                    pathname === link.href ? "bg-white/15 text-white" : "text-[#F2DCC2]/80 hover:text-white"
+                    pathname === link.href ? "text-white underline decoration-[#E8938C] decoration-2 underline-offset-[6px]" : "text-[#F2DCC2]/80 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -97,7 +97,7 @@ export function Navbar() {
               <Link
                 href="/contact"
                 onClick={close}
-                className="inline-flex items-center px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#720000] text-white text-sm font-semibold hover:bg-[#8E1212] transition-colors"
+                className="inline-flex items-center px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#F7E5D0] text-[#0C0C0C] text-sm font-semibold hover:bg-[#FBFAF4] transition-colors"
               >
                 Contact
               </Link>
@@ -164,7 +164,7 @@ export function Navbar() {
         <div
           id="more-sheet"
           className={cn(
-            "absolute left-2 right-2 bottom-[calc(72px+env(safe-area-inset-bottom))] rounded-[28px] bg-[#1C1A1A] border border-white/10 p-2 transition-transform duration-300",
+            "absolute left-2 right-2 bottom-[calc(72px+env(safe-area-inset-bottom))] rounded-[18px] bg-[#1C1A1A] border border-white/10 p-2 transition-transform duration-300",
             moreOpen ? "translate-y-0" : "translate-y-6"
           )}
         >
@@ -177,8 +177,8 @@ export function Navbar() {
                   tabIndex={moreOpen ? 0 : -1}
                   className="flex items-center gap-4 px-3 py-3.5 text-[17px] text-white"
                 >
-                  <span className="w-9 h-9 rounded-[10px] bg-[#720000] flex items-center justify-center flex-shrink-0">
-                    <Icon size={19} className="text-white" aria-hidden="true" />
+                  <span className="w-9 h-9 rounded-full border-2 border-[#F7E5D0]/70 flex items-center justify-center flex-shrink-0">
+                    <Icon size={17} className="text-[#F7E5D0]" aria-hidden="true" />
                   </span>
                   <span className="flex-1">{label}</span>
                   <ChevronRight size={18} className="text-white/40" aria-hidden="true" />
