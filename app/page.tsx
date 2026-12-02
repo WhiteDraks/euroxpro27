@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 import { content } from "@/lib/content";
 import { announcements } from "@/lib/announcements";
-import { formatDate, cn } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { Countdown } from "@/components/common/Countdown";
 import { EventStructuredData } from "@/components/common/EventStructuredData";
+import { PenCircle, PenUnderline, Perforation } from "@/components/brand/Marks";
 
 export const metadata: Metadata = {
   title: {
@@ -17,176 +17,179 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const tickerWords = ["Antalya", "Kaleiçi", "Akdeniz", "Türkiye", "Konyaaltı", "Toroslar"];
+// Each print leans a little differently, like photos pinned by hand.
+const tilts = ["-rotate-[4deg]", "rotate-[3deg] lg:mt-16", "-rotate-[2deg] lg:mt-6"];
 
-// Short dates for the sticker on the hero photo: 31.03 — 04.04
-const pad = (n: number) => String(n).padStart(2, "0");
-const shortDate = (d: Date) => `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
+const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export default function HomePage() {
   const { hero, countdown, tiles, city, news } = content.home;
   const latest = announcements.slice(0, 3);
-  const [lead, ...rest] = city.items;
+
+  // The last word of the title gets a pen circle around it.
+  const words = hero.title.trim().split(/\s+/);
+  const last = words.pop() ?? "";
+  const travel = tiles.items.find((t) => t.link === "/delegate-guide");
 
   return (
     <div className="pt-14 lg:pt-16 bg-black text-[#FBFAF4]">
       <EventStructuredData />
 
-      {/* ── 1. HERO: a poster. Big words on the left, an arched photo on the right. ── */}
-      <section className="relative overflow-hidden">
+      {/* ── 1. HERO: the city first. A full-bleed photo with the title written over it. ── */}
+      <section className="relative min-h-[86svh] lg:min-h-[88vh] flex items-end overflow-hidden">
+        <div data-parallax-img className="absolute inset-0 sleeve">
+          <Image src={hero.image} alt={hero.imageAlt} fill preload quality={70} sizes="100vw" className="object-cover object-center" />
+        </div>
+        {/* legibility: darken only where the words sit */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,12,12,0.35)_0%,rgba(12,12,12,0)_30%,rgba(12,12,12,0.55)_62%,#0C0C0C_100%)]" />
+        <div aria-hidden="true" className="leak right-[-8%] top-[-6%] w-[70%] max-w-[720px] aspect-[10/7] opacity-70" />
         <div aria-hidden="true" className="grain-layer" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 lg:pt-20 pb-16 sm:pb-24 grid lg:grid-cols-12 gap-x-10 gap-y-12 items-end">
-          <div className="lg:col-span-7 min-w-0">
-            <p className="rise text-[15px] sm:text-base text-[#F7E5D0]/75">
-              AIESEC in Europe <span className="mx-1.5 text-[#E8938C]">/</span> {siteConfig.venueCity}
-            </p>
-            <h1 className="rise rise-2 mt-5 text-[clamp(3.6rem,15vw,9.75rem)] leading-[0.86] tracking-[-0.025em]">
-              {hero.title}
-            </h1>
-            <p className="rise rise-3 mt-7 text-lg sm:text-xl text-[#F7E5D0]/85 max-w-md leading-relaxed">{hero.text}</p>
 
-            <div className="rise rise-4 mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <div className="absolute right-4 sm:right-8 top-6 sm:top-10 rotate-[9deg] w-[78px] sm:w-[112px] aspect-square rounded-[24px] bg-[#0C0C0C] border-2 border-[#F7E5D0] grid place-items-center">
+          <Image src="/images/euroxpro-mark.png" alt="" width={480} height={427} className="w-[70%] h-auto" />
+        </div>
+
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 sm:pb-36">
+          <h1 className="rise text-[clamp(3.7rem,16vw,11rem)] leading-[0.84] tracking-[-0.03em] max-w-[11ch]">
+            {words.join(" ")}{" "}
+            <span className="relative inline-block whitespace-nowrap">
+              {last}
+              <PenCircle className="absolute -left-[6%] -top-[14%] w-[112%] h-[128%] text-[#E8938C]" />
+            </span>
+          </h1>
+          <div className="rise rise-3 mt-8 flex flex-col sm:flex-row sm:items-end gap-6 sm:gap-10">
+            <p className="text-lg sm:text-xl text-[#F7E5D0] max-w-sm leading-relaxed">{hero.text}</p>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
               <Link
                 href="/congress"
-                className="nudge inline-flex items-center gap-2.5 rounded-full bg-[#F7E5D0] text-[#0C0C0C] font-semibold text-[17px] pl-7 pr-6 h-[54px] border-2 border-[#F7E5D0] hover:bg-[#FBFAF4] transition-colors"
+                className="inline-flex items-center rounded-full bg-[#F7E5D0] text-[#0C0C0C] font-semibold text-[17px] px-7 h-[54px] hover:bg-[#FBFAF4] transition-colors"
               >
-                {hero.button} <ArrowRight size={19} aria-hidden="true" />
+                {hero.button}
               </Link>
-              <Link href="/delegate-guide" className="nudge inline-flex items-center gap-2 font-semibold text-[17px] text-[#FBFAF4]">
-                <span className="draw">{tiles.items.find((t) => t.link === "/delegate-guide")?.title ?? "Travel guide"}</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="rise rise-5 mt-12 sm:mt-14 border-t border-[#F7E5D0]/20 pt-6">
-              <Countdown start={siteConfig.startDate.toISOString()} end={siteConfig.endDate.toISOString()} labels={countdown} />
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 relative">
-            <div data-parallax-img className="tilt-in arch relative aspect-[4/5] w-full max-w-[460px] mx-auto lg:mr-0 bg-[#1C1A1A] border-2 border-[#F7E5D0]/90">
-              <Image src={hero.image} alt={hero.imageAlt} fill preload quality={65} sizes="(max-width: 1024px) 90vw, 460px" className="object-cover object-center" />
-            </div>
-            {/* Brand-kit stickers on the photo */}
-            <div className="sticker absolute -left-1 sm:left-2 lg:-left-8 bottom-10 -rotate-[6deg] px-5 py-2.5 font-serif-title text-xl sm:text-2xl">
-              {shortDate(siteConfig.startDate)} — {shortDate(siteConfig.endDate)}
-            </div>
-            <div className="absolute right-2 lg:-right-3 top-6 rotate-[8deg] w-[84px] sm:w-[104px] aspect-square rounded-[26px] bg-[#0C0C0C] border-2 border-[#F7E5D0] grid place-items-center shadow-[4px_4px_0_#720000]">
-              <Image src="/images/euroxpro-mark.png" alt="" width={480} height={427} className="w-[70%] h-auto" />
-            </div>
-          </div>
-        </div>
-        {hero.themeNote && (
-          <p className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-8 text-xs text-[#BCAF9F]">{hero.themeNote}</p>
-        )}
-      </section>
-
-      {/* ── Ticker: a tilted bordeaux band, like tape on a poster ── */}
-      <div className="relative overflow-hidden py-6" aria-hidden="true">
-        <div className="-rotate-[1.5deg] -mx-4 bg-[#720000] border-y-2 border-[#0C0C0C] py-3.5">
-          <div className="marquee-track">
-            {[0, 1].map((copy) => (
-              <div key={copy} className="flex shrink-0 items-center">
-                {[...tickerWords, ...tickerWords].map((word, i) => (
-                  <span key={i} className="flex items-center font-serif-title text-3xl sm:text-5xl whitespace-nowrap text-[#F7E5D0]">
-                    {word}
-                    <Image src="/images/euroxpro-mark.png" alt="" width={48} height={43} className="mx-6 sm:mx-9 w-7 sm:w-10 h-auto" />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── 2. WHAT DO YOU NEED? An index on cream paper, not a grid of icon cards. ── */}
-      <section className="paper bg-[#F7E5D0] mt-10 sm:mt-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-x-10 gap-y-8">
-          <div className="lg:col-span-4">
-            <h2 className="reveal text-[#0C0C0C] text-5xl sm:text-6xl lg:sticky lg:top-28">{tiles.title}</h2>
-          </div>
-          <ul data-stagger className="lg:col-span-8 border-b-2 border-[#0C0C0C]">
-            {tiles.items.map((t) => (
-              <li key={t.link} className="reveal border-t-2 border-[#0C0C0C]">
-                <Link
-                  href={t.link}
-                  className="group relative flex items-center gap-4 sm:gap-8 py-5 sm:py-7 px-1 sm:px-3 overflow-hidden"
-                >
-                  <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-[#720000] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-x-100" />
-                  <span className="relative flex-1 min-w-0 font-serif-title text-[2rem] sm:text-5xl leading-none text-[#0C0C0C] transition-colors duration-300 group-hover:text-[#F7E5D0]">
-                    {t.title}
-                  </span>
-                  <span className="relative hidden sm:block w-44 text-[15px] text-[#0C0C0C]/70 transition-colors duration-300 group-hover:text-[#F7E5D0]/85">
-                    {t.text}
-                  </span>
-                  <span className="relative flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-[#0C0C0C] grid place-items-center text-[#0C0C0C] transition-all duration-300 group-hover:border-[#F7E5D0] group-hover:text-[#F7E5D0] group-hover:rotate-45">
-                    <ArrowUpRight size={20} aria-hidden="true" />
-                  </span>
+              {travel && (
+                <Link href="/delegate-guide" className="pen-hover relative font-semibold text-[17px] text-[#FBFAF4] py-2">
+                  {travel.title}
+                  <PenUnderline className="absolute left-0 -bottom-0.5 w-full h-3 text-[#E8938C]" />
                 </Link>
-              </li>
-            ))}
-          </ul>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── 3. ANTALYA: an uneven photo spread with captions underneath ── */}
+      {/* ── 2. THE PASS: dates and countdown as a delegate ticket, torn at the dashed line ── */}
+      <section className="relative z-10 -mt-20 sm:-mt-24 px-4 sm:px-6 lg:px-8">
+        <div className="reveal pass max-w-5xl mx-auto flex flex-col sm:flex-row shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
+          <div className="flex-1 p-6 sm:p-9">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="font-serif-title text-2xl sm:text-3xl">Delegate pass</p>
+              <p className="text-sm text-[#0C0C0C]/60">{siteConfig.name}</p>
+            </div>
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 text-[15px]">
+              <div>
+                <dt className="text-[13px] text-[#0C0C0C]/55">From</dt>
+                <dd className="mt-0.5 font-semibold">Your committee, anywhere in Europe</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[#0C0C0C]/55">To</dt>
+                <dd className="mt-0.5 font-semibold">AYT · {siteConfig.venueCity}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[#0C0C0C]/55">Arrive</dt>
+                <dd className="mt-0.5 font-serif-title text-2xl">{dayMonth(siteConfig.startDate)}</dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[#0C0C0C]/55">Leave</dt>
+                <dd className="mt-0.5 font-serif-title text-2xl">{dayMonth(siteConfig.endDate)} {siteConfig.endDate.getUTCFullYear()}</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="relative self-stretch">
+            <Perforation className="h-full sm:w-0" />
+            <span className="pass-notch hidden sm:block -top-[14px] -left-[15px]" />
+            <span className="pass-notch hidden sm:block -bottom-[14px] -left-[15px]" />
+            <span className="pass-notch sm:hidden -left-[14px] -top-[15px]" />
+            <span className="pass-notch sm:hidden -right-[14px] -top-[15px]" />
+          </div>
+          <div className="relative sm:w-[50%] p-6 sm:p-9 flex flex-col justify-end overflow-hidden">
+            <Image
+              src="/images/euroxpro-mark.png"
+              alt=""
+              width={480}
+              height={427}
+              className="absolute -right-6 -top-4 w-36 h-auto rotate-[14deg] opacity-[0.13] mix-blend-multiply grayscale"
+            />
+            <Countdown tone="ink" start={siteConfig.startDate.toISOString()} end={siteConfig.endDate.toISOString()} labels={countdown} />
+          </div>
+        </div>
+        {hero.themeNote && <p className="max-w-5xl mx-auto mt-4 text-xs text-[#BCAF9F]">{hero.themeNote}</p>}
+      </section>
+
+      {/* ── 3. WHERE TO? One flowing line of places on crumpled bordeaux paper ── */}
+      <section className="paper-red mt-20 sm:mt-28 border-y-2 border-[#0C0C0C]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <h2 className="reveal font-sans text-base sm:text-lg font-semibold text-[#F7E5D0]/80 tracking-normal">{tiles.title}</h2>
+          <p className="reveal mt-5 font-serif-title text-[2.4rem] leading-[1.18] sm:text-6xl sm:leading-[1.12] lg:text-7xl lg:leading-[1.1] text-[#FBFAF4]">
+            {tiles.items.map((t, i) => (
+              <span key={t.link} className="inline-flex items-center max-w-full">
+                <Link href={t.link} className="pen-hover relative inline-block min-w-0">
+                  <span>{t.title}</span>
+                  <sup className="hidden sm:inline ml-1.5 align-super font-sans text-[13px] sm:text-[15px] font-medium text-[#F7E5D0]/75 tracking-normal">{t.text}</sup>
+                  <PenUnderline className="absolute left-0 bottom-0 sm:-bottom-1 w-full h-3 sm:h-4 text-[#F7E5D0]" />
+                </Link>
+                {i < tiles.items.length - 1 && (
+                  <Image src="/images/euroxpro-mark.png" alt="" width={48} height={43} className="inline-block align-middle mx-3 sm:mx-5 w-6 sm:w-9 h-auto opacity-80" />
+                )}{" "}
+              </span>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      {/* ── 4. ANTALYA: prints taped to the page ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28">
-        <div className="reveal grid lg:grid-cols-12 gap-x-10 gap-y-6 items-end">
-          <h2 className="lg:col-span-7 text-[clamp(4rem,14vw,8.5rem)] leading-[0.85] tracking-[-0.025em]">{city.title}</h2>
+        <div className="reveal grid lg:grid-cols-12 gap-x-10 gap-y-5 items-end">
+          <h2 className="lg:col-span-7 text-[clamp(4rem,14vw,8.5rem)] leading-[0.85] tracking-[-0.03em]">{city.title}</h2>
           <div className="lg:col-span-5 lg:pb-3">
             <p className="text-lg sm:text-xl text-[#F7E5D0]/85 max-w-sm leading-relaxed">{city.text}</p>
-            <Link href="/explore-antalya" className="nudge mt-5 inline-flex items-center gap-2 font-semibold text-[17px] text-[#FBFAF4]">
-              <span className="draw">{city.button}</span> <ArrowRight size={18} aria-hidden="true" />
+            <Link href="/explore-antalya" className="pen-hover relative mt-4 inline-block font-semibold text-[17px] py-1">
+              {city.button}
+              <PenUnderline className="absolute left-0 -bottom-1 w-full h-3 text-[#E8938C]" />
             </Link>
           </div>
         </div>
 
-        <ul className="mt-12 sm:mt-16 grid grid-cols-2 lg:grid-cols-12 gap-x-4 sm:gap-x-6 gap-y-10">
-          {lead && (
-            <li className="reveal col-span-2 lg:col-span-7 lg:row-span-2">
-              <Link href="/explore-antalya" className="group block">
-                <span data-parallax-img className="arch relative block aspect-[5/4] sm:aspect-[4/3] lg:aspect-[4/5] bg-[#1C1A1A]">
-                  <Image src={lead.image} alt={lead.imageAlt} fill quality={60} sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover object-center" />
+        <ul className="mt-14 sm:mt-20 -mx-4 px-6 sm:mx-0 sm:px-0 flex lg:grid lg:grid-cols-3 gap-6 sm:gap-10 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pt-4 pb-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {city.items.map((item, i) => (
+            <li key={i} className={`reveal tilt snap-center flex-shrink-0 w-[74%] sm:w-[46%] lg:w-auto ${tilts[i % tilts.length]}`}>
+              <Link href="/explore-antalya" className="print relative block">
+                <span className="tape" aria-hidden="true" />
+                <span className="relative block aspect-[4/5] overflow-hidden bg-[#1C1A1A]">
+                  <Image src={item.image} alt={item.imageAlt} fill quality={60} sizes="(max-width: 1024px) 75vw, 30vw" className="object-cover object-center" />
                 </span>
-                <span className="mt-4 flex items-baseline justify-between gap-4 border-b border-[#F7E5D0]/20 pb-3">
-                  <span className="font-serif-title text-2xl sm:text-3xl">{lead.title}</span>
-                  <ArrowUpRight size={20} className="flex-shrink-0 text-[#E8938C] transition-transform group-hover:rotate-45" aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          )}
-          {rest.map((item, i) => (
-            <li key={i} className={cn("reveal col-span-1 lg:col-span-5", i === 0 && "lg:mt-20")}>
-              <Link href="/explore-antalya" className="group block">
-                <span className="relative block aspect-[3/4] lg:aspect-[16/11] rounded-[18px] overflow-hidden bg-[#1C1A1A]">
-                  <Image src={item.image} alt={item.imageAlt} fill quality={60} sizes="(max-width: 1024px) 50vw, 40vw" className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]" />
-                </span>
-                <span className="mt-3 flex items-baseline justify-between gap-3 border-b border-[#F7E5D0]/20 pb-3">
-                  <span className="font-serif-title text-lg sm:text-2xl leading-tight">{item.title}</span>
-                  <ArrowUpRight size={18} className="flex-shrink-0 text-[#E8938C] transition-transform group-hover:rotate-45" aria-hidden="true" />
-                </span>
+                <span className="block px-1 pt-3 pb-4 font-serif-title text-lg sm:text-xl leading-tight text-[#0C0C0C]">{item.title}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* ── 4. NEWS: a plain dated list ── */}
+      {/* ── 5. NEWS: a plain dated list ── */}
       {latest.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-32 pb-20 sm:pb-28 grid lg:grid-cols-12 gap-x-10 gap-y-8">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28 grid lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="reveal lg:col-span-4">
             <h2 className="text-5xl sm:text-6xl">{news.title}</h2>
-            <Link href="/announcements" className="nudge mt-5 inline-flex items-center gap-2 font-semibold text-[#E8938C] hover:text-[#FBFAF4]">
-              <span className="draw">{news.linkText}</span> <ArrowRight size={17} aria-hidden="true" />
+            <Link href="/announcements" className="pen-hover relative mt-4 inline-block font-semibold text-[#E8938C] py-1">
+              {news.linkText}
+              <PenUnderline className="absolute left-0 -bottom-1 w-full h-3 text-[#E8938C]" />
             </Link>
           </div>
           <ul className="reveal lg:col-span-8 border-t border-[#F7E5D0]/25">
             {latest.map((a) => (
               <li key={a.id} className="border-b border-[#F7E5D0]/25">
-                <Link href="/announcements" className="group grid sm:grid-cols-[150px_1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 sm:py-6">
+                <Link href="/announcements" className="group grid sm:grid-cols-[150px_1fr] items-baseline gap-x-6 gap-y-1 py-5 sm:py-6">
                   <time dateTime={a.publishedAt} className="text-sm text-[#BCAF9F]">{formatDate(a.publishedAt)}</time>
                   <span className="font-serif-title text-xl sm:text-2xl leading-snug group-hover:text-[#E8938C] transition-colors">{a.title}</span>
-                  <ArrowUpRight size={18} className="hidden sm:block text-[#F7E5D0]/50 transition-transform group-hover:rotate-45 group-hover:text-[#E8938C]" aria-hidden="true" />
                 </Link>
               </li>
             ))}
