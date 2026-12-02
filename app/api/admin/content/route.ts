@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAuthenticated, isSameOrigin } from "@/lib/admin/auth";
+import { isAuthenticated, isSameOrigin, securityLog } from "@/lib/admin/auth";
 import { readContent, saveContent, storageMode } from "@/lib/admin/store";
 import { validateContent, validateUploads } from "@/lib/admin/validate";
 import type { SiteContent } from "@/lib/content";
@@ -13,9 +13,11 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   if (!isSameOrigin(request)) {
+    securityLog("admin_bad_origin", request, { origin: request.headers.get("origin") ?? "" });
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
   if (!(await isAuthenticated())) {
+    securityLog("admin_unauthorized", request);
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   }
   if (storageMode() === "unconfigured") {

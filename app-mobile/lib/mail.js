@@ -112,6 +112,25 @@ export function approvedEmail(user, appUrl) {
     return { subject: s.subject, text, html };
 }
 
+// ------------------------------------------------------------ password reset
+// The link carries the one-time code after "#", so it never reaches a server
+// log; it works once and only for 30 minutes.
+const RESET = {
+    tr: { subject: "EUROXPRO'27 şifre sıfırlama", title: "Şifreni sıfırla", hi: "Merhaba {n},", body: "EUROXPRO'27 uygulamasında şifreni sıfırlamak için bir istek aldık. Aşağıdaki bağlantı 30 dakika geçerli ve yalnızca bir kez kullanılabilir.", cta: "Yeni şifre belirle", ignore: "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmez.", footer: "Bu e-postayı, EUROXPRO'27 uygulamasında şifre sıfırlama istendiği için aldın." },
+    en: { subject: "EUROXPRO'27 password reset", title: "Reset your password", hi: "Hi {n},", body: "We received a request to reset your password in the EUROXPRO'27 app. The link below works for 30 minutes and only once.", cta: "Set a new password", ignore: "If you didn't ask for this, you can ignore this e-mail; your password stays the same.", footer: "You received this e-mail because a password reset was requested in the EUROXPRO'27 app." },
+    pl: { subject: "EUROXPRO'27: resetowanie hasła", title: "Zresetuj hasło", hi: "Cześć {n},", body: "Otrzymaliśmy prośbę o zresetowanie hasła w aplikacji EUROXPRO'27. Poniższy link działa przez 30 minut i tylko raz.", cta: "Ustaw nowe hasło", ignore: "Jeśli to nie Ty, zignoruj tę wiadomość; hasło się nie zmieni.", footer: "Otrzymujesz tę wiadomość, ponieważ w aplikacji EUROXPRO'27 poproszono o reset hasła." },
+};
+export function resetEmail(user, appUrl, token) {
+    const s = RESET[user.lang] || RESET.en;
+    const name = oneLine(user.name, 60);
+    const url = `${baseUrl(appUrl)}/reset#t=${encodeURIComponent(token)}`;
+    const hi = s.hi.replace("{n}", name);
+    const text = `${hi}\n\n${s.body}\n\n${s.cta}: ${url}\n\n${s.ignore}`;
+    const html = layout(s.title, `<p style="margin:0 0 12px;font-size:15px">${escapeHtml(hi)}</p><p style="margin:0;font-size:15px;line-height:1.5">${escapeHtml(s.body)}</p>` + button(url, s.cta) + `<p style="margin:20px 0 0;font-size:13px;color:#6b6b6b">${escapeHtml(s.ignore)}</p>`, s.footer);
+    return { subject: s.subject, text, html };
+}
+export const sendResetEmail = (user, appUrl, token, opts) => sendMail({ to: user.email, ...resetEmail(user, appUrl, token) }, opts);
+
 // ------------------------------------------------------------ sending
 export async function sendMail({ to, subject, text, html }, { env = process.env, fetchImpl = fetch } = {}) {
     const rcpt = (Array.isArray(to) ? to : [to]).map((s) => String(s).trim()).filter(validEmail);
