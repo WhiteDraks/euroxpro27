@@ -20,6 +20,9 @@ export const metadata: Metadata = {
 // Each print leans a little differently, like photos pinned by hand.
 const tilts = ["-rotate-[4deg]", "rotate-[3deg] lg:mt-16", "-rotate-[2deg] lg:mt-6"];
 
+// Luggage tags swing a little, each its own way.
+const tagTilts = ["-rotate-[3deg]", "rotate-[2deg] mt-6", "rotate-[1.5deg]", "-rotate-[2deg] mt-6", "-rotate-[1deg]", "rotate-[3deg] mt-6"];
+
 const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export default function HomePage() {
@@ -125,24 +128,26 @@ export default function HomePage() {
         {hero.themeNote && <p className="max-w-5xl mx-auto mt-4 text-xs text-[#BCAF9F]">{hero.themeNote}</p>}
       </section>
 
-      {/* ── 3. WHERE TO? One flowing line of places on crumpled bordeaux paper ── */}
-      <section className="paper-red mt-20 sm:mt-28 border-y-2 border-[#0C0C0C]">
+      {/* ── 3. WHAT DO YOU NEED? Luggage tags hung on a bordeaux band, one per part of the site ── */}
+      <section className="riso-red mt-20 sm:mt-28 border-y-2 border-[#0C0C0C] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-          <h2 className="reveal font-sans text-base sm:text-lg font-semibold text-[#F7E5D0]/80 tracking-normal">{tiles.title}</h2>
-          <p className="reveal mt-5 font-serif-title text-[2.4rem] leading-[1.18] sm:text-6xl sm:leading-[1.12] lg:text-7xl lg:leading-[1.1] text-[#FBFAF4]">
+          <h2 className="reveal text-[clamp(2.6rem,9vw,5.5rem)] leading-[0.92] tracking-[-0.02em] text-[#FBFAF4] max-w-[12ch]">{tiles.title}</h2>
+          <ul className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-14">
             {tiles.items.map((t, i) => (
-              <span key={t.link} className="inline-flex items-center max-w-full">
-                <Link href={t.link} className="pen-hover relative inline-block min-w-0">
-                  <span>{t.title}</span>
-                  <sup className="hidden sm:inline ml-1.5 align-super font-sans text-[13px] sm:text-[15px] font-medium text-[#F7E5D0]/75 tracking-normal">{t.text}</sup>
-                  <PenUnderline className="absolute left-0 bottom-0 sm:-bottom-1 w-full h-3 sm:h-4 text-[#F7E5D0]" />
+              <li key={t.link} className={`reveal tilt relative ${tagTilts[i % tagTilts.length]}`}>
+                <span className="luggage-string" aria-hidden="true" />
+                <Link href={t.link} className="luggage-tag group block">
+                  <span className="luggage-hole" aria-hidden="true" />
+                  <span className="block font-serif-title text-[1.6rem] leading-[1.02] sm:text-4xl lg:text-[2.6rem] text-[#0C0C0C] [overflow-wrap:anywhere]">{t.title}</span>
+                  <span className="mt-2 sm:mt-3 block text-[13px] sm:text-[15px] leading-snug text-[#0C0C0C]/65">{t.text}</span>
+                  <span className="mt-4 sm:mt-6 flex items-center justify-between gap-2 border-t-2 border-dashed border-[#0C0C0C]/25 pt-3 text-[12px] sm:text-[13px] font-semibold text-[#720000]">
+                    <span>{siteConfig.name}</span>
+                    <Image src="/images/euroxpro-mark.png" alt="" width={48} height={43} className="w-5 sm:w-6 h-auto opacity-70 mix-blend-multiply transition-transform duration-300 group-hover:rotate-[20deg]" />
+                  </span>
                 </Link>
-                {i < tiles.items.length - 1 && (
-                  <Image src="/images/euroxpro-mark.png" alt="" width={48} height={43} className="inline-block align-middle mx-3 sm:mx-5 w-6 sm:w-9 h-auto opacity-80" />
-                )}{" "}
-              </span>
+              </li>
             ))}
-          </p>
+          </ul>
         </div>
       </section>
 
