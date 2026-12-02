@@ -222,7 +222,7 @@ export function MerchStore({
               </div>
             ) : (
               <div>
-                <div className="space-y-4 max-h-64 overflow-y-auto mb-4 pr-1">
+                <div data-lenis-prevent className="space-y-4 max-h-64 overflow-y-auto mb-4 pr-1">
                   {cart.map((item, idx) => (
                     <div key={idx} className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-white/10">
                       <div className="min-w-0">

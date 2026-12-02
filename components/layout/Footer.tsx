@@ -47,9 +47,9 @@ export function Footer() {
                 <Image
                   src="/images/euroxpro-logo-light.png"
                   alt="EUROXPRO Türkiye Official Logo"
-                  width={160}
-                  height={50}
-                  className="h-10 sm:h-12 w-auto object-contain transition-opacity group-hover:opacity-90"
+                  width={182}
+                  height={56}
+                  className="h-12 sm:h-14 w-auto object-contain transition-opacity group-hover:opacity-90"
                 />
               </div>
             </Link>

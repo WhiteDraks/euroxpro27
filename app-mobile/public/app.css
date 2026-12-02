@@ -1,7 +1,44 @@
 /* EUROXPRO'27 app — follows Apple Human Interface Guidelines:
-   system font (SF Pro on Apple devices), large titles, inset grouped lists,
-   44pt touch targets, translucent tab bar, light and dark appearance.
-   Palette: bordeaux, black and cream. */
+   large titles, inset grouped lists, 44pt touch targets, translucent tab
+   bar, light and dark appearance.
+   Brand kit (Dec 2026): bordeaux #720000, cream #f7e5d0, white #fbfaf4,
+   black #0c0c0c; Montserrat for text, TAN Headline for titles. TAN Headline
+   is not freely available as a web font, so titles use Fraunces (soft,
+   wonky cut) as "EXP Headline" — swap the two headline files to change it. */
+
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/montserrat-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/montserrat-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "EXP Headline";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/headline-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "EXP Headline";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/headline-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 
 :root {
   color-scheme: light dark;
@@ -31,7 +68,9 @@
   --safe-t: env(safe-area-inset-top, 0px);
   --tabbar-h: calc(50px + var(--safe-b));
   --col: 680px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-headline: "EXP Headline", Georgia, "Times New Roman", serif;
+  font-family: var(--font-text);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -582,21 +621,28 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
   justify-content: center;
   gap: 14px;
 }
+/* Brand lockup (euro X pro, Türkiye 2027) from the brand kit. */
 .wordmark {
-  white-space: nowrap;
-  font-size: clamp(40px, 12.5vw, 76px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  --wm-h: clamp(78px, 24vw, 120px);
+  display: inline-flex;
+  line-height: 0;
 }
-.wordmark .x {
-  color: #b01c1c;
+.wordmark img {
+  display: block;
+  height: var(--wm-h);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
-.wordmark .yr {
-  font-weight: 300;
-  color: rgba(251, 250, 244, 0.72);
-  margin-left: 0.05em;
+.wordmark .wm-on-light { display: none; }
+.wordmark.auto .wm-on-dark { display: none; }
+.wordmark.auto .wm-on-light { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wordmark.auto .wm-on-dark { display: block; }
+  :root:not([data-theme="light"]) .wordmark.auto .wm-on-light { display: none; }
 }
+:root[data-theme="dark"] .wordmark.auto .wm-on-dark { display: block; }
+:root[data-theme="dark"] .wordmark.auto .wm-on-light { display: none; }
 .welcome-tagline {
   margin: 4px 0 0;
   font-size: 22px;
@@ -2010,7 +2056,7 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
 }
 .hero-top, .hero-body { position: relative; }
 .hero-top { display: flex; align-items: center; justify-content: space-between; }
-.hero-top .wordmark { font-size: 24px; }
+.hero-top .wordmark { --wm-h: 40px; }
 .hero-top .avatar { width: 40px; height: 40px; box-shadow: 0 0 0 2px rgba(251, 250, 244, 0.85); }
 .hero-hello { margin: 0 0 14px; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .hero-kicker { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(251, 250, 244, 0.75); }
@@ -2141,7 +2187,7 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
   color: #fbfaf4;
   text-align: center;
 }
-.splash .wordmark { font-size: 40px; }
+.splash .wordmark { --wm-h: 76px; }
 .splash-msg { max-width: 30ch; margin: 0; color: rgba(251, 250, 244, 0.75); font-size: 16px; line-height: 1.4; }
 
 /* compact live state inside the hero */
@@ -2278,7 +2324,7 @@ ol.group { list-style: none; margin: 0; padding: 0; }
 .screen.live-board { min-height: 100dvh; padding: calc(var(--safe-t) + 12px) clamp(16px, 4vw, 64px) 32px; color: #fbfaf4; background: radial-gradient(ellipse 90% 60% at 50% 110%, rgba(240, 107, 91, 0.35), transparent 70%), linear-gradient(180deg, #1a0505 0%, #0c0c0c 100%); }
 :root .screen.live-board { --label: #fbfaf4; }
 .lb-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.lb-head .wordmark { font-size: clamp(20px, 2.4vw, 34px); }
+.lb-head .wordmark { --wm-h: clamp(34px, 4vw, 60px); }
 .lb-title { font-size: clamp(16px, 1.8vw, 26px); font-weight: 600; opacity: 0.8; }
 .lb-clock { margin-left: auto; font-size: clamp(16px, 1.8vw, 26px); font-variant-numeric: tabular-nums; opacity: 0.8; }
 .lb-back { color: #fbfaf4; display: inline-flex; }
@@ -2341,7 +2387,7 @@ ol.group { list-style: none; margin: 0; padding: 0; }
 .story-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 17%; background: rgba(12, 12, 12, 0.88); }
 .story-card > *:not(.story-sun) { position: relative; z-index: 1; }
 .story-top { display: flex; flex-direction: column; gap: 2px; }
-.story-top .wordmark { font-size: 24px; }
+.story-top .wordmark { --wm-h: 34px; }
 .story-dates { font-size: 12px; opacity: 0.8; }
 .story-hi { margin: 6px 0 0; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; white-space: pre-line; }
 .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -2559,21 +2605,6 @@ ol.group { list-style: none; margin: 0; padding: 0; }
 /* ===================================================== effects (decorative; content never depends on them) */
 .ambient { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 
-/* light sweeps across the wordmark now and then */
-.hero .wordmark span,
-.welcome .wordmark span {
-  --wc: var(--cream-hi);
-  background-image: linear-gradient(105deg, var(--wc) 0 44%, #fbfaf4 50%, var(--wc) 56% 100%);
-  background-size: 320% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: wm-shine 7s cubic-bezier(0.45, 0, 0.2, 1) 1.6s infinite;
-}
-.hero .wordmark .x, .welcome .wordmark .x { --wc: #b01c1c; }
-.hero .wordmark .yr, .welcome .wordmark .yr { --wc: rgba(251, 250, 244, 0.72); }
-@keyframes wm-shine { 0% { background-position: 100% 0; } 22%, 100% { background-position: 0 0; } }
 
 /* a slow sheen over the featured tile */
 .tile.accent::before {
@@ -2629,7 +2660,6 @@ ol.group { list-style: none; margin: 0; padding: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1; transform: none; }
-  .hero .wordmark span, .welcome .wordmark span { background-position: 100% 0; }
 }
 
 /* KVKK consent at sign-up */
@@ -2943,4 +2973,32 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
   .bus-select { max-width: 34%; }
   .bus-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bus-name { font-size: 26px; }
+}
+
+/* ===================================================== brand kit type & texture */
+.large-title h1,
+.hero-hello,
+.detail-title,
+.story-hi,
+.match-box h2,
+.store-hero h2,
+.card-name,
+.bus-name,
+.wait-title {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.large-title h1 { line-height: 1.08; }
+/* Film grain from the brand kit over the dark photo areas. */
+.hero-shade::after,
+.welcome-shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/brand/grain.webp") repeat;
+  background-size: 256px 256px;
+  opacity: 0.3;
+  mix-blend-mode: overlay;
 }

@@ -982,7 +982,7 @@ export function makeAdmin(ctx) {
     screen.append(
       h("div", { class: "wait-top" }, langSwitch(() => ctx.render())),
       h("div", { class: "wait-card" },
-        wordmark(),
+        wordmark({ auto: true }),
         h("div", { class: "wait-icon" + (st === "pending" ? " pulse" : " off"), "aria-hidden": "true" }, icon(st === "pending" ? "clock" : "xmark")),
         h("h1", { class: "wait-title" }, title),
         h("p", { class: "wait-text" }, text),
