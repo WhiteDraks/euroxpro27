@@ -119,15 +119,15 @@ export default function DelegateGuidePage() {
         <ul data-stagger className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {topics.map(({ id, icon: Icon, title, points, link }) => (
             <li key={id} id={id} className="reveal scroll-mt-24">
-              <div className="spot glass h-full rounded-[28px] p-6 flex flex-col">
-                <span className="w-12 h-12 rounded-[14px] bg-[#720000] flex items-center justify-center">
-                  <Icon size={24} className="text-white" aria-hidden="true" />
+              <div className="spot glass h-full rounded-[18px] p-6 flex flex-col">
+                <span className="w-12 h-12 rounded-full border-2 border-[#F7E5D0]/80 flex items-center justify-center">
+                  <Icon size={22} className="text-[#F7E5D0]" aria-hidden="true" />
                 </span>
                 <h2 className="mt-5 text-2xl">{title}</h2>
                 <ul className="mt-3 space-y-2 text-[15px] text-[#D4C4B3]">
                   {points.map((p) => (
                     <li key={p} className="flex gap-2">
-                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#E8938C] flex-shrink-0" aria-hidden="true" />
+                      <span className="text-[#E8938C] flex-shrink-0" aria-hidden="true">–</span>
                       <span>{p}</span>
                     </li>
                   ))}
@@ -158,11 +158,11 @@ export default function DelegateGuidePage() {
 
       <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-20 sm:pb-28">
         <div className="reveal grid sm:grid-cols-2 gap-3 sm:gap-4">
-          <Link href="/faq" className="spot glass rounded-[24px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
+          <Link href="/faq" className="spot glass rounded-[18px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
             <span className="text-xl font-semibold">More questions?</span>
             <ChevronRight size={20} className="text-white/50" aria-hidden="true" />
           </Link>
-          <Link href="/contact" className="spot glass rounded-[24px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
+          <Link href="/contact" className="spot glass rounded-[18px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
             <span className="inline-flex items-center gap-3 text-xl font-semibold">
               <Phone size={20} className="text-[#E8938C]" aria-hidden="true" /> Write to us
             </span>

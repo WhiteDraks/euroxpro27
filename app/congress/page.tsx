@@ -56,7 +56,7 @@ export default function CongressPage() {
         </div>
         <ul data-stagger className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {about.objectives.map(({ title, desc }, i) => (
-            <li key={i} className="reveal spot glass rounded-[24px] p-5 sm:p-6">
+            <li key={i} className="reveal spot glass rounded-[18px] p-5 sm:p-6">
               <h3 className="text-xl sm:text-2xl">{title}</h3>
               <p className="mt-2 text-sm sm:text-base text-[#BCAF9F]">{desc}</p>
             </li>
@@ -67,7 +67,7 @@ export default function CongressPage() {
       {/* ── PROGRAMME ── */}
       <section id="schedule" className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-12 sm:pb-20 scroll-mt-24">
           {!isSchedulePublished && (
-            <div className="reveal relative overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(140deg,#8E1212_0%,#720000_50%,#2A0505_100%)] p-6 sm:p-10">
+            <div className="reveal relative overflow-hidden rounded-[18px] border border-white/10 bg-[#720000] p-6 sm:p-10">
               <h2 className="text-4xl sm:text-5xl">{scheduleText.title}</h2>
               <p className="mt-3 text-lg text-[#F7E5D0]/85">
                 {scheduleText.comingSoonTitle}. <RichText text={scheduleText.comingSoonText} />

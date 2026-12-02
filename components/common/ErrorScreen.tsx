@@ -53,8 +53,8 @@ export function ErrorScreen({ code, title, text, action, showLinks = true }: Err
             {shortcuts.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="spot glass rounded-[20px] px-5 py-4 flex items-center gap-3 hover:bg-white/10 transition-colors">
-                  <span className="w-10 h-10 rounded-[12px] bg-[#720000] flex items-center justify-center flex-shrink-0">
-                    <Icon size={20} className="text-white" aria-hidden="true" />
+                  <span className="w-10 h-10 rounded-full border-2 border-[#F7E5D0]/80 flex items-center justify-center flex-shrink-0">
+                    <Icon size={19} className="text-[#F7E5D0]" aria-hidden="true" />
                   </span>
                   <span className="flex-1 text-left font-semibold">{label}</span>
                   <ChevronRight size={18} className="text-white/40" aria-hidden="true" />
