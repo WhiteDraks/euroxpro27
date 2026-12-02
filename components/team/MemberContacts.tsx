@@ -1,4 +1,4 @@
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone, Send } from "lucide-react";
 import type { TeamMember } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { TEAM_CONTACT_KEYS, teamContactHref, teamContactLabel, type TeamContactKey } from "@/lib/team-contact";
@@ -26,6 +26,7 @@ function InstagramIcon({ size = 18 }: { size?: number }) {
 const ICONS: Record<TeamContactKey, React.ReactNode> = {
   email: <Mail size={18} aria-hidden="true" />,
   phone: <Phone size={18} aria-hidden="true" />,
+  telegram: <Send size={18} aria-hidden="true" />,
   linkedin: <LinkedInIcon />,
   instagram: <InstagramIcon />,
 };
@@ -33,6 +34,7 @@ const ICONS: Record<TeamContactKey, React.ReactNode> = {
 const NAMES: Record<TeamContactKey, string> = {
   email: "E-mail",
   phone: "Call",
+  telegram: "Telegram",
   linkedin: "LinkedIn",
   instagram: "Instagram",
 };
@@ -50,7 +52,7 @@ export function MemberContacts({ member, onBrand = false }: { member: TeamMember
   return (
     <ul className="mt-3 flex flex-wrap gap-2">
       {links.map(({ key, href, label }) => {
-        const external = key === "linkedin" || key === "instagram";
+        const external = key === "linkedin" || key === "instagram" || key === "telegram";
         return (
           <li key={key}>
             <a

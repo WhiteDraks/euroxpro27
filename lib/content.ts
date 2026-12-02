@@ -21,6 +21,7 @@ export type TeamMember = {
   // Contact details are optional; empty ones are not shown.
   email: string;
   phone: string;
+  telegram: string;
   linkedin: string;
   instagram: string;
 };

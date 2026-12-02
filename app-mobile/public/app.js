@@ -58,6 +58,7 @@ const ICON = {
   compose:
     '<svg viewBox="0 0 24 24"><path d="M19.5 13v5.5a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2H11"/><path d="m17.5 3.5 3 3L12 15l-4 1 1-4z"/></svg>',
   send: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24"><path d="M21.5 3.5 2.8 10.7c-.8.3-.8 1.4 0 1.7l4.7 1.6 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3-15.6c.1-.9-.7-1.6-1.5-1.4Z"/><path d="m7.5 14 10-7-7.5 8.3"/></svg>',
   locate: '<svg viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.6l7.1 2.8 2.8 7.1z"/></svg>',
   hand: '<svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5c0 3.6-2.4 6.5-6 6.5-2.3 0-3.7-1-5-2.8L4.6 14a1.5 1.5 0 0 1 2.4-1.8L9 14.5"/></svg>',
   globe:
@@ -4091,12 +4092,14 @@ function teamAvatar(m, cls) {
   return m.photo ? avatar(m, cls) : h("span", { class: `avatar team-initials ${cls}`, "aria-hidden": "true" }, teamInitials(m.name));
 }
 const instaUrl = (v) => "https://instagram.com/" + String(v).replace(/^@/, "");
+const telegramUrl = (v) => "https://t.me/" + String(v).replace(/^@/, "");
 
 function teamSheet(m) {
   const { box, close } = gcSheet("team-sheet");
   box.setAttribute("aria-label", m.name);
   const links = [
     m.email ? h("a", { class: "row row-action", href: "mailto:" + m.email }, icon("messages", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value" }, t("email")), h("span", { class: "row-label" }, m.email))) : null,
+    m.telegram ? h("a", { class: "row row-action", href: telegramUrl(m.telegram), target: "_blank", rel: "noopener noreferrer" }, icon("telegram", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value" }, "Telegram"), h("span", { class: "row-label" }, m.telegram))) : null,
     m.linkedin ? h("a", { class: "row row-action", href: m.linkedin, target: "_blank", rel: "noopener noreferrer" }, icon("people", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value" }, "LinkedIn"), h("span", { class: "row-label" }, m.linkedin.replace(/^https:\/\/(www\.)?/, "")))) : null,
     m.instagram ? h("a", { class: "row row-action", href: instaUrl(m.instagram), target: "_blank", rel: "noopener noreferrer" }, icon("profile", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value" }, "Instagram"), h("span", { class: "row-label" }, m.instagram))) : null,
   ].filter(Boolean);
@@ -4183,6 +4186,7 @@ function viewTeamEdit(screen) {
           input(r, "role", t("teamRole"), { maxlength: 40, placeholder: "CCVP IT" }),
           input(r, "dept", t("teamDept"), { maxlength: 40 }),
           input(r, "email", t("email"), { maxlength: 120, type: "email", placeholder: "name@aiesec.org.tr" }),
+          input(r, "telegram", "Telegram", { maxlength: 40, type: "text", placeholder: "@kullanici" }),
           input(r, "linkedin", "LinkedIn", { maxlength: 200, type: "url", placeholder: "https://www.linkedin.com/in/…" }),
           input(r, "instagram", "Instagram", { maxlength: 31, type: "text", placeholder: "@kullanici" }))
       ),

@@ -1024,12 +1024,39 @@ route("GET", "photo/([\\w-]+)", async ({ user, m }) => {
 // The list starts as the website's team page (lib/team-seed.js) and
 // organizers edit it in the app. A member is linked to an app account with
 // the same e-mail or name, so delegates can message them from the card.
+// Bump TEAM_SEED_VERSION when team-seed.js gets new roles or contacts: the
+// next read copies them once into the list organizers already saved, keeping
+// their photos, LinkedIn links and any members they added.
+const TEAM_SEED_VERSION = 2;
+const TEAM_SEED_FIELDS = ["role", "dept", "email", "telegram", "instagram"];
 async function loadTeam() {
-    return parse(await cmd("GET", "dteam")) || JSON.parse(JSON.stringify(teamSeed));
+    const [stored, ver] = await Promise.all([cmd("GET", "dteam"), cmd("GET", "dteamv")]);
+    const team = parse(stored);
+    if (!team)
+        return JSON.parse(JSON.stringify(teamSeed));
+    if (Number(ver) >= TEAM_SEED_VERSION)
+        return team;
+    const used = new Set();
+    const merged = teamSeed.map((s) => {
+        const m = team.find((x) => !used.has(x) && (x.id === s.id || nameKey(x.name) === nameKey(s.name)));
+        if (!m)
+            return JSON.parse(JSON.stringify(s));
+        used.add(m);
+        const out = { ...m };
+        for (const k of TEAM_SEED_FIELDS)
+            if (s[k])
+                out[k] = s[k];
+        return out;
+    });
+    const result = [...merged, ...team.filter((x) => !used.has(x))];
+    await cmd("SET", "dteam", JSON.stringify(result));
+    await cmd("SET", "dteamv", String(TEAM_SEED_VERSION));
+    return result;
 }
 const nameKey = (s) => String(s || "").toLocaleLowerCase("tr").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 const LINKEDIN_RE = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/[\w\-./%]{1,150}$/i;
 const INSTA_RE = /^@?[A-Za-z0-9._]{1,30}$/;
+const TELEGRAM_RE = /^@?[A-Za-z0-9_]{5,32}$/;
 route("GET", "team", async ({ user }) => {
     const [roster, users] = await Promise.all([loadTeam(), listedUsers()]);
     const organizers = users.filter((x) => x.role === "admin" && !x.demo);
@@ -1063,6 +1090,9 @@ route("POST", "team", async ({ req, user }) => {
         const email = clean(x.email, 120).toLowerCase();
         if (email && EMAIL_RE.test(email))
             m.email = email;
+        const tg = clean(x.telegram, 40).replace(/^https:\/\/(t|telegram)\.me\//i, "").replace(/\/$/, "");
+        if (tg && TELEGRAM_RE.test(tg))
+            m.telegram = "@" + tg.replace(/^@/, "");
         const li = clean(x.linkedin, 200);
         if (li && LINKEDIN_RE.test(li))
             m.linkedin = li;
@@ -1075,6 +1105,8 @@ route("POST", "team", async ({ req, user }) => {
         return m;
     }).filter(Boolean);
     await cmd("SET", "dteam", JSON.stringify(team));
+    // A saved list is the organizers' own: the seed must not overwrite it later.
+    await cmd("SET", "dteamv", String(TEAM_SEED_VERSION));
     return json({ team });
 });
 // ------------------------------------------------------------ announcements (organizers post, everyone reads, translated)
