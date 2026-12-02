@@ -128,7 +128,7 @@ a.adm-stat:active { background: var(--card-press); }
   background: var(--card);
   box-shadow: 0 20px 50px -30px rgba(12, 12, 12, 0.5);
 }
-.wait-card .wordmark { font-size: 22px; }
+.wait-card .wordmark { --wm-h: 46px; }
 .wait-icon {
   display: grid;
   place-items: center;
@@ -161,7 +161,6 @@ a.adm-stat:active { background: var(--card-press); }
 @media (prefers-reduced-motion: reduce) {
   .admin-pending-pill, .wait-icon.pulse { animation: none; }
 }
-.wait-card .wordmark .yr { color: var(--tint); }
 
 /* ---------- quick entry buttons for organizers ---------- */
 .hero-actions { display: flex; align-items: center; gap: 10px; }

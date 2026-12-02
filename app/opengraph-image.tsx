@@ -80,7 +80,7 @@ export default async function OpengraphImage() {
             color: "white",
           }}
         >
-          <img src={`data:image/png;base64,${logo.toString("base64")}`} alt="" width={340} height={106} />
+          <img src={`data:image/png;base64,${logo.toString("base64")}`} alt="" width={360} height={111} />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.05, letterSpacing: -1, display: "flex", flexDirection: "column" }}>
               <span>{hero.title}</span>

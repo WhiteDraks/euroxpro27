@@ -3,7 +3,7 @@
 // Bump VERSION with every release so installed apps pick up the new files
 // (fetched past the browser's HTTP cache).
 // API calls always go to the network; map tiles are kept in a small cache.
-const VERSION = "v35";
+const VERSION = "v36";
 const SHELL = `app-shell-${VERSION}`;
 const TILES = `app-tiles-${VERSION}`;
 const MAX_TILES = 300;
@@ -26,8 +26,14 @@ const SHELL_FILES = [
   "/world-shapes.js",
   "/theme-init.js",
   "/manifest.webmanifest",
-  "/icons/icon.svg",
   "/icons/icon-192.png",
+  "/brand/logo-on-dark.webp",
+  "/brand/logo-on-light.webp",
+  "/brand/grain.webp",
+  "/fonts/montserrat-latin.woff2",
+  "/fonts/montserrat-latin-ext.woff2",
+  "/fonts/headline-latin.woff2",
+  "/fonts/headline-latin-ext.woff2",
   "/vendor/leaflet/leaflet.js",
   "/vendor/leaflet/leaflet.css",
 ];
