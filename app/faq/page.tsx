@@ -28,7 +28,7 @@ export default function FAQ() {
               const external = /^https?:\/\//.test(item.link);
               const linkClass = "mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8938C] hover:text-white";
               return (
-                <li key={i} className="reveal spot glass rounded-[24px] p-6 flex flex-col">
+                <li key={i} className="reveal spot glass rounded-[18px] p-6 flex flex-col">
                   <h3 className="text-2xl">{item.title}</h3>
                   <p className="mt-2 text-base text-[#D4C4B3]">
                     <RichText text={item.text} />

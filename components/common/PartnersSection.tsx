@@ -9,7 +9,7 @@ export function PartnersSection() {
   const items = (text.items || []).filter((item) => item.title);
   return (
     <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-20 sm:pb-28">
-      <div className="reveal spot glass rounded-[28px] p-6 sm:p-10">
+      <div className="reveal spot glass rounded-[18px] p-6 sm:p-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
             {text.eyebrow && <p className="kicker mb-3">{text.eyebrow}</p>}

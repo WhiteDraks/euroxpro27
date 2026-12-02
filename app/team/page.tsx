@@ -47,9 +47,9 @@ export default function TeamPage() {
               >
                 <article
                   className={cn(
-                    "spot h-full rounded-[28px] p-5 sm:p-6 flex flex-col",
+                    "spot h-full rounded-[18px] p-5 sm:p-6 flex flex-col",
                     lead
-                      ? "bg-[linear-gradient(140deg,#8E1212_0%,#720000_55%,#420000_100%)] sm:flex-row sm:items-center sm:gap-6"
+                      ? "bg-[#720000] border-2 border-[#0C0C0C] sm:flex-row sm:items-center sm:gap-6"
                       : "glass"
                   )}
                 >
@@ -85,7 +85,7 @@ export default function TeamPage() {
           })}
         </ul>
 
-        <div className="reveal spot glass mt-10 rounded-[28px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="reveal spot glass mt-10 rounded-[18px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
             <h2 className="text-2xl sm:text-3xl">{contactTitle}</h2>
             <p className="mt-1 text-base text-[#D4C4B3]">{contactText}</p>
