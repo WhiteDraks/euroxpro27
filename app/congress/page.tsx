@@ -9,7 +9,7 @@ import { schedule, isDraftSchedule, isSchedulePublished } from "@/lib/schedule";
 import { content } from "@/lib/content";
 import { RichText } from "@/components/ui/RichText";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "The Congress — Purpose & Agenda",
@@ -54,29 +54,32 @@ export default function CongressPage() {
             ))}
           </p>
         </div>
-        <ul data-stagger className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <ol className="mt-10 grid sm:grid-cols-2 gap-x-10 border-t border-[#F7E5D0]/25">
           {about.objectives.map(({ title, desc }, i) => (
-            <li key={i} className="reveal spot glass rounded-[18px] p-5 sm:p-6">
-              <h3 className="text-xl sm:text-2xl">{title}</h3>
-              <p className="mt-2 text-sm sm:text-base text-[#BCAF9F]">{desc}</p>
+            <li key={i} className="reveal border-b border-[#F7E5D0]/25 py-5 sm:py-6 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3">
+              <span className="font-serif-title text-2xl text-[#E8938C] leading-none pt-1">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3 className="text-2xl sm:text-3xl">{title}</h3>
+                <p className="mt-1 text-base text-[#BCAF9F]">{desc}</p>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
       {/* ── PROGRAMME ── */}
       <section id="schedule" className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-12 sm:pb-20 scroll-mt-24">
           {!isSchedulePublished && (
-            <div className="reveal relative overflow-hidden rounded-[18px] border border-white/10 bg-[#720000] p-6 sm:p-10">
+            <div className="reveal relative overflow-hidden rounded-[6px] paper-red border-2 border-[#0C0C0C] p-6 sm:p-10">
               <h2 className="text-4xl sm:text-5xl">{scheduleText.title}</h2>
               <p className="mt-3 text-lg text-[#F7E5D0]/85">
                 {scheduleText.comingSoonTitle}. <RichText text={scheduleText.comingSoonText} />
               </p>
               <Link
                 href="/announcements"
-                className="sheen mt-6 inline-flex items-center gap-2 rounded-full bg-[#F7E5D0] text-[#720000] font-semibold px-6 h-12"
+                className="mt-6 inline-flex items-center rounded-full bg-[#F7E5D0] text-[#720000] font-semibold px-6 h-12 hover:bg-[#FBFAF4] transition-colors"
               >
-                {scheduleText.comingSoonButton} <ArrowRight size={18} aria-hidden="true" />
+                {scheduleText.comingSoonButton}
               </Link>
             </div>
           )}

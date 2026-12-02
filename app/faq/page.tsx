@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { FAQPage } from "@/components/faq/FAQPage";
 import { RichText } from "@/components/ui/RichText";
 import { content } from "@/lib/content";
@@ -23,13 +23,13 @@ export default function FAQ() {
       {travel.items.length > 0 && (
         <section id="travel" className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-12 sm:pt-20 scroll-mt-20">
           <h2 className="reveal px-1 text-4xl sm:text-5xl">{travel.title}</h2>
-          <ul data-stagger className="mt-8 grid md:grid-cols-3 gap-3 sm:gap-4">
+          <ul className="mt-8 grid md:grid-cols-3 gap-x-10 border-t border-[#F7E5D0]/25">
             {travel.items.map((item, i) => {
               const external = /^https?:\/\//.test(item.link);
-              const linkClass = "mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8938C] hover:text-white";
+              const linkClass = "mt-auto pt-4 self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8938C] underline decoration-[#E8938C]/50 underline-offset-4 hover:text-white";
               return (
-                <li key={i} className="reveal spot glass rounded-[18px] p-6 flex flex-col">
-                  <h3 className="text-2xl">{item.title}</h3>
+                <li key={i} className="reveal border-b border-[#F7E5D0]/25 py-6 flex flex-col">
+                  <h3 className="text-3xl">{item.title}</h3>
                   <p className="mt-2 text-base text-[#D4C4B3]">
                     <RichText text={item.text} />
                   </p>
@@ -39,7 +39,7 @@ export default function FAQ() {
                     </a>
                   ) : (
                     <Link href={item.link} className={linkClass}>
-                      {item.linkText} <ArrowRight size={14} aria-hidden="true" />
+                      {item.linkText}
                     </Link>
                   ))}
                 </li>

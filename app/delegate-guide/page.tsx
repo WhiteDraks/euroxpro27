@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  BedDouble, ChevronRight, CloudSun, ExternalLink, Phone, Plane, ShieldPlus, Smartphone, Ticket, Wallet,
+  BedDouble, CloudSun, ExternalLink, Plane, ShieldPlus, Smartphone, Ticket, Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
@@ -115,18 +115,16 @@ export default function DelegateGuidePage() {
     <div>
       <PageHero eyebrow="Before you travel" title="Travel guide" intro="Everything you need before you fly." />
 
-      <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-12 sm:py-20">
-        <ul data-stagger className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {topics.map(({ id, icon: Icon, title, points, link }) => (
-            <li key={id} id={id} className="reveal scroll-mt-24">
-              <div className="spot glass h-full rounded-[18px] p-6 flex flex-col">
-                <span className="w-12 h-12 rounded-full border-2 border-[#F7E5D0]/80 flex items-center justify-center">
-                  <Icon size={22} className="text-[#F7E5D0]" aria-hidden="true" />
-                </span>
-                <h2 className="mt-5 text-2xl">{title}</h2>
-                <ul className="mt-3 space-y-2 text-[15px] text-[#D4C4B3]">
+      {/* A plain reference list: topic on the left, the three things to know on the right. */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+        <ul className="border-b border-[#F7E5D0]/20">
+          {topics.map(({ id, title, points, link }) => (
+            <li key={id} id={id} className="reveal scroll-mt-24 border-t border-[#F7E5D0]/20 py-7 sm:py-9 grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-x-10 gap-y-3">
+              <h2 className="text-3xl sm:text-4xl">{title}</h2>
+              <div>
+                <ul className="space-y-2 text-[16px] sm:text-[17px] text-[#E4D6C6]">
                   {points.map((p) => (
-                    <li key={p} className="flex gap-2">
+                    <li key={p} className="flex gap-3">
                       <span className="text-[#E8938C] flex-shrink-0" aria-hidden="true">–</span>
                       <span>{p}</span>
                     </li>
@@ -137,7 +135,7 @@ export default function DelegateGuidePage() {
                     href={link.href}
                     target={link.external ? "_blank" : undefined}
                     rel={link.external ? "noopener noreferrer" : undefined}
-                    className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#E8938C] hover:text-white"
+                    className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#F7E5D0] underline decoration-[#E8938C] decoration-2 underline-offset-4 hover:text-white"
                   >
                     {link.label} {link.external && <ExternalLink size={14} aria-hidden="true" />}
                   </a>
@@ -156,19 +154,13 @@ export default function DelegateGuidePage() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-20 sm:pb-28">
-        <div className="reveal grid sm:grid-cols-2 gap-3 sm:gap-4">
-          <Link href="/faq" className="spot glass rounded-[18px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
-            <span className="text-xl font-semibold">More questions?</span>
-            <ChevronRight size={20} className="text-white/50" aria-hidden="true" />
-          </Link>
-          <Link href="/contact" className="spot glass rounded-[18px] px-6 py-5 flex items-center justify-between gap-4 hover:bg-white/10 transition-colors">
-            <span className="inline-flex items-center gap-3 text-xl font-semibold">
-              <Phone size={20} className="text-[#E8938C]" aria-hidden="true" /> Write to us
-            </span>
-            <ChevronRight size={20} className="text-white/50" aria-hidden="true" />
-          </Link>
-        </div>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28">
+        <p className="reveal font-serif-title text-3xl sm:text-4xl leading-snug max-w-2xl">
+          Still unsure?{" "}
+          <Link href="/faq" className="underline decoration-[#E8938C] decoration-[3px] underline-offset-[6px] hover:text-[#E8938C]">Read the questions</Link>{" "}
+          or{" "}
+          <Link href="/contact" className="underline decoration-[#E8938C] decoration-[3px] underline-offset-[6px] hover:text-[#E8938C]">write to us</Link>.
+        </p>
       </section>
     </div>
   );

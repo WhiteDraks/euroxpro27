@@ -20,9 +20,9 @@ type PageHeroProps = {
 export function PageHero({ title, intro, image, imageAlt, children, className }: PageHeroProps) {
   return (
     <section className={cn("text-[#FBFAF4]", className)}>
-      {/* A flat bordeaux band with grain, like the headline bar in the
-          brand kit, and the tulip X stamped in the corner. */}
-      <div className="relative overflow-hidden bg-[#720000] text-[#FBFAF4] border-b-2 border-[#0C0C0C]">
+      {/* Crumpled bordeaux paper from the brand kit, with the tulip X
+          stamped in the corner. */}
+      <div className="relative overflow-hidden paper-red bg-[#720000] text-[#FBFAF4] border-b-2 border-[#0C0C0C]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <Image
             src="/images/euroxpro-mark.png"
@@ -32,7 +32,6 @@ export function PageHero({ title, intro, image, imageAlt, children, className }:
             data-spin
             className="absolute right-[-36px] bottom-[-44px] w-[180px] sm:w-[300px] lg:w-[400px] h-auto opacity-[0.16] mix-blend-luminosity select-none"
           />
-          <div className="grain-layer" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[6rem] sm:pt-[8rem] lg:pt-36 pb-10 sm:pb-14">
           <h1 className="rise text-[2.7rem] min-[420px]:text-[3.1rem] leading-[0.92] sm:text-7xl lg:text-[7rem] lg:leading-[0.9] tracking-[-0.025em] max-w-5xl text-[#FBFAF4] [overflow-wrap:anywhere]">{title}</h1>
