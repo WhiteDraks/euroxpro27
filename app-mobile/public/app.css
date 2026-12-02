@@ -3053,3 +3053,44 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
 .appr-big,
 .story-num,
 .res-sum strong { font-family: var(--font-headline); }
+
+/* ===================================================== delegate pass (round 3)
+   The home countdown is printed on a cream ticket torn at a dashed
+   line, the same object as the website's delegate pass. */
+.hero-pass {
+  position: relative;
+  margin-top: 4px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: #f7e5d0;
+  color: #0c0c0c;
+  box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.9);
+  rotate: -1.2deg;
+  margin-bottom: 8px;
+}
+.hp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hp-to { font-family: var(--font-headline); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
+.hp-mark { width: 34px; height: auto; opacity: 0.85; filter: grayscale(1) contrast(1.2); mix-blend-mode: multiply; rotate: 12deg; }
+.hp-dates { margin: 2px 0 0; font-size: 14px; color: rgba(12, 12, 12, 0.65); }
+.hp-perf { position: relative; margin: 14px -18px 12px; border-top: 2px dashed rgba(12, 12, 12, 0.3); }
+.hp-perf::before,
+.hp-perf::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0c0c0c;
+}
+.hp-perf::before { left: -11px; }
+.hp-perf::after { right: -11px; }
+.hero-pass .hero-kicker { color: rgba(12, 12, 12, 0.6); margin-bottom: 4px; }
+.hero-pass .cd-cell { color: #0c0c0c; border-left-color: rgba(12, 12, 12, 0.2); padding-right: 12px; padding-left: 12px; }
+.hero-pass .cd-cell:first-child { padding-left: 0; }
+.hero-pass .cd-unit { opacity: 0.6; }
+@media (max-width: 360px) {
+  .hero-pass .cd-cell { padding-left: 8px; padding-right: 8px; }
+  .hero-pass .cd-num { font-size: 28px; }
+  .hero-pass .cd-cell:first-child .cd-num { font-size: 38px; }
+}

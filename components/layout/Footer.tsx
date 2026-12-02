@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin, Share2 } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 import { isSchedulePublished } from "@/lib/schedule";
 
@@ -34,88 +33,56 @@ const footerLinks = [
   },
 ];
 
+const allLinks = footerLinks.flatMap((col) => col.links);
+
 export function Footer() {
+  const arrive = siteConfig.startDate.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
   return (
-    <footer className="site-footer bg-[#0C0C0C] text-[#F7E5D0] border-t border-white/10">
-      {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand Column */}
-          <div className="lg:col-span-2">
-            <Link href="/" className="inline-block mb-5 group" aria-label="EUROXPRO'27 Home">
-              <div className="flex items-center gap-3">
-                <Image
-                  src="/images/euroxpro-logo-light.png"
-                  alt="EUROXPRO Türkiye Official Logo"
-                  width={182}
-                  height={56}
-                  className="h-12 sm:h-14 w-auto object-contain transition-opacity group-hover:opacity-90"
-                />
-              </div>
-            </Link>
-            <p className="font-serif-title text-2xl text-[#F7E5D0] mb-5">{siteConfig.datesLabel}</p>
-            <div className="flex items-center gap-2 text-[#BCAF9F] text-sm mb-3">
-              <MapPin size={14} className="text-[#E8938C] flex-shrink-0" />
-              <span>Antalya, Türkiye</span>
-            </div>
-            <div className="flex items-center gap-2 text-[#BCAF9F] text-sm">
-              <Mail size={14} className="text-[#E8938C] flex-shrink-0" />
-              <a
-                href={`mailto:${siteConfig.contactEmail}`}
-                className="hover:text-white transition-colors"
-              >
+    <footer className="site-footer bg-[#0C0C0C] text-[#F7E5D0] border-t border-[#F7E5D0]/12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-10">
+        {/* A sign-off, not a sitemap */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+          <div>
+            <p className="font-serif-title text-5xl sm:text-7xl leading-[0.95] text-[#FBFAF4]">
+              See you on
+              <br />
+              {arrive}.
+            </p>
+            <p className="mt-6 text-[15px] text-[#BCAF9F]">
+              {siteConfig.venueCity} ·{" "}
+              <a href={`mailto:${siteConfig.contactEmail}`} className="text-[#F7E5D0] underline decoration-[#E8938C] decoration-2 underline-offset-4 hover:text-white">
                 {siteConfig.contactEmail}
               </a>
-            </div>
-
-            {/* Social Links */}
-            <div className="flex items-center gap-3 mt-6">
               {siteConfig.social.instagram && (
-                <a
-                  href={siteConfig.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 bg-[#1F1C1C] hover:bg-[#720000] rounded-full flex items-center justify-center transition-colors text-white"
-                  aria-label="Follow on Instagram"
-                >
-                  <Share2 size={16} />
-                </a>
+                <>
+                  {" · "}
+                  <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" className="text-[#F7E5D0] underline decoration-[#E8938C] decoration-2 underline-offset-4 hover:text-white">
+                    Instagram
+                  </a>
+                </>
               )}
-            </div>
+            </p>
           </div>
-
-          {/* Nav Columns */}
-          {footerLinks.map((col) => (
-            <div key={col.title}>
-              <h2 className="text-white font-sans-body text-sm font-semibold tracking-normal mb-4">
-                {col.title}
-              </h2>
-              <ul className="space-y-2.5">
-                {col.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-[#BCAF9F] hover:text-white text-sm transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <Link href="/" className="self-start lg:self-auto" aria-label="EUROXPRO'27 Home">
+            <Image src="/images/euroxpro-logo-light.png" alt="EUROXPRO Türkiye Official Logo" width={260} height={80} className="h-16 sm:h-20 w-auto" />
+          </Link>
         </div>
-      </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-[#352F2F]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[#BCAF9F] text-xs">
-            &copy; {new Date().getFullYear()} EUROXPRO&apos;27, AIESEC. All rights reserved.
-          </p>
-          <p className="text-[#BCAF9F] text-xs">
-            Organised by AIESEC in Türkiye
-          </p>
+        <nav aria-label="Footer" className="mt-14 border-t border-[#F7E5D0]/15 pt-6">
+          <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
+            {allLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="text-[#BCAF9F] hover:text-[#FBFAF4] transition-colors">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-10 flex flex-col sm:flex-row justify-between gap-2 text-xs text-[#BCAF9F]/80">
+          <p>&copy; {new Date().getFullYear()} EUROXPRO&apos;27, AIESEC. All rights reserved.</p>
+          <p>by CCVP IT Elif Kurnaz</p>
         </div>
       </div>
     </footer>
