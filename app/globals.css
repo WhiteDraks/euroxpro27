@@ -135,34 +135,80 @@
     transition: text-decoration-color 0.2s, color 0.2s;
   }
 
-  /* Translucent "material" used for bars and cards on dark surfaces. */
+  /* Flat card on dark surfaces: no blur, no glow, a thin cream rule
+     (the brand kit draws its badges with plain outlines). */
   .glass {
-    background: rgba(28, 26, 26, 0.55);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-    border: 1px solid rgba(251, 250, 244, 0.09);
+    background: #141212;
+    border: 1px solid rgba(247, 229, 208, 0.16);
   }
   .glass-bar {
-    background: rgba(12, 12, 12, 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    background: #0c0c0c;
   }
 
-  /* Burgundy text that glows slightly, for the one big headline. */
+  /* Kept for older markup: big titles are now plain cream. */
   .title-gradient {
-    background: linear-gradient(180deg, #FBFAF4 0%, #F7E5D0 45%, #E8938C 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    /* Gradient text is painted only inside the box, so give letters
-       like g, y and p room below the last line, and take the room back
-       so the layout doesn't move. */
-    padding-bottom: 0.22em;
-    margin-bottom: -0.22em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+    color: #FBFAF4;
   }
 }
+
+/* ============================================================
+   Editorial pieces from the brand kit
+   ============================================================ */
+
+/* Outlined "sticker" badge, like the logo badges in the kit. */
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 2px solid #0c0c0c;
+  border-radius: 999px;
+  background: #F7E5D0;
+  color: #0c0c0c;
+  box-shadow: 4px 4px 0 #0c0c0c;
+}
+
+/* Arch-topped frame: the shape of Kaleiçi's gates and windows. */
+.arch {
+  border-radius: 999px 999px 18px 18px;
+  overflow: hidden;
+}
+
+/* Paper texture for cream sections. */
+.paper {
+  position: relative;
+  isolation: isolate;
+  background-color: #F7E5D0;
+  color: #0c0c0c;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/images/grain.webp") repeat;
+  background-size: 256px 256px;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+
+/* A link whose arrow nudges forward on hover. */
+.nudge svg { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nudge:hover svg, .nudge:focus-visible svg { transform: translateX(4px); }
+
+/* Underline that draws in on hover. */
+.draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  padding-bottom: 2px;
+}
+.draw:hover, .draw:focus-visible, a:hover .draw { background-size: 100% 2px; }
+
+/* The old ambient lights are retired. */
+.glow, .drift-a, .drift-b, .grid-floor { display: none !important; }
 
 /* Accent text inside dark sections switches to rose so it stays
    readable. Light cards nested inside keep the darker accent. */
@@ -264,7 +310,7 @@
   pointer-events: none;
   z-index: -1;
 }
-.spot:hover::before { opacity: 1; }
+.spot:hover::before { opacity: 0; } /* pointer light retired */
 
 .sheen { position: relative; overflow: hidden; isolation: isolate; }
 .sheen::after {
