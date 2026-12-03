@@ -291,7 +291,7 @@ export function tt(key, vars = {}) {
 const STATUSES = ["scheduled", "boarding", "departed", "arrived", "cancelled"];
 
 export function makeTransfer(ctx) {
-  const { h, api, toast, errText, icon, state, navBar, avatar, go, gcSheet, haptic, posLabel, locale, openPerson } = ctx;
+  const { h, api, toast, errText, icon, state, navBar, avatar, go, gcSheet, haptic, posLabel, locale, openPerson, offSave, offRead, savedStamp } = ctx;
   const err = (e) => (e?.code && tt("err_" + e.code)) || errText(e);
   const busIc = (cls = "") => h("span", { class: "icon " + cls, "aria-hidden": "true", html: BUS_ICON });
   const subLine = (p) => [p.position && posLabel(p.position), p.entity].filter(Boolean).join(" · ");
@@ -400,21 +400,42 @@ export function makeTransfer(ctx) {
           ? h("div", {}, myCard(mine), details(mine), h("h2", { class: "group-header" }, `${tt("onBus")} · ${mine.count}`), h("div", { class: "group" }, mine.passengers.map(person)))
           : h("section", { class: "bus-hero bus-hero-empty" }, h("span", { class: "bus-kicker" }, busIc("bus-kicker-ic"), tt("myBus")), h("p", { class: "bus-name" }, tt("noBus")), h("p", { class: "bus-sub" }, tt("noBusHint"))),
         flightForm(),
-        h("h2", { class: "group-header" }, `${tt("allBuses")} · ${data.buses.length}`),
-        data.buses.length ? h("div", {}, data.buses.length > 1 ? h("div", { class: "bus-search" }, search) : "", allList) : h("p", { class: "empty" }, tt("noBuses"))
+        // The offline copy holds only the delegate's own bus.
+        fromSaved ? "" : h("h2", { class: "group-header" }, `${tt("allBuses")} · ${data.buses.length}`),
+        fromSaved ? "" : data.buses.length ? h("div", {}, data.buses.length > 1 ? h("div", { class: "bus-search" }, search) : "", allList) : h("p", { class: "empty" }, tt("noBuses"))
       );
       drawAll();
     };
+    // Only the delegate's own bus is kept for offline use (the list of every
+    // bus and its riders is not needed at the airport and stays online).
+    const keep = (d) => ({ ...d, buses: d.buses.filter((b) => b.id === d.mine) });
     const load = (quiet) =>
       api("GET", "/api/transfers").then((d) => {
+        offSave("transfer", keep(d));
+        const wasSaved = fromSaved;
+        fromSaved = false;
         const changed = data && quiet && JSON.stringify(d.buses.find((b) => b.id === d.mine) || null) !== JSON.stringify(data.buses.find((b) => b.id === data.mine) || null);
         data = d;
         // Keep typing in the flight form undisturbed: redraw only the lists then.
-        if (quiet && body.contains(document.activeElement) && document.activeElement !== search) return drawAll();
+        if (quiet && !wasSaved && body.contains(document.activeElement) && document.activeElement !== search) return drawAll();
         draw();
         if (changed) toast(tt("updated"));
-      }).catch((e) => body.replaceChildren(h("p", { class: "empty" }, err(e))));
-    load();
+      }).catch((e) => {
+        const saved = e.code === "network" && offRead("transfer");
+        if (data && !fromSaved) return; // keep the live list already on screen
+        if (!saved) return body.replaceChildren(h("p", { class: "empty" }, e.code === "network" ? ctx.t("offlineNone") : err(e)));
+        data = saved.data;
+        fromSaved = true;
+        draw();
+        body.prepend(savedStamp(saved.at));
+      });
+    const saved = offRead("transfer");
+    let fromSaved = !!saved;
+    if (saved) {
+      data = saved.data;
+      draw();
+    }
+    load(!!saved);
     // Every open phone hears about a change at once: spread the reloads over a
     // couple of seconds so they don't all reach the server in the same moment.
     let pending = 0;

@@ -98,6 +98,8 @@ const ICON = {
   mail: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>',
   link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   card: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.6a3 3 0 0 1 5.4 0M14 10h4M14 13.5h3"/></svg>',
+  cloudOff:
+    '<svg viewBox="0 0 24 24"><path d="M7.5 18.5H17a4 4 0 0 0 .9-7.9A6 6 0 0 0 7 8.6"/><path d="M5.6 10.4A4 4 0 0 0 7 18.5"/><path d="m3.5 3.5 17 17"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
 };
 const icon = (name, cls = "") => h("span", { class: "icon " + cls, "aria-hidden": "true", html: ICON[name] });
@@ -164,11 +166,66 @@ async function api(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
+    netState(false);
     throw Object.assign(new Error("network"), { code: "network" });
   }
+  netState(true);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || "generic"), { code: data.error || "generic", status: res.status, wait: data.wait });
   return data;
+}
+
+// ------------------------------------------------------------------ offline copies
+// The programme, the delegate's own QR card and their own bus are kept on the
+// phone, so they still open with no internet (crowded venue Wi-Fi, roaming
+// off on landing). Copies live in localStorage under the account's id and are
+// wiped on sign-out; API answers never go into the service worker's cache.
+const OFF = "off:";
+const offKey = (key) => `${OFF}${state.user?.id || "-"}:${key}`;
+function offSave(key, data) {
+  if (!state.user?.id) return;
+  try {
+    localStorage.setItem(offKey(key), JSON.stringify({ at: Date.now(), data }));
+  } catch {}
+}
+function offRead(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(offKey(key)));
+    return v && v.data != null ? v : null;
+  } catch {
+    return null;
+  }
+}
+// Everything this account left on the phone: offline copies, the saved
+// profile, starred sessions, and any cache that is not the app's own files.
+async function clearDeviceData() {
+  try {
+    for (const k of Object.keys(localStorage)) if (/^(off:|agenda:|plan:|user$|pushNudge$)/.test(k)) localStorage.removeItem(k);
+    sessionStorage.clear();
+  } catch {}
+  try {
+    if (window.caches) for (const k of await caches.keys()) if (!/^app-(shell|tiles)-/.test(k)) await caches.delete(k);
+  } catch {}
+}
+// "14:05", or "3 Dec 14:05" when it was not today.
+function fmtStamp(ms) {
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString(locale(), { day: "numeric", month: "short" })} ${time}`;
+}
+const savedStamp = (at) => h("p", { class: "saved-stamp", role: "status" }, icon("cloudOff", "saved-stamp-ic"), t("savedCopy", { t: fmtStamp(at) }));
+
+// navigator.onLine says "online" on Wi-Fi with no internet behind it, so the
+// banner also follows whether the last request reached the server.
+let lastOkWrite = 0;
+function netState(ok) {
+  const was = state.netDown;
+  state.netDown = !ok;
+  if (ok && Date.now() - lastOkWrite > 30000) {
+    lastOkWrite = Date.now();
+    offSave("sync", lastOkWrite);
+  }
+  if (was !== state.netDown) offlineBanner();
 }
 
 const errText = (e) => {
@@ -735,9 +792,7 @@ async function loadAgenda(force) {
   const { agenda, plan } = await api("GET", "/api/agenda");
   state.agenda = agenda;
   if (Array.isArray(plan)) setPlan(plan);
-  try {
-    localStorage.setItem("agenda:" + getLang(), JSON.stringify(agenda));
-  } catch {}
+  offSave("agenda:" + getLang(), agenda);
   return agenda;
 }
 
@@ -790,11 +845,7 @@ function planStar(s) {
 }
 
 function cachedAgenda() {
-  try {
-    return JSON.parse(localStorage.getItem("agenda:" + getLang()));
-  } catch {
-    return null;
-  }
+  return offRead("agenda:" + getLang())?.data || null;
 }
 
 function allSessions(agenda) {
@@ -967,7 +1018,11 @@ function viewAgenda(screen) {
   else body.append(h("div", { class: "loading" }));
   loadAgenda(!!state.agenda)
     .then(draw)
-    .catch(() => cached || body.replaceChildren(h("p", { class: "empty" }, t("err_network"))));
+    .catch((e) => {
+      const saved = offRead("agenda:" + getLang());
+      if (!cached) return body.replaceChildren(h("p", { class: "empty" }, e.code === "network" ? t("offlineNone") : errText(e)));
+      if (e.code === "network" && saved) body.prepend(savedStamp(saved.at));
+    });
   timer = setInterval(() => state.agenda && draw(state.agenda), 30000);
   const onUpdate = () => state.agenda && draw(state.agenda);
   window.addEventListener("agenda-updated", onUpdate);
@@ -2141,6 +2196,7 @@ function viewProfile(screen) {
     ...SECURITY.profileGroup(),
     ...contactGroup(),
     h("div", { class: "group group-spaced" }, installRow),
+    h("p", { class: "group-footer" }, t("offlineReady")),
     h(
       "div",
       { class: "group group-spaced" },
@@ -2149,12 +2205,7 @@ function viewProfile(screen) {
         {
           type: "button",
           class: "row row-action row-destructive",
-          onclick: async () => {
-            await api("POST", "/api/auth/logout").catch(() => {});
-            stopStream();
-            Object.assign(state, { user: null, agenda: null, conversations: null, unread: 0, announcements: null, plan: null, contacts: null });
-            go("/welcome", { replace: true });
-          },
+          onclick: () => signOut(),
         },
         h("span", { class: "row-text" }, h("span", { class: "row-value" }, t("logout")))
       )
@@ -3688,8 +3739,9 @@ async function pushSubscribe() {
 }
 
 async function pushUnsubscribe() {
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
+  if (!pushSupported()) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager?.getSubscription();
   if (!sub) return;
   await api("POST", "/api/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {});
   await sub.unsubscribe().catch(() => {});
@@ -3730,7 +3782,7 @@ function notificationSettings() {
     });
     const rows = [h("label", { class: "field switch-row" }, h("span", { class: "field-label" }, icon("bell", "inline-icon"), t("pushTitle")), master)];
     if (st === "on" && prefs) {
-      for (const k of ["sessions", "changes", "announce", "messages"]) {
+      for (const k of ["sessions", "changes", "transfer", "announce", "messages"]) {
         const sw = h("input", { type: "checkbox", class: "switch", role: "switch", "aria-label": t("push_" + k) });
         sw.checked = prefs[k] !== false;
         sw.addEventListener("change", () => api("POST", "/api/push/prefs", { [k]: sw.checked }).catch((err) => toast(errText(err))));
@@ -4566,10 +4618,17 @@ window.addEventListener("beforeinstallprompt", (e) => {
 
 function offlineBanner() {
   let el = document.querySelector(".offline");
-  if (navigator.onLine) return el?.remove();
-  if (!el) document.body.prepend(h("div", { class: "offline", role: "status" }, t("offline")));
+  if (navigator.onLine && !state.netDown) return el?.remove();
+  const at = state.user ? offRead("sync")?.data : 0;
+  const text = at ? t("offlineAt", { t: fmtStamp(at) }) : t("offline");
+  if (!el) document.body.prepend(h("div", { class: "offline", role: "status" }, text));
+  else el.textContent = text;
 }
-window.addEventListener("online", offlineBanner);
+window.addEventListener("online", () => {
+  offlineBanner();
+  // Back online: fetch fresh copies so the banner clears and screens update.
+  if (state.user) api("GET", "/api/me").catch(() => {});
+});
 window.addEventListener("offline", offlineBanner);
 
 // Organizer panel and the waiting screen live in admin.js.
@@ -4578,22 +4637,28 @@ const ADMIN = makeAdmin({
   onApproved: (user) => afterAuth(user).then(() => refreshConversations().catch(() => {})),
   onLogout: () => ADMIN_LOGOUT(),
 });
-async function ADMIN_LOGOUT() {
+function ADMIN_LOGOUT() {
+  return signOut();
+}
+// Sign-out leaves nothing of this account on the phone: this device stops
+// getting its notifications (asked before the session ends, while the server
+// still knows who is asking), and saved copies and caches are wiped.
+async function signOut() {
+  await withTimeout(pushUnsubscribe(), 4000).catch(() => {});
   await api("POST", "/api/auth/logout").catch(() => {});
   stopStream();
-  state.user = null;
-  try {
-    localStorage.removeItem("user");
-  } catch {}
+  await clearDeviceData();
+  Object.assign(state, { user: null, agenda: null, conversations: null, unread: 0, announcements: null, plan: null, contacts: null });
   go("/welcome", { replace: true });
 }
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 
 const CARD = makeCard({
-  h, api, toast, errText, icon, state, navBar, avatar, loadScript, go, openScanner, gcSheet, haptic, celebrate, posLabel, locale,
+  t, offSave, offRead, savedStamp, h, api, toast, errText, icon, state, navBar, avatar, loadScript, go, openScanner, gcSheet, haptic, celebrate, posLabel, locale,
 });
 
 const TRANSFER = makeTransfer({
-  h, api, toast, errText, icon, state, navBar, avatar, go, gcSheet, haptic, posLabel, locale, openPerson,
+  t, offSave, offRead, savedStamp, h, api, toast, errText, icon, state, navBar, avatar, go, gcSheet, haptic, posLabel, locale, openPerson,
 });
 
 const ROSTER = makeRoster({ h, api, toast, errText, navBar, icon, go, state, posLabel, haptic, adminText });
