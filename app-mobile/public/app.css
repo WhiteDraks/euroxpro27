@@ -1370,6 +1370,25 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
   opacity: 1;
   transform: translate(-50%, 0);
 }
+/* "Offline copy · last updated 14:05" over a screen drawn from saved data. */
+.saved-stamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 16px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.saved-stamp-ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--tint);
+}
 .offline {
   position: sticky;
   top: 0;

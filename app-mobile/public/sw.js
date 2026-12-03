@@ -31,12 +31,14 @@ const SHELL_FILES = [
   "/brand/logo-on-dark.webp",
   "/brand/logo-on-light.webp",
   "/brand/grain.webp",
+  "/brand/mark-x.webp",
   "/fonts/montserrat-latin.woff2",
   "/fonts/montserrat-latin-ext.woff2",
   "/fonts/headline-latin.woff2",
   "/fonts/headline-latin-ext.woff2",
   "/vendor/leaflet/leaflet.js",
   "/vendor/leaflet/leaflet.css",
+  "/vendor/qr/qrcode.js",
 ];
 
 self.addEventListener("install", (e) => {

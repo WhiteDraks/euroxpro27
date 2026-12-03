@@ -2023,7 +2023,7 @@ function busPush(req, b, kind, uids = b.uids) {
     if (!uids.length)
         return;
     const subject = pushSubject(req);
-    background(() => notify("changes", subject, async (u) => ({
+    background(() => notify("transfer", subject, async (u) => ({
         title: `${pt(u, "bus")}: ${b.name}`,
         body: kind === "assigned"
             ? [pt(u, "busAssigned"), [b.date && fmtBusDay(b.date, u.lang), b.time].filter(Boolean).join(" "), short(b.meet || b.from || "", 60)].filter(Boolean).join(" · ")
@@ -2254,8 +2254,9 @@ route("POST", "transfers/import", async ({ req, user }) => {
 });
 // ------------------------------------------------------------ push notifications
 // Kinds a delegate can turn off one by one in Profile.
-const NOTIFY_KINDS = ["sessions", "changes", "announce", "messages"];
-const notifyPrefs = (u) => Object.fromEntries(NOTIFY_KINDS.map((k) => [k, u.notify?.[k] !== false]));
+const NOTIFY_KINDS = ["sessions", "changes", "transfer", "announce", "messages"];
+// Bus alerts used to ride on "changes": someone who turned those off keeps them off.
+const notifyPrefs = (u) => Object.fromEntries(NOTIFY_KINDS.map((k) => [k, (u.notify?.[k] ?? (k === "transfer" ? u.notify?.changes : undefined)) !== false]));
 const PUSH_TEXT = {
     tr: { soon: "10 dakika sonra başlıyor", ann: "Duyuru", changed: "Programda değişiklik", delayed: "Ertelendi", moved: "Yeri değişti", cancelled: "İptal edildi", scheduled: "Planlandığı gibi", newTime: "Yeni saat {t}", newPlace: "Yeni yer: {l}", reply: "Talebine yanıt geldi", match: "Yeni eşleşme", matchBody: "{n} ile eşleştin, merhaba de!", signup: "Yeni kayıt onay bekliyor", signupBody: "{n} uygulamaya katılmak istiyor.", approved: "Hesabın onaylandı", approvedBody: "EUROXPRO'27'ye hoş geldin! Uygulamayı açabilirsin.", test: "Bildirimler açık", testBody: "Oturumlar, duyurular ve mesajlar buraya gelecek.", report: "Yeni bildirim (şikayet)", reportBody: "{n} hakkında bir bildirim geldi.", newLogin: "Yeni cihazdan giriş", newLoginBody: "Organizatör hesabına {t} saatinde yeni bir cihazdan girildi. Sen değilsen şifreni değiştir ve Profil > Diğer tüm cihazlardan çık'a dokun.", bus: "Transfer", busAssigned: "Otobüsün belli oldu", bus_scheduled: "Yeni saat / bilgi", bus_boarding: "Biniş başladı", bus_departed: "Otobüs yola çıktı", bus_arrived: "Otobüs vardı" },
     en: { soon: "Starts in 10 minutes", ann: "Announcement", changed: "Programme change", delayed: "Delayed", moved: "Moved", cancelled: "Cancelled", scheduled: "Back on schedule", newTime: "New time {t}", newPlace: "New place: {l}", reply: "Your request got a reply", match: "New match", matchBody: "You matched with {n}, say hi!", signup: "New sign-up waiting", signupBody: "{n} wants to join the app.", approved: "Your account is approved", approvedBody: "Welcome to EUROXPRO'27! You can open the app now.", test: "Notifications are on", testBody: "Sessions, announcements and messages will show up here.", report: "New report", reportBody: "Someone reported {n}.", newLogin: "Sign-in from a new device", newLoginBody: "Your organizer account was signed in from a new device at {t}. If this wasn't you, change your password and tap Profile > Sign out all other devices.", bus: "Transfer", busAssigned: "Your bus is set", bus_scheduled: "Updated time / details", bus_boarding: "Boarding now", bus_departed: "Bus has left", bus_arrived: "Bus has arrived" },
