@@ -7,6 +7,7 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
   "git": {
     "deploymentEnabled": {
+      "claude/project-thread-ci5wep": true,
       "claude/**": false
     }
   },
