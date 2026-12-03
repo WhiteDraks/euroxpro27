@@ -5,6 +5,7 @@ import { PenUnderline } from "@/components/brand/Marks";
 import { cn } from "@/lib/utils";
 import { content } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
+import { LokumHero } from "@/components/brand/LokumHero";
 import { MemberContacts } from "@/components/team/MemberContacts";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default function TeamPage() {
 
   return (
     <div>
-      <PageHero eyebrow={hero.eyebrow} title={hero.title} intro={hero.intro} />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} intro={hero.intro} decor={<LokumHero />} />
 
       <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-12 sm:py-20">
         {hasPlaceholders && notice && <p className="mb-8 px-1 text-base text-[#BCAF9F]">{notice}</p>}

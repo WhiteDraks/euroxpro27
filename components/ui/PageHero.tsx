@@ -14,25 +14,29 @@ type PageHeroProps = {
   image?: string;
   imageAlt?: string;
   children?: React.ReactNode;
+  /** Replaces the tulip X stamp with page-specific background art. */
+  decor?: React.ReactNode;
   className?: string;
 };
 
-export function PageHero({ title, intro, image, imageAlt, children, className }: PageHeroProps) {
+export function PageHero({ title, intro, image, imageAlt, children, decor, className }: PageHeroProps) {
   return (
     <section className={cn("text-[#FBFAF4]", className)}>
       {/* Crumpled bordeaux paper from the brand kit, with the tulip X
           stamped in the corner. */}
       <div className="relative overflow-hidden riso-red bg-[#720000] text-[#FBFAF4] border-b-2 border-[#0C0C0C]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <Image
-            src="/images/euroxpro-mark.png"
-            alt=""
-            width={480}
-            height={427}
-            data-spin
-            className="absolute right-[-36px] bottom-[-44px] w-[180px] sm:w-[300px] lg:w-[400px] h-auto opacity-[0.16] mix-blend-luminosity select-none"
-          />
-        </div>
+        {decor ?? (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <Image
+              src="/images/euroxpro-mark.png"
+              alt=""
+              width={480}
+              height={427}
+              data-spin
+              className="absolute right-[-36px] bottom-[-44px] w-[180px] sm:w-[300px] lg:w-[400px] h-auto opacity-[0.16] mix-blend-luminosity select-none"
+            />
+          </div>
+        )}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[6rem] sm:pt-[8rem] lg:pt-36 pb-10 sm:pb-14">
           <h1 className="rise text-[2.7rem] min-[420px]:text-[3.1rem] leading-[0.92] sm:text-7xl lg:text-[7rem] lg:leading-[0.9] tracking-[-0.025em] max-w-5xl text-[#FBFAF4] [overflow-wrap:anywhere]">{title}</h1>
           {intro && <p className="rise rise-2 mt-5 sm:mt-6 text-lg sm:text-xl text-[#F7E5D0]/90 max-w-xl leading-relaxed">{intro}</p>}

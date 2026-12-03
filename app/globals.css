@@ -553,3 +553,69 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes th-bloom { to { scale: 1; opacity: 1; } }
 @keyframes th-core { from { scale: 0.6; opacity: 0; } }
 @keyframes th-in { from { opacity: 0; scale: 0.92; } }
+
+/* ============================================================
+   Lokum hero (team page, CC Delight): two drawn pieces of lokum
+   on a faint cube pattern. Markup in components/brand/LokumHero.tsx.
+   Static by default; it only moves when the device allows motion.
+   ============================================================ */
+.lk-pattern {
+  position: absolute;
+  inset: -96px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23F7E5D0' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M30 30l14-7 14 7-14 7z M30 30v14l14 7V37 M58 30v14l-14 7'/%3E%3Cpath d='M70 72l9-4.5 9 4.5-9 4.5z M70 72v9l9 4.5v-9 M88 72v9l-9 4.5' opacity='.6'/%3E%3Ccircle cx='12' cy='74' r='1.3' fill='%23F7E5D0' stroke='none'/%3E%3Ccircle cx='80' cy='18' r='1' fill='%23F7E5D0' stroke='none'/%3E%3C/svg%3E") repeat;
+  background-size: 96px 96px;
+  opacity: 0.1;
+  -webkit-mask-image: linear-gradient(100deg, transparent 18%, rgba(0, 0, 0, 0.5) 45%, #000 80%);
+  mask-image: linear-gradient(100deg, transparent 18%, rgba(0, 0, 0, 0.5) 45%, #000 80%);
+}
+.lk-stage {
+  position: absolute;
+  width: 108px;
+  right: 14px;
+  top: 60px;
+}
+/* Phones and small tablets: up beside the title, clear of the intro line. */
+@media (min-width: 640px) { .lk-stage { width: 150px; right: 5%; top: 78px; } }
+@media (min-width: 768px) { .lk-stage { width: clamp(240px, 34vw, 320px); right: 4%; top: auto; bottom: 22px; } }
+@media (min-width: 1024px) { .lk-stage { width: min(36vw, 470px); right: 6%; top: 50%; bottom: auto; translate: 0 -38%; } }
+.lk-art { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 22px rgba(20, 0, 0, 0.45)); }
+.lk-art .lk-face { stroke: #2b0000; stroke-width: 2.2; stroke-linejoin: round; }
+.lk-art .lk-front .lk-top { fill: #FBFAF4; }
+.lk-art .lk-front .lk-side { fill: #E8938C; }
+.lk-art .lk-front .lk-side2 { fill: #D1746D; }
+.lk-art .lk-back .lk-top { fill: #FBFAF4; }
+.lk-art .lk-back .lk-side { fill: #F7E5D0; }
+.lk-art .lk-back .lk-side2 { fill: #E3CBB0; }
+.lk-art .lk-pen { fill: none; stroke: #FBFAF4; stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; }
+.lk-art .lk-nuts path { fill: #6F8A3A; stroke: #2b0000; stroke-width: 0.8; }
+.lk-art .lk-dust circle, .lk-art .lk-twinkle circle { fill: #FBFAF4; }
+.lk-art .lk-shadow { fill: none; stroke: rgba(12, 0, 0, 0.4); stroke-width: 7; stroke-linecap: round; }
+.lk-float { transform-box: fill-box; transform-origin: 50% 60%; }
+.lk-sugar-fall { position: absolute; inset: 0; display: none; }
+.lk-sugar-fall span { position: absolute; top: -8px; border-radius: 50%; background: #FBFAF4; opacity: 0; }
+@media (max-width: 639px) { .lk-sugar-fall span:nth-child(-n+5) { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lk-pattern { animation: lk-drift 48s linear infinite; }
+  .lk-stage { animation: lk-in 1.2s cubic-bezier(0.2, 0.8, 0.25, 1.15) both; }
+  .lk-float-front { animation: lk-bob 5.6s ease-in-out infinite; will-change: transform; }
+  .lk-float-back { animation: lk-bob-back 7s ease-in-out -2.4s infinite; will-change: transform; }
+  .lk-art .lk-shadow { animation: lk-shadow 5.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .lk-art .lk-twinkle circle { animation: lk-twinkle 2.6s ease-in-out infinite alternate; }
+  .lk-art .lk-twinkle circle:nth-child(2n) { animation-delay: -1.3s; }
+  .lk-art .lk-twinkle circle:nth-child(3n) { animation-delay: -0.6s; }
+  .lk-sugar-fall { display: block; }
+  .lk-sugar-fall span { animation: lk-fall linear infinite; }
+}
+@keyframes lk-drift { to { transform: translate(-96px, 96px); } }
+@keyframes lk-in { from { opacity: 0; transform: translateY(24px) rotate(-8deg) scale(0.9); } }
+@keyframes lk-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(-2.5deg); } }
+@keyframes lk-bob-back { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
+@keyframes lk-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.86); opacity: 0.6; } }
+@keyframes lk-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+@keyframes lk-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.7; }
+  85% { opacity: 0.5; }
+  100% { transform: translate3d(-18px, 460px, 0); opacity: 0; }
+}
