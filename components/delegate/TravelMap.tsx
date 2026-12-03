@@ -157,7 +157,10 @@ export function TravelMap() {
   const choose = (p: MapPlace) => {
     setSelectedId(p.id);
     if (window.matchMedia("(max-width: 1023px)").matches) {
-      wrapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Jump straight to the map (the site's smooth-scroll layer ignores
+      // smooth scrollIntoView on some phones).
+      const el = wrapRef.current;
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80 });
     }
   };
 
@@ -239,7 +242,7 @@ export function TravelMap() {
         </div>
 
         {/* The same places as a list: works without the map too. */}
-        <ul aria-label="Places" className="lg:max-h-[600px] lg:overflow-y-auto border-t border-[#F7E5D0]/20">
+        <ul aria-label="Places" data-lenis-prevent className="lg:max-h-[600px] lg:overflow-y-auto border-t border-[#F7E5D0]/20">
           {visible.map((p) => (
             <li key={p.id} className="border-b border-[#F7E5D0]/20">
               <button
