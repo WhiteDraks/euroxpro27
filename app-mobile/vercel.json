@@ -7,7 +7,6 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
   "git": {
     "deploymentEnabled": {
-      "claude/project-thread-ao6pt6": true,
       "claude/**": false
     }
   },
