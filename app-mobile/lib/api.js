@@ -1057,20 +1057,23 @@ route("POST", "meet/swipe", async ({ req, user }) => {
 // ------------------------------------------------------------ plenary hall (who is in the app right now)
 const ONLINE_MS = 30000;
 let presenceTrimmed = 0;
-// Who is in the hall, shared by everyone on the same instance for 5 s.
-// Only the 150 most recent are drawn; the total comes from ZCOUNT, so a
-// full hall doesn't ship every member id from storage on each call.
-const hall = () => cached("hall", 5000, async () => {
+// Who is in the hall, shared by everyone on the same instance for 8 s.
+// The hall has 600 seats, so the 600 most recent are drawn; the total comes
+// from ZCOUNT. Each person is sent with only what a seat needs.
+const HALL_SEATS = 600;
+const hallUser = (u) => ({ id: u.id, name: u.name, entity: u.entity || "", lang: u.lang, photo: u.photoV ? `/api/photo/${u.id}?v=${u.photoV}` : "" });
+const hall = () => cached("hall", 8000, async () => {
     const now = Date.now();
-    const [newest, total] = await pipe(["ZREVRANGEBYSCORE", "dpres", "+inf", now - ONLINE_MS, "LIMIT", 0, 150], ["ZCOUNT", "dpres", now - ONLINE_MS, "+inf"]);
+    const [newest, total] = await pipe(["ZREVRANGEBYSCORE", "dpres", "+inf", now - ONLINE_MS, "LIMIT", 0, HALL_SEATS], ["ZCOUNT", "dpres", now - ONLINE_MS, "+inf"]);
     const ids = newest.slice().reverse();
     for (const d of DEMO)
         if (demoOn() && !ids.includes(d.id))
             ids.unshift(d.id);
-    const people = (await usersByIds(ids)).filter(listed).map(publicUser);
+    const people = (await usersByIds(ids)).filter(listed).map(hallUser);
     return { people, total: Number(total) || 0 };
 });
-route("GET", "plenary", async ({ user }) => {
+// ?n=6 for the home tile, which only shows a few faces and the count.
+route("GET", "plenary", async ({ user, url }) => {
     const now = Date.now();
     const trim = now - presenceTrimmed > 60000;
     if (trim)
@@ -1080,10 +1083,14 @@ route("GET", "plenary", async ({ user }) => {
     let people = h.people;
     let count = h.total;
     if (!people.some((p) => p.id === user.id)) {
-        people = [...people.slice(-149), publicUser(user)];
+        people = [...people.slice(-(HALL_SEATS - 1)), hallUser(user)];
         count += 1;
     }
-    return json({ people, count: Math.max(people.length, count) });
+    count = Math.max(people.length, count);
+    const n = Math.min(HALL_SEATS, Math.max(1, Number(url.searchParams.get("n")) || HALL_SEATS));
+    if (n < people.length)
+        people = people.slice(-n);
+    return json({ people, count });
 });
 // ------------------------------------------------------------ directory and congress team
 async function allUsers() {

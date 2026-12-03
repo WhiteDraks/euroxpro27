@@ -2,6 +2,7 @@
 import { t, setLang, getLang, detectLang, LANGS, locale, dataText } from "./i18n.js";
 import { PLACES, CENTER } from "./places.js";
 import { COUNTRIES, countryOf, flag } from "./countries.js";
+import { createHall3D, SEATS } from "./plenary3d.js";
 import { makeAdmin, at as adminText, SHIELD_ICON } from "./admin.js";
 import { KVKK_VERSION, kvkkText } from "./kvkk.js";
 import { makeSecurity, st } from "./secure.js";
@@ -1671,156 +1672,140 @@ function viewMeet(screen) {
 }
 
 // ------------------------------------------------------------------ plenary hall
-// An empty hall where everyone who has the app open right now walks around.
+// A 600-seat auditorium in 3D. Everyone who has the app open right now takes
+// a seat, delegations sit together. Drag to turn, pinch to zoom, tap a person.
+
+const hallGroup = (p) => countryOf(p.entity)?.code || (p.entity || "").trim().toLowerCase() || "?";
+
+// /plenary?demo=600 fills the hall with sample people (only on this screen),
+// to see how a full congress looks. Nothing is stored.
+function demoHall(n, me) {
+  const first = ["Zofia", "Luca", "Elif", "Mateo", "Anna", "Jonas", "Ayşe", "Marta", "Tom", "Ines", "Kemal", "Sofia", "Piotr", "Lea", "Emre", "Nina", "Ali", "Julia", "Can", "Eva"];
+  const where = [["AIESEC in Türkiye", 0.24], ["AIESEC in Poland", 0.14], ["AIESEC in Germany", 0.1], ["AIESEC in Italy", 0.08], ["AIESEC in Spain", 0.07], ["AIESEC in Portugal", 0.05], ["AIESEC in Romania", 0.05], ["AIESEC in Greece", 0.04], ["AIESEC in France", 0.04], ["AIESEC in Netherlands", 0.04], ["AIESEC in Austria", 0.03], ["AIESEC in Czechia", 0.03], ["AIESEC in Hungary", 0.03], ["AIESEC in Belgium", 0.02], ["AIESEC in Croatia", 0.02], ["AIESEC in Serbia", 0.02]];
+  const out = [];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n - 1; i++) {
+    let r = rnd(), entity = where[0][0];
+    for (const [e, w] of where) if ((r -= w) <= 0) { entity = e; break; }
+    out.push({ id: "demo-hall-" + i, name: first[Math.floor(rnd() * first.length)] + " " + String.fromCharCode(65 + Math.floor(rnd() * 26)) + ".", entity, lang: "en", photo: "", sample: true });
+  }
+  out.push(me);
+  return out;
+}
 
 function viewPlenary(screen) {
-  const hall = h(
-    "div",
-    { class: "hall", role: "group", "aria-label": t("tabPlenary") },
-    h("div", { class: "stage" }, h("span", { class: "screen-board" }, "EUROXPRO'27"), h("span", { class: "podium" })),
-    h("div", { class: "seats l" }),
-    h("div", { class: "seats r" }),
-    h("div", { class: "aisle" })
+  const demoN = Math.min(600, Number(new URLSearchParams(location.search).get("demo")) || 0);
+  const hall = h("div", { class: "hall hall3d", role: "group", "aria-label": t("tabPlenary") });
+  const ctrl = (cls, label, onclick, content) => h("button", { type: "button", class: "hall-btn " + cls, "aria-label": label, title: label, onclick }, content);
+  const meBtn = ctrl("hall-me", t("hallFindMe"), () => view3d.focusMe() && showPerson(publicMe()), [icon("locate"), h("span", {}, t("hallFindMe"))]);
+  hall.append(
+    h("div", { class: "hall-ctrls" }, meBtn, h("div", { class: "hall-zoom" }, ctrl("", t("hallZoomIn"), () => view3d.zoom(0.7), "+"), ctrl("", t("hallZoomOut"), () => view3d.zoom(1.4), "−"), ctrl("hall-reset", t("hallReset"), () => { sheet?.remove(); sheet = null; view3d.reset(); }, "⟲")))
   );
-  // Heat layer: the floor warms up where people gather.
-  const heat = h("canvas", { class: "hall-heat", "aria-hidden": "true" });
-  hall.prepend(heat);
   const count = h("p", { class: "hall-count", "aria-live": "polite" });
-  screen.append(navBar({ title: t("tabPlenary"), back: "/home" }), h("div", { class: "pad-top" }), hall, count, h("p", { class: "fineprint" }, t("plenaryHint")));
-  const walkers = new Map(); // id -> { el, x, y, timer }
+  const bar = h("span", { class: "hall-cap-fill" });
+  const groupsEl = h("div", { class: "hall-groups", role: "group", "aria-label": t("hallDelegations") });
+  screen.append(
+    navBar({ title: t("tabPlenary"), back: "/home" }),
+    h("div", { class: "pad-top" }),
+    hall,
+    h("div", { class: "hall-stats" }, count, h("span", { class: "hall-cap", "aria-hidden": "true" }, bar)),
+    groupsEl,
+    h("p", { class: "fineprint" }, demoN ? t("hallDemo") : t("plenaryHint"))
+  );
   let sheet = null;
   let alive = true;
-
-  const bounds = () => ({ w: hall.clientWidth, h: hall.clientHeight });
-  const place = (w, x, y) => {
-    const b = bounds();
-    w.x = Math.max(4, Math.min(b.w - 64, x));
-    w.y = Math.max(60, Math.min(b.h - 92, y));
-    w.el.style.zIndex = String(Math.round(w.y)); // people nearer the front stand in front
-    w.el.style.transform = `translate(${w.x}px, ${w.y}px)`;
-  };
-  const wander = (w) => {
-    if (!alive) return;
-    const b = bounds();
-    const nx = w.x + (Math.random() - 0.5) * b.w * 0.6;
-    const ny = w.y + (Math.random() - 0.5) * b.h * 0.5;
-    w.el.classList.add("bob");
-    place(w, nx, ny);
-    clearTimeout(w.stop);
-    w.stop = setTimeout(() => w.el.classList.remove("bob"), 4000);
-    w.timer = setTimeout(() => wander(w), 4500 + Math.random() * 5000);
-  };
+  let focus = null;
+  let lastPeople = [];
 
   const showPerson = (p) => {
     sheet?.remove();
+    sheet = null;
+    if (!p) return;
     const mine = p.id === state.user.id;
+    const seat = view3d.seatOf(p.id);
+    const c = countryOf(p.entity);
     sheet = h(
       "div",
       { class: "person-sheet" },
       avatar(p),
-      h("span", { class: "row-text" }, h("span", { class: "row-value" }, mine ? `${p.name} (${t("you")})` : p.name), h("span", { class: "row-label" }, [p.entity, LANGS.find((l) => l.code === p.lang)?.label].filter(Boolean).join(" · "))),
-      mine
+      h(
+        "span",
+        { class: "row-text" },
+        h("span", { class: "row-value" }, mine ? `${p.name} (${t("you")})` : p.name),
+        h("span", { class: "row-label" }, [c ? flag(c.code) + " " + (p.entity || c.name) : p.entity, seat ? t("hallSeat", { row: seat.row, seat: seat.num }) : ""].filter(Boolean).join(" · "))
+      ),
+      mine || p.sample
         ? null
         : h("button", { type: "button", class: "btn btn-small", onclick: async () => {
             const { id } = await api("POST", "/api/conversations/dm", { userId: p.id });
             go("/messages/" + encodeURIComponent(id));
-          } }, t("send"))
+          } }, t("send")),
+      h("button", { type: "button", class: "sheet-x", "aria-label": t("close"), onclick: () => { sheet?.remove(); sheet = null; view3d.select(null); } }, "×")
     );
     hall.append(sheet);
   };
 
-  let hallTotal = null;
-  const sync = (people) => {
-    const b = bounds();
-    const ids = new Set(people.map((p) => p.id));
-    for (const [id, w] of walkers) {
-      if (!ids.has(id)) {
-        clearTimeout(w.timer);
-        w.el.remove();
-        walkers.delete(id);
-      }
-    }
-    for (const p of people) {
-      if (walkers.has(p.id)) continue;
-      const mine = p.id === state.user.id;
-      const el = h(
-        "button",
-        { type: "button", class: "walker" + (mine ? " me" : ""), "aria-label": p.name },
-        figure(p),
-        h("span", { class: "walker-name" }, mine ? t("you") : p.name.split(" ")[0])
-      );
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        showPerson(p);
-      });
-      const w = { el, x: 0, y: 0, timer: null };
-      el.style.transition = "none";
-      hall.append(el);
-      place(w, Math.random() * b.w, 70 + Math.random() * (b.h - 130));
-      requestAnimationFrame(() => (el.style.transition = ""));
-      walkers.set(p.id, w);
-      if (!mine) w.timer = setTimeout(() => wander(w), 600 + Math.random() * 3000);
-    }
-    count.textContent = t("inHall", { n: hallTotal ?? people.length });
-  };
-
-  // Tap the floor to walk your own avatar there.
-  hall.addEventListener("click", (e) => {
-    if (e.target.closest(".person-sheet")) return;
-    sheet?.remove();
-    sheet = null;
-    const me = walkers.get(state.user.id);
-    if (!me) return;
-    const r = hall.getBoundingClientRect();
-    me.el.classList.add("bob");
-    place(me, e.clientX - r.left - 30, e.clientY - r.top - 62);
-    clearTimeout(me.stop);
-    me.stop = setTimeout(() => me.el.classList.remove("bob"), 4000);
+  const view3d = createHall3D({
+    container: hall,
+    meId: state.user.id,
+    groupOf: hallGroup,
+    labels: { you: t("you"), screen: "PLENARY · ANTALYA 2027" },
+    onPick: (p) => showPerson(p),
   });
 
-  const drawHeat = () => {
-    const w = hall.clientWidth, hh = hall.clientHeight;
-    if (!w) return;
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    if (heat.width !== Math.round(w * dpr)) {
-      heat.width = Math.round(w * dpr);
-      heat.height = Math.round(hh * dpr);
+  // Delegation chips: tap one to light up where that country sits.
+  const drawGroups = (people) => {
+    const by = new Map();
+    for (const p of people) {
+      const k = hallGroup(p);
+      const g = by.get(k) || { k, n: 0, c: countryOf(p.entity), label: p.entity };
+      g.n++;
+      by.set(k, g);
     }
-    const x = heat.getContext("2d");
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    x.clearRect(0, 0, w, hh);
-    x.globalCompositeOperation = "lighter";
-    const r = Math.max(60, w * 0.22);
-    for (const p of walkers.values()) {
-      const cx = p.x + 30, cy = p.y + 70;
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
-      g.addColorStop(0, "rgba(240,107,91,0.32)");
-      g.addColorStop(0.5, "rgba(247,178,103,0.12)");
-      g.addColorStop(1, "rgba(247,178,103,0)");
-      x.fillStyle = g;
-      x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    const list = [...by.values()].filter((g) => g.k !== "?").sort((a, b) => b.n - a.n).slice(0, 14);
+    if (focus && !by.has(focus)) {
+      focus = null;
+      view3d.highlight(null);
     }
+    groupsEl.hidden = list.length < 2;
+    groupsEl.replaceChildren(
+      ...list.map((g) =>
+        h("button", { type: "button", class: "hall-chip" + (focus === g.k ? " on" : ""), "aria-pressed": String(focus === g.k), onclick: () => {
+          focus = focus === g.k ? null : g.k;
+          view3d.highlight(focus);
+          drawGroups(lastPeople);
+        } }, g.c ? h("span", { class: "hall-flag" }, flag(g.c.code)) : null, h("span", { class: "hall-chip-name" }, g.c ? regionNames().of(g.c.code) || g.c.name : g.label), h("span", { class: "hall-chip-n" }, String(g.n)))
+      )
+    );
   };
-  const heatTimer = setInterval(drawHeat, 700);
-  const refresh = () =>
-    api("GET", "/api/plenary")
-      .then((d) => {
-        if (!alive) return;
-        hallTotal = d.count;
-        sync(d.people);
-      })
+
+  const show = (people, total) => {
+    lastPeople = people;
+    view3d.setPeople(people);
+    const n = Math.max(total ?? people.length, people.length);
+    count.textContent = t("hallSeats", { n: Math.min(n, SEATS), cap: SEATS }) + (n > SEATS ? " · " + t("inHall", { n }) : "");
+    bar.style.width = Math.min(100, (n / SEATS) * 100) + "%";
+    drawGroups(people);
+  };
+
+  const refresh = () => {
+    if (demoN) return Promise.resolve(show(demoHall(demoN, publicMe()), demoN));
+    return api("GET", "/api/plenary")
+      .then((d) => alive && show(d.people, d.count))
       .catch(() => {});
+  };
   refresh();
-  // Every 15 s; in load mode every 60 s.
+  // Every 20 s; in load mode every 80 s.
   let ticks = 0;
-  const timer = setInterval(() => document.visibilityState === "visible" && (!state.lite || ++ticks % 4 === 0) && refresh(), 15000);
+  const timer = setInterval(() => !demoN && document.visibilityState === "visible" && (!state.lite || ++ticks % 4 === 0) && refresh(), 20000);
   return () => {
     alive = false;
     clearInterval(timer);
-    clearInterval(heatTimer);
-    for (const w of walkers.values()) clearTimeout(w.timer);
+    view3d.destroy();
   };
 }
+const publicMe = () => ({ id: state.user.id, name: state.user.name, entity: state.user.entity || "", lang: state.user.lang, photo: state.user.photo || "" });
 
 // ------------------------------------------------------------------ live stream
 
@@ -4052,7 +4037,7 @@ function viewHome(screen) {
 
   // How many people are in the hall right now, with tiny figures.
   const hallCount = () =>
-    api("GET", "/api/plenary").then(({ people, count }) => {
+    api("GET", "/api/plenary?n=6").then(({ people, count }) => {
       const n = count ?? people.length;
       hallT.extra.replaceChildren(h("span", { class: "mini-hall" }, people.slice(0, 6).map((p) => figure(p))), h("span", { class: "tile-num" }, String(n)));
       hallT.sub.textContent = t("inHall", { n });
