@@ -26,6 +26,8 @@ export type Product = {
   currency: string;
   category: ProductCategory;
   image: string | null;
+  /** Drawn preview used when there is no photo. */
+  mockup?: import("@/components/merch/MerchMockup").MockupKind;
   sizes?: ProductSize[];
   colors?: ProductColor[];
   stockStatus: "available" | "limited" | "coming-soon" | "sold-out";

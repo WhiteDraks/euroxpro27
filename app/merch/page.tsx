@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { MerchStore } from "@/components/merch/MerchStore";
-import { products, productCategories, orderInstructions } from "@/lib/products";
+import { products, productCategories } from "@/lib/products";
+import { merchOrderEndpoint } from "@/lib/merch";
 import { PageHero } from "@/components/ui/PageHero";
 
 export const metadata: Metadata = {
   title: "Merch Store — Official Capsule Collection",
-  description: "EUROXPRO'27 Limited Edition Congress Merchandise — preview items, configure sizes and colors, and register pre-order interests.",
+  description: "Preview the EUROXPRO'27 merch, pick sizes and colours, and pre-order. No payment now.",
   alternates: { canonical: "/merch" },
 };
 
@@ -15,13 +16,13 @@ export default function MerchPage() {
       <PageHero
         eyebrow="Pre-order preview"
         title="Merch"
-        intro="Hoodies, tees and more. Tell us what you want."
+        intro="Hoodies, tees and more. Pre-order now, pay at the congress."
       />
 
       <MerchStore
         products={products}
         categories={productCategories}
-        instructions={orderInstructions}
+        orderEndpoint={merchOrderEndpoint}
       />
     </div>
   );
