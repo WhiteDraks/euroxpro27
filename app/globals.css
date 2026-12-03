@@ -496,3 +496,60 @@ html.lenis, html.lenis body { height: auto; }
   rotate: 8deg;
   transform-origin: bottom;
 }
+
+/* ============================================================
+   Tile hero (home): İznik medallion on a Seljuk star lattice.
+   Markup in components/brand/TileHero.tsx. Static by default;
+   it only moves when the device allows motion.
+   ============================================================ */
+.th { --th-x: 50%; --th-y: 26%; background: radial-gradient(110% 70% at var(--th-x) var(--th-y), #1c0a0a 0%, #0C0C0C 60%); }
+@media (min-width: 1024px) { .th { --th-x: 78%; --th-y: 45%; } }
+.th-lattice {
+  position: absolute;
+  inset: -120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23F7E5D0' stroke-width='1.2'%3E%3Cpath d='M60 0L77.6 17.6L102.4 17.6L102.4 42.4L120 60L102.4 77.6L102.4 102.4L77.6 102.4L60 120L42.4 102.4L17.6 102.4L17.6 77.6L0 60L17.6 42.4L17.6 17.6L42.4 17.6Z'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Cpath d='M0 -12L12 0L0 12L-12 0ZM120 -12L132 0L120 12L108 0ZM0 108L12 120L0 132L-12 120ZM120 108L132 120L120 132L108 120Z' stroke='%23B01C1C'/%3E%3C/svg%3E") repeat;
+  background-size: 120px 120px;
+  opacity: 0.11;
+  -webkit-mask-image: radial-gradient(75% 70% at var(--th-x) var(--th-y), #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 85%);
+  mask-image: radial-gradient(75% 70% at var(--th-x) var(--th-y), #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 85%);
+}
+.th-medallion {
+  position: absolute;
+  aspect-ratio: 1;
+  width: min(84vw, 420px);
+  left: 50%;
+  top: 20px;
+  translate: -50% 0;
+}
+@media (min-width: 1024px) {
+  .th-medallion { width: min(78vh, 700px); left: auto; right: -4%; top: 50%; translate: 0 -50%; }
+}
+.th-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.th-core {
+  position: absolute;
+  inset: 36%;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #0C0C0C;
+  box-shadow: 0 0 0 2px #F7E5D0, 0 0 0 7px #0C0C0C, 0 0 0 8px rgba(247, 229, 208, 0.5);
+}
+.th-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.th-bloom { transform-box: fill-box; transform-origin: 50% 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .th-lattice { animation: th-drift 60s linear infinite; }
+  .th-ring-out { animation: th-turn 220s linear infinite reverse; will-change: transform; }
+  .th-ring-in { animation: th-turn 140s linear infinite; will-change: transform; }
+  .th-draw { stroke-dashoffset: 1; animation: th-draw 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.2s forwards; }
+  .th-draw-2 { animation-delay: 0.5s; }
+  .th-bloom { scale: 0; opacity: 0; animation: th-bloom 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; animation-delay: calc(1s + var(--i, 0) * 0.09s); }
+  .th-core { animation: th-core 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .th-medallion { animation: th-in 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes th-drift { to { transform: translate(120px, 120px); } }
+@keyframes th-turn { to { rotate: 360deg; } }
+@keyframes th-draw { to { stroke-dashoffset: 0; } }
+@keyframes th-bloom { to { scale: 1; opacity: 1; } }
+@keyframes th-core { from { scale: 0.6; opacity: 0; } }
+@keyframes th-in { from { opacity: 0; scale: 0.92; } }
