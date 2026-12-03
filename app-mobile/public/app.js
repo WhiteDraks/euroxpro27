@@ -2151,6 +2151,7 @@ function viewProfile(screen) {
     ),
     notificationSettings(),
     ...SECURITY.profileGroup(),
+    ...contactGroup(),
     h("div", { class: "group group-spaced" }, installRow),
     h(
       "div",
@@ -2172,6 +2173,20 @@ function viewProfile(screen) {
     ),
     h("p", { class: "fineprint center" }, "EUROXPRO'27 · AIESEC in Türkiye")
   );
+}
+
+// Organisers' inbox for general questions and merch bookings. Gmail because
+// euroxpro27.com is not registered; change it here if a domain is bought.
+const CONTACT_EMAIL = "euroxpro27@gmail.com";
+function contactGroup() {
+  const mail = (subject) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+  return [
+    h("h2", { class: "group-header" }, t("contactTitle")),
+    h("div", { class: "group" },
+      h("a", { href: mail("EUROXPRO'27"), class: "row row-action" }, icon("mail", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value" }, t("contactOrganisers")), h("span", { class: "row-label" }, CONTACT_EMAIL))),
+      h("a", { href: mail("EUROXPRO'27 merch booking"), class: "row row-action" }, icon("bag", "row-icon"), h("span", { class: "row-text" }, h("span", { class: "row-value" }, t("contactMerch")), h("span", { class: "row-label" }, CONTACT_EMAIL)))),
+    h("p", { class: "group-footer" }, t("contactMerchHint")),
+  ];
 }
 
 // ------------------------------------------------------------------ celebrations
