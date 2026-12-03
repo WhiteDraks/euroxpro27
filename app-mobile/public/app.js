@@ -481,10 +481,13 @@ function wordmark(opts = {}) {
     opts.auto ? img("wm-on-light", "/brand/logo-on-light.webp") : null);
 }
 
+// Kaleiçi harbour on the sign-in screen (the home screen has the tile art).
+const WELCOME_IMG = "https://images.unsplash.com/photo-1654162115137-4f083a2ac627?auto=format&fit=crop&w=1200&q=70";
+
 function viewWelcome(screen) {
   screen.classList.add("welcome");
   screen.append(
-    h("img", { class: "welcome-img", src: HERO_IMG, alt: "", decoding: "async", fetchpriority: "high" }),
+    h("img", { class: "welcome-img", src: WELCOME_IMG, alt: "", decoding: "async", fetchpriority: "high" }),
     h("div", { class: "welcome-shade" }),
     h("div", { class: "welcome-top" }, langSwitch(render)),
     h(
@@ -3778,8 +3781,38 @@ if ("serviceWorker" in navigator) {
 
 // ------------------------------------------------------------------ home
 // Like the 2024 app's main page: one big button per area of the congress.
-// Kaleiçi harbour, the same photo the website opens with.
-const HERO_IMG = "https://images.unsplash.com/photo-1654162115137-4f083a2ac627?auto=format&fit=crop&w=1200&q=70";
+// İznik tile medallion, the same art the website's home opens with:
+// a Seljuk star lattice behind, an eight-point star that draws itself
+// in, eight tulips and eight buds that open, rings that turn slowly in
+// opposite directions and the tulip X standing still in the middle.
+// The markup is a static string (no user data). No style attributes,
+// so the strict CSP is happy; delays come from :nth-child in app.css.
+const TILE_SVG = (() => {
+  const C = "#F7E5D0", R = "#B01C1C", D = "#720000";
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const polar = (r, deg) => { const a = ((deg - 90) * Math.PI) / 180; return [r2(r * Math.cos(a)), r2(r * Math.sin(a))]; };
+  const star = (Rr) => Array.from({ length: 16 }, (_, k) => polar(k % 2 ? Rr * 0.765 : Rr, k * 22.5).join(",")).join(" ");
+  const tulip =
+    `<path d="M0 30C-10 22-30 14-40 -6C-26 0-12 8 0 20Z" fill="${C}"/><path d="M0 30C10 22 30 14 40 -6C26 0 12 8 0 20Z" fill="${C}"/>` +
+    `<path d="M0 34V-2" stroke="${C}" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M0 0C-17-4-22-24-17-58C-11-40-5-30 0-24Z" fill="${R}" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M0 0C17-4 22-24 17-58C11-40 5-30 0-24Z" fill="${R}" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M0 2C-9 0-11-22 0-66C11-22 9 0 0 2Z" fill="${D}" stroke="${C}" stroke-width="2" stroke-linejoin="round"/><circle cy="-14" r="2.4" fill="${C}"/>`;
+  const bud = `<path d="M0 8C-8 4-9-10 0-24C9-10 8 4 0 8Z" fill="${R}" stroke="${C}" stroke-width="1.8"/><circle cy="-34" r="3.2" fill="${C}"/>`;
+  let outer = `<circle r="296" fill="none" stroke="${C}" stroke-width="2"/><circle r="276" fill="none" stroke="${C}" opacity=".6"/>`;
+  for (let k = 0; k < 72; k++) { const [x, y] = polar(286, k * 5); outer += `<circle cx="${x}" cy="${y}" r="${k % 3 ? 1.8 : 3.4}" fill="${k % 3 ? C : R}"/>`; }
+  outer += `<circle r="232" fill="none" stroke="${C}" stroke-width="1.5"/>`;
+  for (let k = 0; k < 24; k++) { const [a, b] = polar(232, k * 15), [c, d] = polar(232, (k + 1) * 15); outer += `<path d="M${a} ${b}A30 30 0 0 1 ${c} ${d}" fill="none" stroke="${C}" stroke-width="1.5"/>`; }
+  let inner = `<circle r="216" fill="${D}" opacity=".35"/>` +
+    `<polygon class="th-draw" pathLength="1" points="${star(150)}" fill="#0C0C0C" stroke="${C}" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<polygon class="th-draw th-draw-2" pathLength="1" points="${star(132)}" fill="none" stroke="${R}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  for (let k = 0; k < 8; k++) { const a = k * 45 + 22.5, [x, y] = polar(146, a); inner += `<g transform="translate(${x} ${y}) rotate(${a}) scale(.95)"><g class="th-bloom">${tulip}</g></g>`; }
+  for (let k = 0; k < 8; k++) { const a = k * 45, [x, y] = polar(178, a); inner += `<g transform="translate(${x} ${y}) rotate(${a})"><g class="th-bloom th-bud">${bud}</g></g>`; }
+  const svg = (cls, body) => `<svg class="th-ring ${cls}" viewBox="-300 -300 600 600" aria-hidden="true">${body}</svg>`;
+  return `<div class="th-lattice"></div><div class="th-medallion"><div class="th-spin">${svg("th-ring-out", outer)}${svg("th-ring-in", inner)}</div>` +
+    `<div class="th-core"><img src="/brand/mark-x.webp" alt="" width="120" height="107" decoding="async"></div></div>`;
+})();
+const tileArt = (cls) => h("div", { class: "th " + cls, "aria-hidden": "true", html: TILE_SVG });
 const CONGRESS_START = Date.parse("2027-03-31T10:00:00+03:00");
 
 function countdownParts(ms) {
@@ -3793,12 +3826,12 @@ function viewHome(screen) {
   screen.classList.add("home");
   const cleanups = [];
 
-  // Hero: photo of Antalya with a live countdown, or what's on during the congress.
+  // Hero: the İznik tile medallion with a live countdown, or what's on during the congress.
   const heroBody = h("div", { class: "hero-body" });
   const hero = h(
     "section",
     { class: "hero" },
-    h("img", { class: "hero-img", src: HERO_IMG, alt: "", decoding: "async", fetchpriority: "high" }),
+    tileArt("hero-art"),
     h("div", { class: "hero-shade" }),
     h("div", { class: "hero-top" }, wordmark(), h("div", { class: "hero-actions" },
       u.role === "admin" ? h("a", { href: "/admin", "data-link": true, class: "home-admin", "aria-label": adminText("adminTitle") }, icon("shield"), h("span", {}, adminText("adminShort"))) : null,
@@ -3846,7 +3879,7 @@ function viewHome(screen) {
   const tick = setInterval(drawHero, 1000);
   cleanups.push(() => clearInterval(tick));
 
-  // Depth on scroll: the photo drifts slower than the page and the greeting fades a little.
+  // Depth on scroll: the tile art drifts slower than the page and the greeting fades a little.
   if (!reduceMotion()) {
     let raf = 0;
     const onScroll = () => {
