@@ -2457,6 +2457,9 @@ ol.group { list-style: none; margin: 0; padding: 0; }
 .res-date { font-size: 13px; color: var(--label-2); }
 .res-who { display: flex; flex-direction: column; min-width: 0; }
 .res-who span { font-size: 13px; color: var(--label-2); }
+.res-who .res-web { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: 2px; color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.res-mail { font-size: 13px; color: var(--tint); overflow-wrap: anywhere; }
+.res-note { display: block; margin-top: 4px; font-size: 13px; color: var(--label-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .res-items { margin: 10px 0 0; padding: 0; list-style: none; }
 .res-items li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 0.5px solid var(--sep); }
 .res-price { color: var(--label-2); font-variant-numeric: tabular-nums; }

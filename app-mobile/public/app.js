@@ -3215,10 +3215,10 @@ function viewStoreAdmin(screen) {
             h("div", { class: "row" }, h("span", { class: "row-text" }, h("span", { class: "row-label" }, t("storeToCollect"))), h("strong", {}, `€${money}`)))
         : h("p", { class: "empty" }, t("storeNone"))
     );
-    const shown = all.filter((r) => (filter === "all" || r.status === filter) && (!q || `${r.name} ${r.entity} ${r.items.map((i) => i.name).join(" ")}`.toLowerCase().includes(q)));
+    const shown = all.filter((r) => (filter === "all" || r.status === filter) && (!q || `${r.name} ${r.entity} ${r.email || ""} ${r.country || ""} ${r.items.map((i) => i.name).join(" ")}`.toLowerCase().includes(q)));
     const people = new Map();
     for (const r of shown) {
-      const p = people.get(r.uid) || { name: r.name, entity: r.entity, res: [] };
+      const p = people.get(r.uid) || { name: r.name, entity: [r.entity, r.country].filter(Boolean).join(" · "), email: r.email || "", web: r.source === "web", res: [] };
       p.res.push(r);
       people.set(r.uid, p);
     }
@@ -3226,11 +3226,12 @@ function viewStoreAdmin(screen) {
       h("h2", { class: "group-header" }, t("storePeople", { n: people.size })),
       ...(people.size
         ? [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).map((p) => h("article", { class: "res-card" },
-            h("header", { class: "res-head" }, h("span", { class: "res-who" }, h("strong", {}, p.name), p.entity ? h("span", {}, p.entity) : ""), h("strong", {}, `€${p.res.filter((r) => r.status !== "cancelled").reduce((a, r) => a + r.total, 0)}`)),
+            h("header", { class: "res-head" }, h("span", { class: "res-who" }, h("strong", {}, p.name, p.web ? h("span", { class: "res-web" }, t("storeWeb")) : ""), p.entity ? h("span", {}, p.entity) : "", p.email ? h("a", { href: "mailto:" + encodeURIComponent(p.email).replace(/%40/g, "@"), class: "res-mail" }, p.email) : ""), h("strong", {}, `€${p.res.filter((r) => r.status !== "cancelled").reduce((a, r) => a + r.total, 0)}`)),
             ...p.res.map((r) => h("div", { class: "res-line" + (r.status === "cancelled" ? " off" : "") },
               h("span", { class: "row-text" },
                 h("ul", { class: "res-items res-items-tight" }, r.items.map((i, idx) => h("li", {}, h("span", { class: "res-item" }, itemText(i)), r.status === "reserved" ? removeBtn(r, idx, load) : ""))),
-                h("span", { class: "row-label" }, `${resDate(r)} · €${r.total}`)),
+                h("span", { class: "row-label" }, `${resDate(r)} · €${r.total}`),
+                r.note ? h("span", { class: "res-note" }, r.note) : ""),
               resStatus(r),
               r.status === "reserved"
                 ? h("button", { type: "button", class: "btn btn-small btn-muted", onclick: async () => {

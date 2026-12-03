@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 // send anything to another site. Next.js needs inline scripts and styles
 // for its own page data, so those stay allowed.
 const isDev = process.env.NODE_ENV === "development";
+// The merch pre-order form posts to the delegate app (see lib/merch.ts).
+const delegateApp = new URL(process.env.DELEGATE_APP_URL || "https://app-mobile-murex.vercel.app").origin;
 // Vercel's comment toolbar runs on preview deployments only.
 const isPreview = process.env.VERCEL_ENV === "preview";
 const vercelLive = isPreview ? " https://vercel.live https://*.vercel.live" : "";
@@ -16,7 +18,7 @@ const contentSecurityPolicy = [
   `style-src 'self' 'unsafe-inline'${vercelLive}`,
   `img-src 'self' data: blob: https://images.unsplash.com https://server.arcgisonline.com${isPreview ? " https://vercel.live https://vercel.com https://*.pusher.com" : ""}`,
   `font-src 'self' data:${vercelLive}`,
-  `connect-src 'self'${isDev ? " ws:" : ""}${isPreview ? " https://vercel.live https://*.pusher.com wss://*.pusher.com" : ""}`,
+  `connect-src 'self' ${delegateApp}${isDev ? " ws:" : ""}${isPreview ? " https://vercel.live https://*.pusher.com wss://*.pusher.com" : ""}`,
   `frame-src ${isPreview ? "https://vercel.live" : "'none'"}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",

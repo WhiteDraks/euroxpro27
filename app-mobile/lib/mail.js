@@ -134,7 +134,7 @@ export function resetEmail(user, appUrl, token) {
 export const sendResetEmail = (user, appUrl, token, opts) => sendMail({ to: user.email, ...resetEmail(user, appUrl, token) }, opts);
 
 // ------------------------------------------------------------ sending
-export async function sendMail({ to, subject, text, html }, { env = process.env, fetchImpl = fetch } = {}) {
+export async function sendMail({ to, subject, text, html, replyTo: replyFor }, { env = process.env, fetchImpl = fetch } = {}) {
     const rcpt = (Array.isArray(to) ? to : [to]).map((s) => String(s).trim()).filter(validEmail);
     const kind = provider(env);
     if (!kind)
@@ -142,7 +142,8 @@ export async function sendMail({ to, subject, text, html }, { env = process.env,
     if (!rcpt.length)
         return { sent: false, reason: "no_recipient" };
     const msg = { to: rcpt, subject: oneLine(subject, 200), text, html };
-    const replyTo = oneLine(env.MAIL_REPLY_TO, 200);
+    // A per-message reply address (e.g. the customer of a merch order) wins.
+    const replyTo = validEmail(oneLine(replyFor, 200)) ? oneLine(replyFor, 200) : oneLine(env.MAIL_REPLY_TO, 200);
     if (validEmail(replyTo))
         msg.reply_to = replyTo;
     if (kind === "resend")
