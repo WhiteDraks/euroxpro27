@@ -2038,16 +2038,6 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
   background: linear-gradient(160deg, #560000, #0c0c0c);
   border-radius: 0 0 28px 28px;
 }
-.hero-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  animation: hero-in 1.2s ease-out both;
-  translate: 0 var(--py, 0px);
-  will-change: translate;
-}
 .hero-body { opacity: var(--fade, 1); }
 @keyframes hero-in { from { transform: scale(1.08); opacity: 0; } to { transform: none; opacity: 1; } }
 .hero-shade {
@@ -3345,3 +3335,59 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
   .cc-masthead { padding: 30px 26px 30px 34px; }
   .cc-tag { font-size: 15px; }
 }
+
+/* ---------- İznik tile art (home hero + welcome), same as the website ----------
+   Markup: TILE_SVG in app.js. Static by default; moves only when allowed. */
+.th { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.th-lattice {
+  position: absolute;
+  inset: -120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23F7E5D0' stroke-width='1.2'%3E%3Cpath d='M60 0L77.6 17.6L102.4 17.6L102.4 42.4L120 60L102.4 77.6L102.4 102.4L77.6 102.4L60 120L42.4 102.4L17.6 102.4L17.6 77.6L0 60L17.6 42.4L17.6 17.6L42.4 17.6Z'/%3E%3Ccircle cx='60' cy='60' r='13'/%3E%3Cpath d='M0 -12L12 0L0 12L-12 0ZM120 -12L132 0L120 12L108 0ZM0 108L12 120L0 132L-12 120ZM120 108L132 120L120 132L108 120Z' stroke='%23B01C1C'/%3E%3C/svg%3E") repeat;
+  background-size: 120px 120px;
+  opacity: 0.12;
+}
+.th-medallion { position: absolute; aspect-ratio: 1; }
+.th-spin, .th-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.th-core {
+  position: absolute;
+  inset: 36%;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #0c0c0c;
+  box-shadow: 0 0 0 2px #f7e5d0, 0 0 0 6px #0c0c0c, 0 0 0 7px rgba(247, 229, 208, 0.5);
+}
+.th-core img { width: 64%; height: auto; }
+.th-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.th-bloom { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* Home: the medallion sits top right, behind the avatar, and drifts on scroll. */
+.hero-art { translate: 0 var(--py, 0px); will-change: translate; }
+.hero-art .th-medallion { width: 290px; right: -84px; top: calc(var(--safe-t) + 40px); }
+.hero-art .th-lattice { opacity: 0.16; }
+.screen.home .hero { min-height: 460px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .th-lattice { animation: th-drift 60s linear infinite; }
+  .th-ring-out { animation: th-turn 220s linear infinite reverse; will-change: transform; }
+  .th-ring-in { animation: th-turn 140s linear infinite; will-change: transform; }
+  .th-draw { stroke-dashoffset: 1; animation: th-draw 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.2s forwards; }
+  .th-draw-2 { animation-delay: 0.5s; }
+  .th-bloom { scale: 0; opacity: 0; animation: th-bloom 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) 1s forwards; }
+  .th-ring-in > g:nth-of-type(2) .th-bloom, .th-ring-in > g:nth-of-type(10) .th-bloom { animation-delay: 1.09s; }
+  .th-ring-in > g:nth-of-type(3) .th-bloom, .th-ring-in > g:nth-of-type(11) .th-bloom { animation-delay: 1.18s; }
+  .th-ring-in > g:nth-of-type(4) .th-bloom, .th-ring-in > g:nth-of-type(12) .th-bloom { animation-delay: 1.27s; }
+  .th-ring-in > g:nth-of-type(5) .th-bloom, .th-ring-in > g:nth-of-type(13) .th-bloom { animation-delay: 1.36s; }
+  .th-ring-in > g:nth-of-type(6) .th-bloom, .th-ring-in > g:nth-of-type(14) .th-bloom { animation-delay: 1.45s; }
+  .th-ring-in > g:nth-of-type(7) .th-bloom, .th-ring-in > g:nth-of-type(15) .th-bloom { animation-delay: 1.54s; }
+  .th-ring-in > g:nth-of-type(8) .th-bloom, .th-ring-in > g:nth-of-type(16) .th-bloom { animation-delay: 1.63s; }
+  .th-bud { animation-delay: 1.4s; }
+  .th-core { animation: th-core 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .th-medallion { animation: th-in 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes th-drift { to { transform: translate(120px, 120px); } }
+@keyframes th-turn { to { rotate: 360deg; } }
+@keyframes th-draw { to { stroke-dashoffset: 0; } }
+@keyframes th-bloom { to { scale: 1; opacity: 1; } }
+@keyframes th-core { from { scale: 0.6; opacity: 0; } }
+@keyframes th-in { from { opacity: 0; scale: 0.92; } }
