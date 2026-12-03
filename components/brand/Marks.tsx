@@ -28,8 +28,3 @@ export function PenUnderline({ className }: { className?: string }) {
     </svg>
   );
 }
-
-// Perforation between the two halves of the delegate pass.
-export function Perforation({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn("perforation", className)} />;
-}
