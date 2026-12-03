@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/utils";
 import { Countdown } from "@/components/common/Countdown";
 import { EventStructuredData } from "@/components/common/EventStructuredData";
 import { PenCircle, PenUnderline, Perforation } from "@/components/brand/Marks";
+import { TileHero } from "@/components/brand/TileHero";
 
 export const metadata: Metadata = {
   title: {
@@ -38,21 +39,14 @@ export default function HomePage() {
     <div className="pt-14 lg:pt-16 bg-black text-[#FBFAF4]">
       <EventStructuredData />
 
-      {/* ── 1. HERO: the city first. A full-bleed photo with the title written over it. ── */}
+      {/* ── 1. HERO: an İznik tile medallion, tulips opening, the title written over it. ── */}
       <section className="relative min-h-[86svh] lg:min-h-[88vh] flex items-end overflow-hidden">
-        <div data-parallax-img className="absolute inset-0 sleeve">
-          <Image src={hero.image} alt={hero.imageAlt} fill preload quality={70} sizes="100vw" className="object-cover object-center" />
-        </div>
+        <TileHero />
         {/* legibility: darken only where the words sit */}
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,12,12,0.35)_0%,rgba(12,12,12,0)_30%,rgba(12,12,12,0.55)_62%,#0C0C0C_100%)]" />
-        <div aria-hidden="true" className="leak right-[-8%] top-[-6%] w-[70%] max-w-[720px] aspect-[10/7] opacity-70" />
+        <div aria-hidden="true" className="absolute inset-0 hidden lg:block bg-[linear-gradient(90deg,rgba(12,12,12,0.85)_0%,rgba(12,12,12,0.4)_45%,rgba(12,12,12,0)_70%),linear-gradient(180deg,rgba(12,12,12,0)_60%,#0C0C0C_100%)]" />
         <div aria-hidden="true" className="grain-layer" />
 
-        <div className="absolute right-4 sm:right-8 top-6 sm:top-10 rotate-[9deg] w-[78px] sm:w-[112px] aspect-square rounded-[24px] bg-[#0C0C0C] border-2 border-[#F7E5D0] grid place-items-center">
-          <Image src="/images/euroxpro-mark.png" alt="" width={480} height={427} className="w-[70%] h-auto" />
-        </div>
-
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 sm:pb-36">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(min(84vw,420px)+40px)] lg:pt-0 pb-28 sm:pb-36">
           <h1 className="rise text-[clamp(3.7rem,16vw,11rem)] leading-[0.84] tracking-[-0.03em] max-w-[11ch]">
             {words.join(" ")}{" "}
             <span className="relative inline-block whitespace-nowrap">
