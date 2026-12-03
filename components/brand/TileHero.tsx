@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SpinMedallion } from "./SpinMedallion";
 
 // ============================================================
 // Home hero art: an İznik tile medallion on a Seljuk star lattice.
@@ -10,7 +11,8 @@ import Image from "next/image";
 //  - the eight-point star draws itself in, then the tulips open;
 //  - the outer bead ring and the tulip ring turn slowly in opposite
 //    directions (whole layers turn, so the GPU does the work);
-//  - scrolling past turns the medallion a little more ([data-spin]).
+//  - scrolling past turns the medallion a little more ([data-spin]);
+//  - hold it to stop it, drag to spin it (SpinMedallion.tsx).
 // ============================================================
 
 const CREAM = "#F7E5D0";
@@ -77,8 +79,9 @@ export function TileHero() {
       <div className="th-lattice" />
 
       {/* The medallion */}
-      <div className="th-medallion">
+      <SpinMedallion>
         <div data-spin className="absolute inset-0">
+          <div className="th-grab">
           {/* outer: double rim, bead band and a ring of arches */}
           <svg viewBox="-300 -300 600 600" className="th-ring th-ring-out">
             <circle r="296" fill="none" stroke={CREAM} strokeWidth="2" />
@@ -114,13 +117,14 @@ export function TileHero() {
               );
             })}
           </svg>
+          </div>
         </div>
 
         {/* centre: the tulip X from the logo, standing still */}
         <div className="th-core">
           <Image src="/images/euroxpro-mark.png" alt="" width={480} height={427} preload className="w-[64%] h-auto" />
         </div>
-      </div>
+      </SpinMedallion>
     </div>
   );
 }
