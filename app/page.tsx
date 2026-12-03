@@ -7,7 +7,8 @@ import { announcements } from "@/lib/announcements";
 import { formatDate } from "@/lib/utils";
 import { Countdown } from "@/components/common/Countdown";
 import { EventStructuredData } from "@/components/common/EventStructuredData";
-import { PenCircle, PenUnderline, Perforation } from "@/components/brand/Marks";
+import { PenCircle, PenUnderline } from "@/components/brand/Marks";
+import { TearablePass } from "@/components/home/TearablePass";
 import { TileHero } from "@/components/brand/TileHero";
 
 export const metadata: Metadata = {
@@ -75,49 +76,49 @@ export default function HomePage() {
       </section>
 
       {/* ── 2. THE PASS: dates and countdown as a delegate ticket, torn at the dashed line ── */}
-      <section className="relative z-10 -mt-20 sm:-mt-24 px-4 sm:px-6 lg:px-8">
-        <div className="reveal pass max-w-5xl mx-auto flex flex-col sm:flex-row shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
-          <div className="flex-1 p-6 sm:p-9">
-            <div className="flex items-baseline justify-between gap-4">
-              <p className="font-serif-title text-2xl sm:text-3xl">Delegate pass</p>
-              <p className="text-sm text-[#0C0C0C]/60">{siteConfig.name}</p>
-            </div>
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 text-[15px]">
-              <div>
-                <dt className="text-[13px] text-[#0C0C0C]/55">From</dt>
-                <dd className="mt-0.5 font-semibold">Your committee, anywhere in Europe</dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-[#0C0C0C]/55">To</dt>
-                <dd className="mt-0.5 font-semibold">AYT · {siteConfig.venueCity}</dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-[#0C0C0C]/55">Arrive</dt>
-                <dd className="mt-0.5 font-serif-title text-2xl">{dayMonth(siteConfig.startDate)}</dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-[#0C0C0C]/55">Leave</dt>
-                <dd className="mt-0.5 font-serif-title text-2xl">{dayMonth(siteConfig.endDate)} {siteConfig.endDate.getUTCFullYear()}</dd>
-              </div>
-            </dl>
-          </div>
-          <div className="relative self-stretch">
-            <Perforation className="h-full sm:w-0" />
-            <span className="pass-notch hidden sm:block -top-[14px] -left-[15px]" />
-            <span className="pass-notch hidden sm:block -bottom-[14px] -left-[15px]" />
-            <span className="pass-notch sm:hidden -left-[14px] -top-[15px]" />
-            <span className="pass-notch sm:hidden -right-[14px] -top-[15px]" />
-          </div>
-          <div className="relative sm:w-[50%] p-6 sm:p-9 flex flex-col justify-end overflow-hidden">
-            <Image
-              src="/images/euroxpro-mark.png"
-              alt=""
-              width={480}
-              height={427}
-              className="absolute -right-6 -top-4 w-36 h-auto rotate-[14deg] opacity-[0.13] mix-blend-multiply grayscale"
-            />
-            <Countdown tone="ink" start={siteConfig.startDate.toISOString()} end={siteConfig.endDate.toISOString()} labels={countdown} />
-          </div>
+      <section className="relative z-10 -mt-20 sm:-mt-24 px-4 sm:px-6 lg:px-8 overflow-x-clip">
+        <div className="reveal relative z-20">
+          <TearablePass
+            main={
+              <>
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="font-serif-title text-2xl sm:text-3xl">Delegate pass</p>
+                  <p className="text-sm text-[#0C0C0C]/60">{siteConfig.name}</p>
+                </div>
+                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 text-[15px]">
+                  <div>
+                    <dt className="text-[13px] text-[#0C0C0C]/55">From</dt>
+                    <dd className="mt-0.5 font-semibold">Your committee, anywhere in Europe</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[13px] text-[#0C0C0C]/55">To</dt>
+                    <dd className="mt-0.5 font-semibold">AYT · {siteConfig.venueCity}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[13px] text-[#0C0C0C]/55">Arrive</dt>
+                    <dd className="mt-0.5 font-serif-title text-2xl">{dayMonth(siteConfig.startDate)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[13px] text-[#0C0C0C]/55">Leave</dt>
+                    <dd className="mt-0.5 font-serif-title text-2xl">{dayMonth(siteConfig.endDate)} {siteConfig.endDate.getUTCFullYear()}</dd>
+                  </div>
+              </dl>
+              </>
+            }
+            stub={
+              <>
+                <Image
+                  src="/images/euroxpro-mark.png"
+                  alt=""
+                  width={480}
+                  height={427}
+                  draggable={false}
+                  className="pointer-events-none absolute -right-6 -top-4 w-36 h-auto rotate-[14deg] opacity-[0.13] mix-blend-multiply grayscale"
+                />
+                <Countdown tone="ink" start={siteConfig.startDate.toISOString()} end={siteConfig.endDate.toISOString()} labels={countdown} />
+              </>
+            }
+          />
         </div>
         {hero.themeNote && <p className="max-w-5xl mx-auto mt-4 text-xs text-[#BCAF9F]">{hero.themeNote}</p>}
       </section>
