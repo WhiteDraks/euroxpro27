@@ -618,6 +618,13 @@ html.lenis, html.lenis body { height: auto; }
 @media (min-width: 1024px) {
   .th-medallion { width: min(78vh, 700px); left: auto; right: -4%; top: 50%; translate: 0 -50%; }
 }
+/* Hold to stop, drag to spin (SpinMedallion.tsx). Only the round
+   medallion takes the pointer; the text over the hero lets it through. */
+.th { pointer-events: none; }
+.th-medallion { pointer-events: auto; border-radius: 999px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.th-medallion.is-dragging { cursor: grabbing; }
+.th-grab { position: absolute; inset: 0; will-change: rotate; }
+.th-core { pointer-events: none; }
 .th-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .th-core {
   position: absolute;
