@@ -116,6 +116,16 @@ export function MerchStore({
             <strong className="font-semibold text-[#FBFAF4]">Preview only.</strong> Nothing is charged here. Tell us what you
             want and we will share how to pay later.
           </p>
+          <p className="mt-2">
+            To book merch, e-mail{" "}
+            <a
+              href={`mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent("EUROXPRO'27 merch booking")}`}
+              className="font-semibold text-[#E8938C] underline decoration-2 underline-offset-4 whitespace-nowrap hover:text-white"
+            >
+              {siteConfig.contactEmail}
+            </a>{" "}
+            with the item, size and quantity.
+          </p>
         </div>
 
         {/* Categories */}
