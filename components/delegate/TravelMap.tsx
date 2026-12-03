@@ -209,7 +209,7 @@ export function TravelMap() {
 
           {/* Info card for the chosen place */}
           {selected && (
-            <div className="absolute left-3 right-3 bottom-3 sm:left-4 sm:right-auto sm:bottom-4 sm:w-[360px] z-[500] rounded-2xl border-2 border-[#0C0C0C] bg-[#F7E5D0] text-[#0C0C0C] p-4 shadow-[4px_4px_0_#0C0C0C]">
+            <div className="relative mt-3 sm:mt-0 sm:absolute sm:left-4 sm:right-auto sm:bottom-4 sm:w-[360px] z-[500] rounded-2xl border-2 border-[#0C0C0C] bg-[#F7E5D0] text-[#0C0C0C] p-4 shadow-[4px_4px_0_#0C0C0C]">
               <div className="flex items-start gap-3">
                 <span aria-hidden="true" className="mt-1.5 h-3 w-3 flex-shrink-0 rounded-full border border-[#0C0C0C]/50" style={{ background: colorOf(selected.cat) }} />
                 <div className="min-w-0 flex-1">

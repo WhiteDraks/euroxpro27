@@ -722,8 +722,12 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ---- Travel guide map (components/delegate/TravelMap.tsx) ---- */
-.xmap-pin { display: grid; place-items: center; }
+.xmap.leaflet-container { background: #1a1416; font-family: var(--font-text); }
 .xmap-pin span {
+  display: block;
+  position: absolute;
+  left: 5px;
+  top: 5px;
   width: 18px;
   height: 18px;
   border-radius: 999px;
