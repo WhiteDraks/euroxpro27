@@ -720,3 +720,41 @@ html.lenis, html.lenis body { height: auto; }
   85% { opacity: 0.5; }
   100% { transform: translate3d(-18px, 460px, 0); opacity: 0; }
 }
+
+/* ---- Travel guide map (components/delegate/TravelMap.tsx) ---- */
+.xmap.leaflet-container { background: #1a1416; font-family: var(--font-text); }
+.xmap-pin span {
+  display: block;
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--pin);
+  border: 2.5px solid #0c0c0c;
+  box-shadow: 0 0 0 2px #fbfaf4;
+  transition: transform 0.2s ease;
+}
+.xmap-pin:hover span,
+.xmap-pin:focus-visible span { transform: scale(1.25); }
+.xmap-pin.is-on span { transform: scale(1.45); box-shadow: 0 0 0 3px #fbfaf4, 0 0 0 6px #720000; }
+.xmap .leaflet-control-zoom a {
+  width: 40px;
+  height: 40px;
+  line-height: 38px;
+  background: #f7e5d0;
+  color: #0c0c0c;
+  border-color: #0c0c0c33;
+}
+.xmap .leaflet-control-zoom a:hover { background: #fbfaf4; }
+.xmap .leaflet-control-attribution {
+  background: rgba(12, 12, 12, 0.7);
+  color: #bcaf9f;
+  font-size: 10px;
+}
+.xmap .leaflet-control-attribution a { color: #f7e5d0; }
+.xmap:focus-visible { outline: 3px solid #e8938c; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .xmap-pin span { transition: none; }
+}
