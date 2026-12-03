@@ -158,7 +158,7 @@ export function cardTokenFrom(text) {
 }
 
 export function makeCard(ctx) {
-  const { h, api, toast, errText, icon, state, navBar, avatar, loadScript, go, openScanner, gcSheet, haptic, celebrate, posLabel, locale } = ctx;
+  const { h, api, toast, errText, icon, state, navBar, avatar, loadScript, go, openScanner, gcSheet, haptic, celebrate, posLabel, locale, offSave, offRead, savedStamp } = ctx;
   const err = (e) => (e?.code && ct("err_" + e.code)) || errText(e);
 
   let qrReady = null;
@@ -284,11 +284,23 @@ export function makeCard(ctx) {
       showEmail.checked = !!card.showEmail;
       sharePhone.checked = !!card.sharePhone;
     };
-    api("GET", "/api/card").then(async (d) => {
+    // The card has to work at the door with no signal: show the saved copy
+    // at once, then swap in the server's answer when it comes.
+    const saved = offRead("card");
+    const show = async (d) => {
       token = d.token;
       fill(d.card);
       await drawQr();
-    }).catch((e) => qr.replaceChildren(h("p", { class: "empty" }, err(e))));
+    };
+    if (saved) show(saved.data).catch(() => {});
+    api("GET", "/api/card").then(async (d) => {
+      offSave("card", { token: d.token, card: d.card });
+      screen.querySelector(".saved-stamp")?.remove();
+      await show(d);
+    }).catch((e) => {
+      if (e.code === "network" && saved) return screen.querySelector(".vcard")?.after(savedStamp(saved.at));
+      qr.replaceChildren(h("p", { class: "empty" }, e.code === "network" ? ctx.t("offlineNone") : err(e)));
+    });
   }
 
   // ---------------------------------------------------------------- contacts
