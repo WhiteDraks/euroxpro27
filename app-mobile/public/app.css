@@ -2161,6 +2161,7 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
 
 /* welcome screen over the Antalya photo */
 .screen.welcome { position: relative; overflow: hidden; }
+.welcome-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: hero-in 1.4s ease-out both; }
 .welcome-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 12, 12, 0.55) 0%, rgba(12, 12, 12, 0.1) 35%, rgba(12, 12, 12, 0.6) 65%, #0c0c0c 100%); }
 .welcome-top, .welcome-body, .welcome-actions { position: relative; }
 .pad-top { height: 12px; }
@@ -3362,11 +3363,9 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
 
 /* Home: the medallion sits top right, behind the avatar, and drifts on scroll. */
 .hero-art { translate: 0 var(--py, 0px); will-change: translate; }
-.hero-art .th-medallion { width: 236px; right: -58px; top: calc(var(--safe-t) + 34px); }
-.screen.home .hero { min-height: 430px; }
-/* Welcome: big and centred above the wordmark. */
-.welcome-art .th-medallion { width: min(60vw, 290px); left: 50%; top: calc(var(--safe-t) + 60px); translate: -50% 0; }
-.screen.welcome .welcome-body { justify-content: flex-end; padding-bottom: 24px; }
+.hero-art .th-medallion { width: 290px; right: -84px; top: calc(var(--safe-t) + 40px); }
+.hero-art .th-lattice { opacity: 0.16; }
+.screen.home .hero { min-height: 460px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .th-lattice { animation: th-drift 60s linear infinite; }

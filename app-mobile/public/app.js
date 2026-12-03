@@ -481,10 +481,13 @@ function wordmark(opts = {}) {
     opts.auto ? img("wm-on-light", "/brand/logo-on-light.webp") : null);
 }
 
+// Kaleiçi harbour on the sign-in screen (the home screen has the tile art).
+const WELCOME_IMG = "https://images.unsplash.com/photo-1654162115137-4f083a2ac627?auto=format&fit=crop&w=1200&q=70";
+
 function viewWelcome(screen) {
   screen.classList.add("welcome");
   screen.append(
-    tileArt("welcome-art"),
+    h("img", { class: "welcome-img", src: WELCOME_IMG, alt: "", decoding: "async", fetchpriority: "high" }),
     h("div", { class: "welcome-shade" }),
     h("div", { class: "welcome-top" }, langSwitch(render)),
     h(
