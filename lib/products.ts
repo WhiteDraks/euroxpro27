@@ -2,7 +2,11 @@ import type { Product } from "./types";
 
 // ============================================================
 // EUROXPRO'27 — Merchandise Catalog
-// All products are illustrative until the real collection is confirmed
+// All products are illustrative until the real collection is confirmed.
+// Previews are drawn (components/merch/MerchMockup.tsx), not photos.
+// Pre-orders are checked against a copy of this list in the delegate
+// app (app-mobile/lib/merch.js): keep ids, prices, sizes and colour
+// names the same in both.
 // ============================================================
 
 export const CURRENCY = "EUR";
@@ -11,16 +15,17 @@ export const CURRENCY_SYMBOL = "€";
 export const products: Product[] = [
   {
     id: "hoodie-navy",
+    mockup: "hoodie",
     name: "EUROXPRO'27 Congress Hoodie",
     description:
       "Warm hoodie with the EUROXPRO'27 logo.",
     price: 45,
     currency: CURRENCY,
     category: "hoodies",
-    image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
+    image: null,
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
-      { name: "Deep Navy", hex: "#0C0C0C" },
+      { name: "Black", hex: "#0C0C0C" },
       { name: "Burgundy", hex: "#720000" },
     ],
     stockStatus: "coming-soon",
@@ -29,99 +34,109 @@ export const products: Product[] = [
   },
   {
     id: "tshirt-white",
+    mockup: "tee",
     name: "EUROXPRO'27 Graphic T-Shirt",
     description:
       "Soft cotton tee with the EUROXPRO'27 logo.",
     price: 25,
     currency: CURRENCY,
     category: "tshirts",
-    image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
+    image: null,
     sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     colors: [
       { name: "White", hex: "#FBFAF4" },
       { name: "Warm Ivory", hex: "#F7E5D0" },
-      { name: "Deep Navy", hex: "#0C0C0C" },
+      { name: "Black", hex: "#0C0C0C" },
     ],
     stockStatus: "coming-soon",
     isIllustrative: true,
   },
   {
     id: "tote-bag",
+    mockup: "tote",
     name: "Congress Canvas Tote Bag",
     description:
       "Strong canvas bag for your laptop and notes.",
     price: 18,
     currency: CURRENCY,
     category: "tote-bags",
-    image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80",
+    image: null,
     colors: [
       { name: "Natural Canvas", hex: "#F2DCC2" },
-      { name: "Navy", hex: "#1F1C1C" },
+      { name: "Black", hex: "#1F1C1C" },
     ],
     stockStatus: "coming-soon",
     isIllustrative: true,
   },
   {
     id: "notebook",
+    mockup: "notebook",
     name: "EUROXPRO'27 Delegate Hardcover Journal",
     description:
       "A5 notebook for congress notes.",
     price: 15,
     currency: CURRENCY,
     category: "notebooks",
-    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80",
-    colors: [{ name: "Navy", hex: "#0C0C0C" }],
+    image: null,
+    colors: [
+      { name: "Black", hex: "#0C0C0C" },
+      { name: "Burgundy", hex: "#720000" },
+    ],
     stockStatus: "coming-soon",
     isIllustrative: true,
   },
   {
     id: "pin-set",
+    mockup: "pins",
     name: "Antalya Enamel Pin Set",
     description:
       "Three pins with Antalya designs.",
     price: 12,
     currency: CURRENCY,
     category: "pins",
-    image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80",
+    image: null,
     stockStatus: "coming-soon",
     isIllustrative: true,
     badge: "Collector's Item",
   },
   {
     id: "sticker-pack",
+    mockup: "stickers",
     name: "EUROXPRO'27 Holographic Sticker Pack",
     description:
       "Six stickers with Antalya designs.",
     price: 6,
     currency: CURRENCY,
     category: "stickers",
-    image: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=800&q=80",
+    image: null,
     stockStatus: "coming-soon",
     isIllustrative: true,
   },
   {
     id: "keychain",
+    mockup: "keychain",
     name: "Antalya Metal Silhouette Keychain",
     description:
-      "Metal keychain with the Antalya harbour.",
+      "Metal keychain shaped like an old Antalya city gate.",
     price: 8,
     currency: CURRENCY,
     category: "accessories",
-    image: "https://images.unsplash.com/photo-1628155930542-3c7a64e2c833?auto=format&fit=crop&w=800&q=80",
+    image: null,
     stockStatus: "coming-soon",
     isIllustrative: true,
   },
   {
     id: "cap-navy",
+    mockup: "cap",
     name: "EUROXPRO'27 Structured Twill Cap",
     description:
       "Cotton cap with the EUROXPRO'27 logo.",
     price: 22,
     currency: CURRENCY,
     category: "accessories",
-    image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80",
+    image: null,
     colors: [
-      { name: "Deep Navy", hex: "#0C0C0C" },
+      { name: "Black", hex: "#0C0C0C" },
       { name: "Burgundy", hex: "#720000" },
     ],
     sizes: ["ONE SIZE"],
@@ -144,18 +159,3 @@ export const productCategories: Array<{
   { id: "stickers", label: "Stickers" },
   { id: "accessories", label: "Accessories" },
 ];
-
-export const orderInstructions = `
-**How to Order**
-
-The EUROXPRO'27 merch collection is currently in final production. Availability and exact pricing will be confirmed closer to the congress.
-
-To express your interest in specific items:
-1. Select your desired products and fill in the order form below.
-2. Your order request will be logged and you will be contacted by the Organizing Committee when orders officially open.
-3. No payment is collected at this stage — this is an expression of interest only.
-
-Orders will be available for collection at the congress registration desk. Shipping may be available for select items post-congress, subject to confirmation.
-
-Questions? Contact euroxpro27@gmail.com
-`;

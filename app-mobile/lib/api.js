@@ -15,6 +15,7 @@ import { approvalEnabled, provider as mailProvider, sendApprovedEmail, sendMail,
 import { hasSubscription, publicKey, pushers, removeSubscription, saveSubscription, sendToUser, validSubscription } from "./push.js";
 import { turnstileSiteKey, verifyTurnstile } from "./security.js";
 import { ROSTER_MAX, cleanEntry, parseRoster, toCsv } from "./roster.js";
+import { MERCH_KVKK_VERSION, cleanOrder, merchOriginAllowed, merchRecipients, orderMail } from "./merch.js";
 
 // Run work after the response is sent. On Vercel the platform's request
 // context keeps the function alive until it is done (same mechanism the
@@ -1808,6 +1809,62 @@ route("POST", "store/products/([\\w-]+)", async ({ req, user, m }) => {
     await cmd("SET", "dstore", JSON.stringify(products));
     return json({ product: p });
 });
+// ------------------------------------------------------------ merch pre-orders from the public website
+// Open (no account), posted cross-origin from the website only (see
+// lib/merch.js and corsFor below). Kept as a store reservation with
+// source "web", so organizers handle them in /store/admin with the rest.
+const MERCH_PATH = "merch/order";
+route("POST", MERCH_PATH, async ({ req }) => {
+    if (!isConfigured)
+        throw new HttpError(503, "storage_missing");
+    const ip = clientIp(req);
+    // A real person spends a few seconds on the form; the hidden field is
+    // left empty by people and filled in by simple bots. Both get a quiet
+    // "ok" so a bot learns nothing.
+    const b = await readJson(req, 16 * 1024);
+    if (String(b.website || "") !== "" || Number(b.elapsed) < 2500) {
+        secLog("merch_bot", req, { why: b.website ? "honeypot" : "too_fast" });
+        return json({ ok: true, id: "x" + newId() }, 201);
+    }
+    if (await limited("merch:" + ip, Number(process.env.RATE_MERCH_IP) || 20, 3600)) {
+        secLog("merch_limit", req);
+        throw new HttpError(429, "rate_limited");
+    }
+    const o = cleanOrder(b);
+    if (await limited("merchm:" + sha256(o.email), 5, 86400))
+        throw new HttpError(429, "rate_limited");
+    const r = {
+        id: newId(), uid: "web:" + sha256(o.email).slice(0, 16), source: "web", status: "reserved", at: Date.now(),
+        name: o.name, email: o.email, entity: o.entity, country: o.country, note: o.note, items: o.items, total: o.total,
+        consent: { v: MERCH_KVKK_VERSION, at: Date.now() },
+    };
+    await pipe(["SET", "dres:" + r.id, JSON.stringify(r)], ["LPUSH", "dresids", r.id]);
+    countStat("merch_web");
+    const to = merchRecipients();
+    if (to.length) {
+        const appUrl = appAddress(req);
+        background(async () => {
+            if (!(await mailQuota(1)))
+                return console.warn("[delegate mail] daily limit reached: merch order e-mail skipped");
+            await sendMail({ to, replyTo: r.email, ...orderMail(r, appUrl) });
+        });
+    }
+    return json({ ok: true, id: r.id, total: r.total }, 201);
+}, true);
+// Which cross-origin headers a request gets: only the merch order path,
+// only from the website's own origins.
+function corsFor(req, path) {
+    const origin = req.headers.get("origin");
+    if (path !== MERCH_PATH || !origin || !merchOriginAllowed(origin))
+        return null;
+    return {
+        "access-control-allow-origin": origin,
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "access-control-max-age": "86400",
+        vary: "Origin",
+    };
+}
 // ------------------------------------------------------------ where delegates come from (for the world map)
 // `delegates` feeds the Global Connections map. `connections` counts pairs of
 // delegates from different countries who matched in Meet or started a chat.
@@ -3121,8 +3178,18 @@ function sameOrigin(req) {
     }
 }
 export async function handle(req, segments) {
+    const cors = corsFor(req, segments.join("/"));
+    const res = await handleInner(req, segments, cors);
+    if (cors)
+        for (const [k, v] of Object.entries(cors))
+            res.headers.set(k, v);
+    return res;
+}
+async function handleInner(req, segments, cors) {
     try {
-        if (req.method !== "GET" && !sameOrigin(req)) {
+        if (req.method === "OPTIONS")
+            return new Response(null, { status: cors ? 204 : 403 });
+        if (req.method !== "GET" && !cors && !sameOrigin(req)) {
             secLog("bad_origin", req, { origin: req.headers.get("origin") || "", site: req.headers.get("sec-fetch-site") || "" });
             return json({ error: "bad_origin" }, 403);
         }
