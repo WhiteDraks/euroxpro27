@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 // Content Security Policy: the site only loads code, styles, fonts and
-// data from itself, and photos from itself or Unsplash. If a bad link or
+// data from itself, photos from itself or Unsplash, and map tiles from
+// Esri (travel guide map). If a bad link or
 // text ever slipped through, the browser would still refuse to load or
 // send anything to another site. Next.js needs inline scripts and styles
 // for its own page data, so those stay allowed.
@@ -13,7 +14,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${vercelLive}`,
   `style-src 'self' 'unsafe-inline'${vercelLive}`,
-  `img-src 'self' data: blob: https://images.unsplash.com${isPreview ? " https://vercel.live https://vercel.com https://*.pusher.com" : ""}`,
+  `img-src 'self' data: blob: https://images.unsplash.com https://server.arcgisonline.com${isPreview ? " https://vercel.live https://vercel.com https://*.pusher.com" : ""}`,
   `font-src 'self' data:${vercelLive}`,
   `connect-src 'self'${isDev ? " ws:" : ""}${isPreview ? " https://vercel.live https://*.pusher.com wss://*.pusher.com" : ""}`,
   `frame-src ${isPreview ? "https://vercel.live" : "'none'"}`,

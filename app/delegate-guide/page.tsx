@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { DelegateChecklist } from "@/components/delegate/DelegateChecklist";
+import { TravelMap } from "@/components/delegate/TravelMap";
 
 export const metadata: Metadata = {
   title: "Delegate Travel Guide",
@@ -57,6 +58,7 @@ const topics: Topic[] = [
       "We meet you at arrivals on 31 March.",
       "Shuttles take you to the hotel.",
     ],
+    link: { href: "#map", label: "See it on the map" },
   },
   {
     id: "accommodation",
@@ -67,6 +69,7 @@ const topics: Topic[] = [
       "We will email the details to every delegate.",
       "Check-in 14:00, check-out 12:00.",
     ],
+    link: { href: "#map", label: "Hotel areas on the map" },
   },
   {
     id: "weather-seasons",
@@ -144,6 +147,14 @@ export default function DelegateGuidePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="map" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-20 scroll-mt-24">
+        <h2 className="reveal text-4xl sm:text-5xl">Map</h2>
+        <p className="reveal mt-2 text-lg text-[#BCAF9F]">Airport, tram, where to stay and what to see. Tap a pin.</p>
+        <div className="mt-8">
+          <TravelMap />
+        </div>
       </section>
 
       <section id="checklist" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-20 scroll-mt-24">
