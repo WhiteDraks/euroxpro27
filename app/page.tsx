@@ -44,10 +44,10 @@ export default function HomePage() {
       <section className="relative min-h-[86svh] lg:min-h-[88vh] flex items-end overflow-hidden">
         <TileHero />
         {/* legibility: darken only where the words sit */}
-        <div aria-hidden="true" className="absolute inset-0 hidden lg:block bg-[linear-gradient(90deg,rgba(12,12,12,0.85)_0%,rgba(12,12,12,0.4)_45%,rgba(12,12,12,0)_70%),linear-gradient(180deg,rgba(12,12,12,0)_60%,#0C0C0C_100%)]" />
+        <div aria-hidden="true" className="absolute inset-0 hidden lg:block pointer-events-none bg-[linear-gradient(90deg,rgba(12,12,12,0.85)_0%,rgba(12,12,12,0.4)_45%,rgba(12,12,12,0)_70%),linear-gradient(180deg,rgba(12,12,12,0)_60%,#0C0C0C_100%)]" />
         <div aria-hidden="true" className="grain-layer" />
 
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(min(84vw,420px)+40px)] lg:pt-0 pb-28 sm:pb-36">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pointer-events-none [&_a]:pointer-events-auto [&_p]:pointer-events-auto pt-[calc(min(84vw,420px)+40px)] lg:pt-0 pb-28 sm:pb-36">
           <h1 className="rise text-[clamp(3.7rem,16vw,11rem)] leading-[0.84] tracking-[-0.03em] max-w-[11ch]">
             {words.join(" ")}{" "}
             <span className="relative inline-block whitespace-nowrap">
