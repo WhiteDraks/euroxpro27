@@ -72,7 +72,7 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
             {allLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="text-[#BCAF9F] hover:text-[#FBFAF4] transition-colors">
+                <Link href={link.href} prefetch={false} className="text-[#BCAF9F] hover:text-[#FBFAF4] transition-colors">
                   {link.label}
                 </Link>
               </li>

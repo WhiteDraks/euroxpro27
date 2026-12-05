@@ -156,13 +156,72 @@ function toast(msg) {
 
 // ------------------------------------------------------------------ API
 
+// Short-lived copies of lists that are the same for a while (the
+// directory, the team, the quest board...). Moving between tabs then reuses
+// what the phone already has instead of asking the server again. Any change
+// the person makes (POST, PATCH) drops every copy, and the live poll drops
+// the ones it hears have changed. Kept in memory only, never on disk.
+const GET_COPY_MS = {
+  "/api/people": 60000,
+  "/api/team": 60000,
+  "/api/agenda": 30000,
+  "/api/meet/matches": 30000,
+  "/api/contacts": 30000,
+  "/api/quest": 20000,
+  "/api/approvals": 30000,
+  "/api/store": 20000,
+  "/api/world": 60000,
+  "/api/recap": 60000,
+  "/api/transfers": 15000,
+  "/api/requests": 15000,
+};
+const getCopies = new Map();
+function dropCopies(...paths) {
+  if (!paths.length) getCopies.clear();
+  for (const p of paths) getCopies.delete(p);
+}
+// After a change the server is asked for data made after it (?v=), so a
+// shared copy on the server from before the change is not used. Only for
+// changes to shared data (the programme, announcements), so chatting
+// doesn't make every later read skip the server's copies.
+let freshV = 0;
+const markFresh = (at) => (freshV = Math.max(freshV, Number(at) || Date.now()));
+// The person's own account changed (profile, password, blocks...).
+let ownChangeAt = 0;
+const OWN_CHANGE = /^\/api\/(me|auth\/|push\/|card|people\/[^/]+\/block|transfers\/flight)/;
+const SHARED_CHANGE = /^\/api\/(agenda|announcements)/;
+const withFresh = (path) => (freshV && Date.now() - freshV < 120000 ? path + (path.includes("?") ? "&" : "?") + "v=" + freshV : path);
+
 async function api(method, path, body) {
+  const ttl = method === "GET" ? GET_COPY_MS[path] : 0;
+  if (ttl) {
+    const hit = getCopies.get(path);
+    if (hit && Date.now() - hit.at < ttl) return hit.p.then((d) => structuredClone(d));
+    const p = apiFetch(method, path, body);
+    const entry = { at: Date.now(), p };
+    getCopies.set(path, entry);
+    p.catch(() => getCopies.get(path) === entry && getCopies.delete(path));
+    return p.then((d) => structuredClone(d));
+  }
+  if (method !== "GET") {
+    dropCopies();
+    if (SHARED_CHANGE.test(path)) markFresh();
+    if (OWN_CHANGE.test(path)) ownChangeAt = Date.now();
+  }
+  return apiFetch(method, path, body);
+}
+
+async function apiFetch(method, path, body) {
   let res;
+  const headers = body ? { "content-type": "application/json" } : {};
+  // For a few seconds after the person's own change, reads skip the
+  // server's shared copy of their account, so they see it at once.
+  if (method === "GET" && Date.now() - ownChangeAt < 5000) headers["x-fresh"] = "1";
   try {
     res = await fetch(path, {
       method,
       credentials: "same-origin",
-      headers: body ? { "content-type": "application/json" } : {},
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -789,7 +848,7 @@ function openKvkk() {
 
 async function loadAgenda(force) {
   if (state.agenda && !force) return state.agenda;
-  const { agenda, plan } = await api("GET", "/api/agenda");
+  const { agenda, plan } = await api("GET", force ? withFresh("/api/agenda") : "/api/agenda");
   state.agenda = agenda;
   if (Array.isArray(plan)) setPlan(plan);
   offSave("agenda:" + getLang(), agenda);
@@ -1896,6 +1955,15 @@ async function poll() {
       const d = await api("GET", "/api/sync?since=" + syncSince);
       pollFails = 0;
       syncSince = d.now;
+      // Something changed on the server: forget the phone's copies it touches.
+      if (d.agenda || d.announce) markFresh(d.now);
+      if (d.agenda) dropCopies("/api/agenda");
+      if (d.users) dropCopies("/api/people", "/api/team", "/api/world", "/api/transfers");
+      if (d.matches?.length) dropCopies("/api/meet/matches", "/api/world", "/api/recap");
+      if (d.quest) dropCopies("/api/quest", "/api/recap");
+      if (d.approvals) dropCopies("/api/approvals");
+      if (d.transfer) dropCopies("/api/transfers");
+      if (d.request) dropCopies("/api/requests");
       if (typeof d.lite === "boolean" && d.lite !== !!state.lite) {
         state.lite = d.lite;
         window.dispatchEvent(new Event("lite-changed"));
@@ -1955,6 +2023,7 @@ async function poll() {
     } catch (e) {
       pollFails = Math.min(pollFails + 1, 4);
       if (e.status === 401) {
+        dropCopies();
         state.user = null;
         return go("/welcome", { replace: true });
       }
@@ -4418,7 +4487,7 @@ function viewTeamEdit(screen) {
 }
 
 async function loadAnnouncements() {
-  if (!state.announcements) state.announcements = (await api("GET", "/api/announcements")).announcements;
+  if (!state.announcements) state.announcements = (await api("GET", withFresh("/api/announcements"))).announcements;
   return state.announcements;
 }
 async function latestAnnouncement() {
@@ -4648,6 +4717,7 @@ async function signOut() {
   await withTimeout(pushUnsubscribe(), 4000).catch(() => {});
   await api("POST", "/api/auth/logout").catch(() => {});
   stopStream();
+  dropCopies();
   await clearDeviceData();
   Object.assign(state, { user: null, agenda: null, conversations: null, unread: 0, announcements: null, plan: null, contacts: null });
   go("/welcome", { replace: true });

@@ -195,7 +195,12 @@ function memCmd(args) {
     }
 }
 // ------------------------------------------------------------ public API
+// Commands sent so far by this instance (Upstash bills per command, a
+// pipeline counts each command in it). Read by scripts/storage-count.mjs.
+let sent = 0;
+export const commandsSent = () => sent;
 export async function cmd(...args) {
+    sent++;
     if (!URL_ || !TOKEN) {
         if (process.env.VERCEL)
             throw Object.assign(new Error("storage_missing"), { status: 503 });
@@ -208,6 +213,7 @@ export async function cmd(...args) {
 export async function pipe(...cmds) {
     if (!cmds.length)
         return [];
+    sent += cmds.length;
     if (!URL_ || !TOKEN) {
         if (process.env.VERCEL)
             throw Object.assign(new Error("storage_missing"), { status: 503 });
