@@ -40,6 +40,9 @@ export function MotionLayer() {
       ]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
+      // Phones resize the viewport when the address bar slides in and
+      // out; re-measuring then makes the page jump, so skip it.
+      ScrollTrigger.config({ ignoreMobileResize: true });
       document.documentElement.classList.add("motion");
 
       // Admin keeps plain browser scrolling (long forms, text areas).
@@ -94,20 +97,33 @@ export function MotionLayer() {
 
       setup();
       // Content that appears later (tabs, filters, new pages).
-      let queued = false;
-      const mo = new MutationObserver(() => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
+      // Only react when an element that carries a scroll effect is
+      // added. ScrollTrigger.refresh() itself adds and removes a
+      // measuring <div> on <body>, and the countdown changes text
+      // every second; reacting to those made refresh run every frame,
+      // which jumped the page to the top and back (the shaking seen
+      // on phones).
+      const MOTION = ".reveal, [data-parallax-img], [data-spin]";
+      const relevant = (list: MutationRecord[]) =>
+        list.some((m) =>
+          Array.from(m.addedNodes).some(
+            (n) => n instanceof Element && (n.matches(MOTION) || n.querySelector(MOTION) !== null)
+          )
+        );
+      let timer = 0;
+      const mo = new MutationObserver((list) => {
+        if (!relevant(list)) return;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
           setup();
           ScrollTrigger.refresh();
-        });
+        }, 120);
       });
       mo.observe(document.body, { childList: true, subtree: true });
 
       stop = () => {
         mo.disconnect();
+        window.clearTimeout(timer);
         gsap.ticker.remove(tick);
         ScrollTrigger.getAll().forEach((t) => t.kill());
         lenis?.destroy();
