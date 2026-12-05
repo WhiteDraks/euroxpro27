@@ -34,6 +34,10 @@ function cached(key, ms, fn) {
     if (hit && Date.now() - hit.at < ms)
         return hit.p;
     const p = fn();
+    if (memo.size > 500)
+        for (const [k, v] of memo)
+            if (Date.now() - v.at > 5 * 60000)
+                memo.delete(k);
     memo.set(key, { at: Date.now(), p });
     p.catch(() => memo.delete(key));
     return p;
@@ -259,13 +263,89 @@ async function saveUser(u) {
     // blocking someone must not rewrite that person's record, where a parallel
     // save could undo their password change or "sign out everywhere".
     const { blocked: _b, blockedBy: _bb, ...rec } = u;
-    await cmd("SET", "du:" + u.id, JSON.stringify(rec));
+    await pipe(["SET", "du:" + u.id, JSON.stringify(rec)], usersChanged(u.id));
     forget("listed", "hall", "world", "qboard");
 }
-// Session token -> "<id>.<version>", kept per instance for a minute so each
-// poll costs one storage read less. The user record is still read fresh on
-// every request, so a password reset or suspension takes effect at once.
-const SESSION_MEMO_MS = 60000;
+// ------------------------------------------------------------ shared "pulse"
+// One small storage read per instance every 2 s, shared by every request on
+// it: the time of the latest event (what /api/sync compares against) and
+// which accounts changed since the last look. Reads of a person's own
+// account are then answered from this instance's memory, and any change to
+// an account (password, sign-out, suspension, block, profile) reaches every
+// instance within about 2 s.
+const USER_CHANGES = "duch";
+const PULSE_MS = 2000;
+let pulseP = null;
+let pulseAt = 0;
+let pulseOkAt = 0;
+// Goes into the same pipeline as the write, so the two can't drift apart.
+function usersChanged(...ids) {
+    const now = Date.now();
+    for (const id of ids)
+        userMemo.delete(id);
+    return ["ZADD", USER_CHANGES, ...ids.flatMap((id) => [now, id])];
+}
+function pulse(force = false) {
+    const now = Date.now();
+    if (pulseP && now - pulseAt < (force ? 500 : PULSE_MS))
+        return pulseP;
+    pulseAt = now;
+    // Changes are looked up a little further back than the last look, so
+    // clocks a few seconds apart between instances don't hide one.
+    const since = pulseOkAt ? pulseOkAt - 5000 : now;
+    const trim = now - changesTrimmed > 60000;
+    if (trim)
+        changesTrimmed = now;
+    const p = pipe(["GET", "devat"], ["ZRANGEBYSCORE", USER_CHANGES, since, "+inf"], ...(trim ? [["ZREMRANGEBYSCORE", USER_CHANGES, "-inf", now - 15 * 60000]] : [])).then(([at, ids]) => {
+        // Away for longer than the change list is kept: start over.
+        if (!pulseOkAt || now - pulseOkAt > 10 * 60000)
+            userMemo.clear();
+        else
+            for (const id of ids || [])
+                userMemo.delete(String(id));
+        pulseOkAt = now;
+        return { devat: Number(at) || 0 };
+    });
+    p.catch(() => {
+        if (pulseP === p)
+            pulseP = null;
+    });
+    pulseP = p;
+    return p;
+}
+let changesTrimmed = 0;
+// A client that just heard "X changed" passes the event time (?v=), so a
+// shared copy made before that event is not used for it. The time is
+// capped at the newest event this instance knows of, so a made-up ?v=
+// can't force a rebuild on every request.
+async function freshAfter(url) {
+    const v = Number(url.searchParams.get("v")) || 0;
+    if (v <= 0)
+        return 0;
+    let { devat } = await pulse();
+    if (v > devat)
+        ({ devat } = await pulse(true));
+    return Math.min(v, devat);
+}
+// Like cached(), but a copy started less than 1.5 s after `after` (a
+// change's time, which is set just before it is written) is made again.
+function cachedSince(key, ms, after, fn) {
+    const hit = memo.get(key);
+    if (hit && Date.now() - hit.at < ms && hit.at >= after + 1500)
+        return hit.p;
+    const p = fn();
+    memo.set(key, { at: Date.now(), p });
+    p.catch(() => memo.delete(key));
+    return p;
+}
+// Session token -> "<id>.<version>", kept per instance for 10 minutes so
+// each poll costs one storage read less. A signed-out token is listed in the
+// account's "rev" list for twice that, and account changes reach every
+// instance through the pulse, so it stops working at once anyway. The user record itself comes from
+// accountOf() below: fresh for every change, and for reads a copy that is
+// dropped within about 2 s of any change to the account (password reset,
+// suspension, sign-out), so those still take effect right away.
+const SESSION_MEMO_MS = 10 * 60000;
 const sessions = new Map();
 async function currentUser(req) {
     const token = cookie(req, "exs");
@@ -285,9 +365,12 @@ async function currentUser(req) {
     // "<id>.<session version>": a new password bumps the version, so every
     // session opened with the old one stops working at once.
     const [id, ver = "0"] = String(v).split(".");
-    const [raw, blk, blkBy] = await pipe(["GET", "du:" + id], ["SMEMBERS", "dblk:" + id], ["SMEMBERS", "dblkby:" + id]);
-    const u = parse(raw);
-    if (u) {
+    // Right after the person changed something, the app marks its next reads
+    // "x-fresh", so they see their own change even on another instance.
+    const u = await accountOf(id, req.method === "GET" && !req.headers.get("x-fresh"));
+    if (u?.legacyBlocks) {
+        const { blk, blkBy } = u.legacyBlocks;
+        delete u.legacyBlocks;
         // Older records kept the lists inline: move them to the sets once.
         if (u.blocked?.length || u.blockedBy?.length) {
             await pipe(...(u.blocked || []).flatMap((x) => [["SADD", "dblk:" + id, x], ["SADD", "dblkby:" + x, id]]), ...(u.blockedBy || []).flatMap((x) => [["SADD", "dblkby:" + id, x], ["SADD", "dblk:" + x, id]]));
@@ -299,10 +382,39 @@ async function currentUser(req) {
         u.blockedBy = [...new Set(blkBy || [])];
     }
     // A signed-out session can still sit in another instance's memo for up
-    // to a minute; the user record (read fresh anyway) lists it until then.
+    // to 10 minutes; the user record lists it until then.
     if (u?.rev?.some((r) => r.k === key.slice(0, 16)))
         return null;
     return u && String(u.sv || 0) === ver ? u : null;
+}
+// A signed-in person's own record and block lists. Reads (GET) use this
+// instance's copy for up to 10 minutes; the pulse above drops a copy within
+// about 2 s of the account changing anywhere. If the pulse can't be read,
+// storage is read instead. Anything that changes data (POST, PATCH)
+// always reads storage, so a write never starts from an old copy.
+const USER_MEMO_MS = 10 * 60000;
+const userMemo = new Map();
+async function accountOf(id, mayUseCopy) {
+    if (mayUseCopy && (await pulse().then(() => true, () => false))) {
+        const hit = userMemo.get(id);
+        if (hit && Date.now() - hit.at < USER_MEMO_MS)
+            return structuredClone(hit.u);
+    }
+    const at = Date.now();
+    const [raw, blk, blkBy] = await pipe(["GET", "du:" + id], ["SMEMBERS", "dblk:" + id], ["SMEMBERS", "dblkby:" + id]);
+    const u = parse(raw);
+    if (!u)
+        return null;
+    if (u.blocked?.length || u.blockedBy?.length) {
+        u.legacyBlocks = { blk: blk || [], blkBy: blkBy || [] };
+        return u;
+    }
+    u.blocked = [...new Set(blk || [])];
+    u.blockedBy = [...new Set(blkBy || [])];
+    if (userMemo.size > 20000)
+        userMemo.clear();
+    userMemo.set(id, { u: structuredClone(u), at });
+    return u;
 }
 async function startSession(u, status = 200, extraCookies = []) {
     const token = randomBytes(32).toString("base64url");
@@ -377,7 +489,7 @@ async function forReader(u, msgs) {
 }
 async function pushEvent(e) {
     await pipe(["LPUSH", "dev", JSON.stringify(e)], ["LTRIM", "dev", 0, EVENTS_KEPT - 1], ["SET", "devat", e.at]);
-    lastEvent = { v: 0, at: 0 };
+    pulseP = null; // this instance sees its own event at once
 }
 // ------------------------------------------------------------ agenda
 async function loadAgenda() {
@@ -594,7 +706,7 @@ route("POST", "auth/logout", async ({ req }) => {
         sessions.delete(key);
         const v = await cmd("GET", "ds:" + key);
         await cmd("DEL", "ds:" + key);
-        // Other instances may still remember this session for a minute.
+        // Other instances may still remember this session for a while.
         const u = v ? await getUser(String(v).split(".")[0]) : null;
         if (u) {
             u.rev = [{ k: key.slice(0, 16), at: Date.now() }, ...(u.rev || []).filter((r) => Date.now() - r.at < 2 * SESSION_MEMO_MS)].slice(0, 20);
@@ -754,8 +866,13 @@ route("PATCH", "me", async ({ req, user }) => {
     await saveUser(u);
     return json({ user: me(u) });
 }, "any");
-route("GET", "agenda", async ({ user }) => {
-    const [agenda, plan] = await Promise.all([agendaFor(user.lang), cmd("SMEMBERS", "dplan:" + user.id)]);
+// The programme in one language is the same for everyone, so it is built
+// once per instance and shared for 30 s. After a change the app asks again
+// with ?v=<change time> and gets a copy made after it.
+const SHARED_MS = 30000;
+const agendaShared = async (lang, url) => cachedSince("agenda:" + lang, SHARED_MS, await freshAfter(url), () => agendaFor(lang));
+route("GET", "agenda", async ({ user, url }) => {
+    const [agenda, plan] = await Promise.all([agendaShared(user.lang, url), cmd("SMEMBERS", "dplan:" + user.id)]);
     return json({ agenda, plan });
 });
 // ------------------------------------------------------------ personal programme
@@ -821,6 +938,7 @@ route("PATCH", "agenda/sessions/([\\w-]+)", async ({ req, user, m }) => {
     }
     s.updatedAt = Date.now();
     await cmd("SET", "dagenda", JSON.stringify(a));
+    forget(...LANGS.map((l) => "agenda:" + l));
     await pushEvent({ at: s.updatedAt, type: "agenda", sessionId: s.id });
     // Tell the people in this session when its status, time or room changed,
     // unless it is already over.
@@ -951,8 +1069,9 @@ route("POST", "conversations/([\\w:-]+)/read", async ({ user, m }) => {
     await cmd("HSET", "dr:" + user.id, m[1], n);
     return json({ ok: true });
 });
-let lastEvent = { v: 0, at: 0 };
-// Polled by the app every few seconds. Costs one storage read when nothing changed.
+// Polled by the app every few seconds. When nothing changed it costs no
+// storage call of its own: the account comes from this instance's copy,
+// "anything new?" from the shared pulse and "I'm here" is batched.
 route("GET", "sync", async ({ req, url, user }) => {
     const u = user;
     remindersSoon(pushSubject(req));
@@ -960,22 +1079,15 @@ route("GET", "sync", async ({ req, url, user }) => {
     maybeFlushDigest(req);
     const lite = await liteNow();
     const since = Number(url.searchParams.get("since")) || 0;
-    // Presence for the plenary hall rides along with the poll (same round
-    // trip). The "last event" time is shared for 2 s per instance, so a
-    // crowd polling at once reads it once instead of once per phone.
-    let lastAt;
-    if (Date.now() - lastEvent.at < 2000) {
-        lastAt = lastEvent.v;
-        await cmd("ZADD", "dpres", Date.now(), u.id);
-    }
-    else {
-        const [rawLast] = await pipe(["GET", "devat"], ["ZADD", "dpres", Date.now(), u.id]);
-        lastAt = Number(rawLast) || 0;
-        lastEvent = { v: lastAt, at: Date.now() };
-    }
+    // Presence for the plenary hall rides along with the poll. The "last
+    // event" time comes from the pulse (shared for 2 s per instance).
+    markPresent(u.id);
+    const lastAt = (await pulse()).devat;
     if (!since || lastAt <= since)
         return json({ now: Math.max(lastAt, since || Date.now()), lite, messages: [], agenda: false, matches: [], announce: false, request: false });
-    const events = (await cmd("LRANGE", "dev", 0, 99))
+    // The newest events only change together with "devat", so one read of
+    // the list per new event time serves every phone on this instance.
+    const events = (await cached("dev:" + lastAt, 10000, () => cmd("LRANGE", "dev", 0, 99)))
         .map((r) => parse(r))
         .filter((e) => !!e && e.at > since)
         .reverse();
@@ -1058,6 +1170,24 @@ route("POST", "meet/swipe", async ({ req, user }) => {
 // ------------------------------------------------------------ plenary hall (who is in the app right now)
 const ONLINE_MS = 30000;
 let presenceTrimmed = 0;
+// "I'm here" from every poll, collected per instance and written as one
+// ZADD every few seconds (one storage command for the whole crowd on this
+// instance instead of one per phone per poll).
+const PRESENCE_FLUSH_MS = 4000;
+const presBuf = new Map();
+let presFlushAt = 0;
+function markPresent(id) {
+    presBuf.set(id, Date.now());
+    if (Date.now() - presFlushAt < PRESENCE_FLUSH_MS && presBuf.size < 2000)
+        return;
+    presFlushAt = Date.now();
+    const entries = [...presBuf];
+    presBuf.clear();
+    const trim = presFlushAt - presenceTrimmed > 60000;
+    if (trim)
+        presenceTrimmed = presFlushAt;
+    background(() => pipe(["ZADD", "dpres", ...entries.flatMap(([uid, at]) => [at, uid])], ...(trim ? [["ZREMRANGEBYSCORE", "dpres", "-inf", presFlushAt - 10 * 60000]] : [])));
+}
 // Who is in the hall, shared by everyone on the same instance for 8 s.
 // The hall has 600 seats, so the 600 most recent are drawn; the total comes
 // from ZCOUNT. Each person is sent with only what a seat needs.
@@ -1075,11 +1205,7 @@ const hall = () => cached("hall", 8000, async () => {
 });
 // ?n=6 for the home tile, which only shows a few faces and the count.
 route("GET", "plenary", async ({ user, url }) => {
-    const now = Date.now();
-    const trim = now - presenceTrimmed > 60000;
-    if (trim)
-        presenceTrimmed = now;
-    await pipe(["ZADD", "dpres", now, user.id], ...(trim ? [["ZREMRANGEBYSCORE", "dpres", "-inf", now - 10 * 60000]] : []));
+    markPresent(user.id);
     const h = await hall();
     let people = h.people;
     let count = h.total;
@@ -1135,7 +1261,7 @@ route("POST", "people/([\\w-]+)/block", async ({ req, user, m }) => {
     if (on && (user.blocked || []).length >= 500)
         throw new HttpError(400, "too_many");
     const op = on ? "SADD" : "SREM";
-    await pipe([op, "dblk:" + user.id, target.id], [op, "dblkby:" + target.id, user.id]);
+    await pipe([op, "dblk:" + user.id, target.id], [op, "dblkby:" + target.id, user.id], usersChanged(user.id, target.id));
     return json({ blocked: on });
 });
 const REPORT_REASONS = ["harassment", "spam", "fake", "inappropriate", "other"];
@@ -1214,7 +1340,7 @@ const LINKEDIN_RE = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/[\w\-./%]{1,150}$/
 const INSTA_RE = /^@?[A-Za-z0-9._]{1,30}$/;
 const TELEGRAM_RE = /^@?[A-Za-z0-9_]{5,32}$/;
 route("GET", "team", async ({ user }) => {
-    const [roster, users] = await Promise.all([loadTeam(), listedUsers()]);
+    const [roster, users] = await Promise.all([cached("team", SHARED_MS, loadTeam), listedUsers()]);
     const organizers = users.filter((x) => x.role === "admin" && !x.demo);
     const byEmail = new Map(users.filter((x) => x.email).map((x) => [x.email.toLowerCase(), x]));
     const byName = new Map(users.map((x) => [nameKey(x.name), x]));
@@ -1261,6 +1387,7 @@ route("POST", "team", async ({ req, user }) => {
         return m;
     }).filter(Boolean);
     await cmd("SET", "dteam", JSON.stringify(team));
+    forget("team");
     // A saved list is the organizers' own: the seed must not overwrite it later.
     await cmd("SET", "dteamv", String(TEAM_SEED_VERSION));
     return json({ team });
@@ -1291,9 +1418,12 @@ async function translatedFields(reader, items, keys) {
 // delegate's country comes from their committee ("AIESEC in Poland").
 const countryCode = (u) => countryOf(u.entity)?.code || u.country || "";
 const annFor = (a, u) => !a.countries?.length || u.role === "admin" || a.countries.includes(countryCode(u));
-route("GET", "announcements", async ({ user }) => {
-    const list = (await loadAnnouncements()).filter((a) => annFor(a, user));
-    return json({ announcements: await translatedFields(user, list, ["title", "body"]) });
+// Every announcement in one language, shared per instance for 30 s (or
+// until the app asks with ?v= after a new one). Who sees which is still
+// decided per person, after the shared copy.
+route("GET", "announcements", async ({ user, url }) => {
+    const all = await cachedSince("ann:" + user.lang, SHARED_MS, await freshAfter(url), async () => translatedFields(user, await loadAnnouncements(), ["title", "body"]));
+    return json({ announcements: all.filter((a) => annFor(a, user)) });
 });
 route("POST", "announcements", async ({ req, user }) => {
     if (user.role !== "admin")
@@ -1306,6 +1436,7 @@ route("POST", "announcements", async ({ req, user }) => {
     const countries = Array.isArray(b.countries) ? [...new Set(b.countries.map((c) => String(c).toUpperCase()))].filter((c) => ALL_CODES.includes(c)).slice(0, 60) : [];
     const a = { id: newId(), title, body: clean(b.body, 1000), deadline, lang: user.lang, by: user.name, at: Date.now(), ...(countries.length ? { countries } : {}) };
     await pipe(["LPUSH", "dann", JSON.stringify(a)], ["LTRIM", "dann", 0, 99]);
+    forget(...LANGS.map((l) => "ann:" + l));
     await pushEvent({ at: a.at, type: "announce", ...(countries.length ? { countries } : {}) });
     const subject = pushSubject(req);
     background(() => notify("announce", subject, async (u) => (annFor(a, u) ? { title: `${pt(u, "ann")}: ${short(await tr(a.title, a.lang, u), 80)}`, body: short(await tr(a.body, a.lang, u)), url: "/info", tag: "a-" + a.id } : null)));
@@ -1319,6 +1450,7 @@ route("POST", "announcements/([\\w-]+)/delete", async ({ user, m }) => {
     const list = await loadAnnouncements();
     const keep = list.filter((a) => a.id !== m[1]);
     await pipe(["DEL", "dann"], ...(keep.length ? [["RPUSH", "dann", ...keep.map((a) => JSON.stringify(a))]] : []));
+    forget(...LANGS.map((l) => "ann:" + l));
     await pushEvent({ at: Date.now(), type: "announce" });
     return json({ ok: true });
 });
@@ -1561,7 +1693,8 @@ async function buildQuestBoard() {
         .map((x) => ({ ...publicUser(x.u), points: x.q.points, stations: x.q.done.length }));
 }
 route("GET", "quest", async ({ user }) => {
-    const [q, mine, board] = await Promise.all([loadQuest(), questOf(user.id), questBoard()]);
+    // The stations and rewards are set once, so the list is shared for 5 min.
+    const [q, mine, board] = await Promise.all([cached("questdef", 300000, loadQuest), questOf(user.id), questBoard()]);
     const admin = user.role === "admin";
     return json({
         stations: q.stations.map((s) => ({ id: s.id, name: s.name, pts: s.pts, done: mine.done.includes(s.id), ...(admin ? { code: s.code } : {}) })),
@@ -1683,11 +1816,11 @@ async function loadApprovals() {
 }
 // Same numbers for everyone, so the CDN answers it: a crowd on the league
 // page (or a herd after an organizer saves) costs one function call per
-// region every few seconds. The app adds ?v=<save time> after a save, which
+// region every 20 s. The app adds ?v=<save time> after a save, which
 // is a fresh cache key, so nobody is served the old numbers.
 route("GET", "approvals", async () => json(await loadApprovals(), 200, {
     "cache-control": "public, max-age=0, must-revalidate",
-    "vercel-cdn-cache-control": "public, s-maxage=5, stale-while-revalidate=30",
+    "vercel-cdn-cache-control": "public, s-maxage=20, stale-while-revalidate=60",
 }), true);
 route("POST", "approvals", async ({ req, user }) => {
     if (user.role !== "admin")
@@ -1742,7 +1875,8 @@ async function loadReservations() {
 }
 route("GET", "store", async ({ user }) => {
     const admin = user.role === "admin";
-    const [products, list] = await Promise.all([loadStore(), admin ? loadReservations() : ownIds(user.id, "dresu:", "dresids", "dres:", 1000).then((ids) => recordsByIds("dres:", ids))]);
+    // Stock shown in the list is shared for 15 s; a reservation always checks the real stock.
+    const [products, list] = await Promise.all([admin ? loadStore() : cached("store", 15000, loadStore), admin ? loadReservations() : ownIds(user.id, "dresu:", "dresids", "dres:", 1000).then((ids) => recordsByIds("dres:", ids))]);
     return json({ products, reservations: admin ? list : list.filter((r) => r.uid === user.id).sort((a, b) => b.at - a.at) });
 });
 route("POST", "store/reserve", async ({ req, user }) => {
@@ -1807,6 +1941,7 @@ route("POST", "store/products/([\\w-]+)", async ({ req, user, m }) => {
     if (b.price !== undefined)
         p.price = Math.max(0, Math.min(500, Number(b.price) || 0));
     await cmd("SET", "dstore", JSON.stringify(products));
+    forget("store");
     return json({ product: p });
 });
 // ------------------------------------------------------------ merch pre-orders from the public website
@@ -2658,7 +2793,7 @@ async function importRoster(req, entries, { replace = false, by, source }) {
                     changed.push(u);
                 }
         for (let i = 0; i < changed.length; i += 200)
-            await pipe(...changed.slice(i, i + 200).map((u) => { const { blocked: _b, blockedBy: _bb, ...rec } = u; return ["SET", "du:" + u.id, JSON.stringify(rec)]; }));
+            await pipe(...changed.slice(i, i + 200).map((u) => { const { blocked: _b, blockedBy: _bb, ...rec } = u; return ["SET", "du:" + u.id, JSON.stringify(rec)]; }), usersChanged(...changed.slice(i, i + 200).map((u) => u.id)));
         if (changed.length) {
             forget("listed", "hall", "world", "qboard");
             await pushEvent({ at: now, type: "users" });
@@ -2749,7 +2884,7 @@ route("POST", "admin/roster/delete", async ({ req, user }) => {
     for (const u of gone)
         delete u.roster;
     if (gone.length)
-        await pipe(...gone.map((u) => { const { blocked: _b, blockedBy: _bb, ...rec } = u; return ["SET", "du:" + u.id, JSON.stringify(rec)]; }));
+        await pipe(...gone.map((u) => { const { blocked: _b, blockedBy: _bb, ...rec } = u; return ["SET", "du:" + u.id, JSON.stringify(rec)]; }), usersChanged(...gone.map((u) => u.id)));
     await pipe(["LPUSH", "drostlog", JSON.stringify({ at: Date.now(), by: user.name, source: b.all === true ? "clear" : "delete", total: b.all === true ? 0 : 1 })], ["LTRIM", "drostlog", 0, ROSTER_LOG_KEPT - 1]);
     return json({ ok: true });
 });
@@ -2762,7 +2897,7 @@ route("POST", "admin/roster/approve", async ({ req, user }) => {
     for (const u of waiting)
         Object.assign(u, { status: "active", approvedBy: user.name, approvedAt: now });
     if (waiting.length) {
-        await pipe(...waiting.map((u) => ["SET", "du:" + u.id, JSON.stringify(u)]));
+        await pipe(...waiting.map((u) => ["SET", "du:" + u.id, JSON.stringify(u)]), usersChanged(...waiting.map((u) => u.id)));
         forget("listed", "hall", "world", "qboard");
         await pushEvent({ at: now, type: "users" });
         const subject = pushSubject(req);
@@ -3004,7 +3139,7 @@ route("POST", "admin/approve-all", async ({ req, user }) => {
     for (const u of waiting)
         Object.assign(u, { status: "active", approvedBy: user.name, approvedAt: now });
     if (waiting.length) {
-        await pipe(...waiting.map((u) => ["SET", "du:" + u.id, JSON.stringify(u)]));
+        await pipe(...waiting.map((u) => ["SET", "du:" + u.id, JSON.stringify(u)]), usersChanged(...waiting.map((u) => u.id)));
         await pushEvent({ at: now, type: "users" });
         const subject = pushSubject(req);
         background(() => notify("messages", subject, (p) => ({ title: pt(p, "approved"), body: pt(p, "approvedBody"), url: "/home", tag: "approved" }), waiting.map((u) => u.id)));
@@ -3051,7 +3186,7 @@ route("POST", "admin/users/([\\w-]+)/delete", async ({ user, m }) => {
     const planned = await cmd("SMEMBERS", "dplan:" + u.id);
     if (planned.length)
         await pipe(...planned.map((sid) => ["SREM", "dplanby:" + sid, u.id]));
-    await pipe(["DEL", "du:" + u.id, "dph:" + u.id, "dsw:" + u.id, "dlk:" + u.id, "dmatch:" + u.id, "dqst:" + u.id, "dr:" + u.id, "dblk:" + u.id, "dblkby:" + u.id, "dpush:" + u.id, "dqu:" + u.id, "dresu:" + u.id, "dplan:" + u.id, "dcon:" + u.id, ...(u.cardTok ? ["dctok:" + u.cardTok] : [])], ["SREM", "dplanners", u.id], ["SREM", "dusers", u.id], ["SREM", "dpushers", u.id], ["SREM", "dqplayers", u.id], ["ZREM", "dpres", u.id], ...(u.email ? [["DEL", "de:" + u.email]] : []));
+    await pipe(["DEL", "du:" + u.id, "dph:" + u.id, "dsw:" + u.id, "dlk:" + u.id, "dmatch:" + u.id, "dqst:" + u.id, "dr:" + u.id, "dblk:" + u.id, "dblkby:" + u.id, "dpush:" + u.id, "dqu:" + u.id, "dresu:" + u.id, "dplan:" + u.id, "dcon:" + u.id, ...(u.cardTok ? ["dctok:" + u.cardTok] : [])], ["SREM", "dplanners", u.id], ["SREM", "dusers", u.id], ["SREM", "dpushers", u.id], ["SREM", "dqplayers", u.id], ["ZREM", "dpres", u.id], usersChanged(u.id), ...(u.email ? [["DEL", "de:" + u.email]] : []));
     await pushEvent({ at: Date.now(), type: "users" });
     return json({ ok: true });
 });
