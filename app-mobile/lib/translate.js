@@ -122,14 +122,41 @@ async function slot(fn) {
         waiting.shift()?.();
     }
 }
+// A translation never changes once made (the key is the text itself), so
+// each server instance also keeps the most recent ones in memory. A chat
+// message read by hundreds of phones, or the programme opened by everyone,
+// then costs no storage read at all after the first time.
+const LOCAL_MAX = 8000;
+const local = new Map();
+function remember(k, text) {
+    if (local.has(k))
+        local.delete(k);
+    else if (local.size >= LOCAL_MAX)
+        local.delete(local.keys().next().value);
+    local.set(k, text);
+}
 // Cached translations for many texts at once (null where missing).
 export async function peekMany(items, to) {
-    const todo = items.map((it, i) => ({ ...it, i })).filter((it) => it.text && it.from !== to);
     const out = items.map((it) => (it.text && it.from !== to ? null : it.text));
+    const todo = [];
+    items.forEach((it, i) => {
+        if (!it.text || it.from === to)
+            return;
+        const k = key(it.text, to);
+        const hit = local.get(k);
+        if (hit != null)
+            out[i] = hit;
+        else
+            todo.push({ i, k });
+    });
     if (!todo.length)
         return out;
-    const res = (await cmd("MGET", ...todo.map((it) => key(it.text, to))));
-    todo.forEach((it, j) => (out[it.i] = res[j]));
+    const res = (await cmd("MGET", ...todo.map((it) => it.k)));
+    todo.forEach((it, j) => {
+        out[it.i] = res[j];
+        if (res[j] != null)
+            remember(it.k, res[j]);
+    });
     return out;
 }
 // When a new chat message reaches hundreds of open phones at once, every
@@ -148,9 +175,14 @@ export function translate(text, from, to) {
     return p;
 }
 async function translateOnce(text, from, to, k) {
+    const mem = local.get(k);
+    if (mem != null)
+        return { text: mem, translated: true };
     const hit = (await cmd("GET", k));
-    if (hit)
+    if (hit) {
+        remember(k, hit);
         return { text: hit, translated: true };
+    }
     const fn = provider();
     if (!fn)
         return { text, translated: false };
@@ -161,6 +193,7 @@ async function translateOnce(text, from, to, k) {
         if (!out)
             throw new Error("empty");
         await pipe(["SET", k, out, "EX", TTL]);
+        remember(k, out);
         return { text: out, translated: out !== text };
     }
     catch (err) {
