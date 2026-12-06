@@ -88,6 +88,7 @@ const ICON = {
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   bus: BUS_ICON,
   bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
   compass: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
   sparkle: '<svg viewBox="0 0 24 24"><path d="M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5zM18.5 15.5c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8z"/></svg>',
   shield: SHIELD_ICON,
@@ -3132,14 +3133,32 @@ function viewApprovalsEdit(screen) {
 
 // ------------------------------------------------------------------ conference store
 function productArt(p) {
-  const art = h("span", { class: "product-art art-" + (p.id.startsWith("wb") ? "band" : p.id) });
+  const art = h("span", { class: "product-art art-" + (p.art || p.id) });
   art.style.setProperty("--c", p.color);
   return art;
+}
+// Colour dots for products that come in more than one colour (same
+// colours as the website's /merch page).
+function colorPicker(p, art) {
+  if (!p.colors?.length) return { el: null, value: () => "" };
+  let cur = p.colors[0].name;
+  const dots = p.colors.map((c) => {
+    const b = h("button", { type: "button", class: "swatch" + (c.name === cur ? " on" : ""), role: "radio", "aria-checked": String(c.name === cur), "aria-label": c.name, title: c.name, onclick: () => {
+      cur = c.name;
+      art.style.setProperty("--c", c.hex);
+      dots.forEach((d, i) => { const on = p.colors[i].name === cur; d.classList.toggle("on", on); d.setAttribute("aria-checked", String(on)); });
+      name.textContent = c.name;
+    } });
+    b.style.setProperty("--sw", c.hex);
+    return b;
+  });
+  const name = h("span", { class: "swatch-name" }, cur);
+  return { el: h("span", { class: "swatches", role: "radiogroup", "aria-label": t("storeColor") }, dots, name), value: () => cur };
 }
 
 function viewStore(screen) {
   const admin = state.user.role === "admin";
-  const basket = new Map(); // key id|size -> {id,size,qty,price,name}
+  const basket = new Map(); // key id|size|color -> {id,size,color,qty,price,name}
   const grid = h("div", { class: "store-grid" }, h("div", { class: "loading" }));
   const mine = h("div", {});
   const bar = h("div", { class: "basket", hidden: true });
@@ -3178,12 +3197,15 @@ function viewStore(screen) {
       return grid.replaceChildren(h("p", { class: "empty" }, errText(e)));
     }
     grid.replaceChildren(...d.products.filter((p) => p.on || admin).map((p) => {
-      const size = p.sizes.length ? h("select", { class: "size", "aria-label": t("storeSize") }, p.sizes.map((s) => h("option", { value: s }, s))) : null;
+      const size = p.sizes.length > 1 ? h("select", { class: "size", "aria-label": t("storeSize") }, p.sizes.map((s) => h("option", { value: s }, s))) : null;
       if (size) size.value = p.sizes.includes("M") ? "M" : p.sizes[0];
+      const art = productArt(p);
+      const color = colorPicker(p, art);
       const add = h("button", { type: "button", class: "btn btn-small", disabled: !p.on }, t("storeAdd"));
       add.addEventListener("click", () => {
-        const key = p.id + "|" + (size?.value || "");
-        const cur = basket.get(key) || { id: p.id, size: size?.value || "", qty: 0, price: p.price, name: p.name };
+        const sz = size?.value || p.sizes[0] || "";
+        const key = p.id + "|" + sz + "|" + color.value();
+        const cur = basket.get(key) || { id: p.id, size: sz, color: color.value(), qty: 0, price: p.price, name: p.name };
         cur.qty = Math.min(10, cur.qty + 1);
         basket.set(key, cur);
         try { navigator.vibrate?.(12); } catch {}
@@ -3196,9 +3218,10 @@ function viewStore(screen) {
         await api("POST", "/api/store/products/" + p.id, { on: !p.on }).catch((e) => toast(errText(e)));
         load();
       } }, p.on ? t("storeOn") : t("storeOff")) : null;
-      return h("article", { class: "product" + (p.on ? "" : " off") }, productArt(p),
+      return h("article", { class: "product" + (p.on ? "" : " off") }, art,
         h("span", { class: "product-cat" }, t("cat_" + p.cat)),
         h("h3", {}, dataText(p.name)),
+        color.el,
         h("span", { class: "product-foot" }, h("span", { class: "price" }, `€${p.price}`), size, add),
         toggle);
     }));
@@ -3216,7 +3239,7 @@ function viewStore(screen) {
   load();
 }
 
-const itemText = (i) => `${i.qty}× ${dataText(i.name)}${i.size ? " " + i.size : ""}`;
+const itemText = (i) => `${i.qty}× ${dataText(i.name)}${[i.size, i.color].filter(Boolean).map((x) => " " + x).join(" ·")}`;
 const resStatus = (r) => h("span", { class: "status " + (r.status === "collected" ? "status-ok" : r.status === "cancelled" ? "status-off" : "status-wait") }, t("res_" + r.status));
 const resDate = (r) => new Date(r.at).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 
@@ -3265,7 +3288,11 @@ function viewStoreAdmin(screen) {
   const search = h("input", { type: "search", class: "search", placeholder: t("searchPeople"), "aria-label": t("searchPeople"), autocomplete: "off" });
   search.addEventListener("input", () => ((q = search.value.trim().toLowerCase()), draw()));
   const chips = h("div", { class: "chips chips-scroll" });
-  screen.append(navBar({ title: t("storeAllRes"), back: "/store" }), totals, h("div", { class: "store-search-wrap" }, search), chips, list);
+  const excel = h("a", { href: "/api/store/export", download: "", class: "store-link store-excel" },
+    icon("download"),
+    h("span", { class: "row-text" }, h("span", { class: "row-value" }, t("storeExcel")), h("span", { class: "row-label" }, t("storeExcelSub"))),
+    icon("chevron"));
+  screen.append(navBar({ title: t("storeAllRes"), back: "/store" }), excel, totals, h("div", { class: "store-search-wrap" }, search), chips, list);
   const draw = () => {
     if (!data) return;
     const all = data.reservations;
@@ -3273,7 +3300,8 @@ function viewStoreAdmin(screen) {
     chips.replaceChildren(...["reserved", "collected", "cancelled", "all"].map((st) => h("button", { type: "button", class: "chip" + (st === filter ? " on" : ""), onclick: () => ((filter = st), draw()) }, `${st === "all" ? t("all") : t("res_" + st)} · ${count(st)}`)));
     const sum = new Map();
     for (const r of all) if (r.status === "reserved") for (const i of r.items) {
-      const k = dataText(i.name) + (i.size ? ` (${i.size})` : "");
+      const v = [i.size, i.color].filter(Boolean).join(" · ");
+      const k = dataText(i.name) + (v ? ` (${v})` : "");
       sum.set(k, (sum.get(k) || 0) + i.qty);
     }
     const money = all.filter((r) => r.status === "reserved").reduce((a, r) => a + r.total, 0);
