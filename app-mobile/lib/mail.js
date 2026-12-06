@@ -134,7 +134,7 @@ export function resetEmail(user, appUrl, token) {
 export const sendResetEmail = (user, appUrl, token, opts) => sendMail({ to: user.email, ...resetEmail(user, appUrl, token) }, opts);
 
 // ------------------------------------------------------------ sending
-export async function sendMail({ to, subject, text, html, replyTo: replyFor }, { env = process.env, fetchImpl = fetch } = {}) {
+export async function sendMail({ to, subject, text, html, replyTo: replyFor, attachments }, { env = process.env, fetchImpl = fetch } = {}) {
     const rcpt = (Array.isArray(to) ? to : [to]).map((s) => String(s).trim()).filter(validEmail);
     const kind = provider(env);
     if (!kind)
@@ -142,6 +142,10 @@ export async function sendMail({ to, subject, text, html, replyTo: replyFor }, {
     if (!rcpt.length)
         return { sent: false, reason: "no_recipient" };
     const msg = { to: rcpt, subject: oneLine(subject, 200), text, html };
+    // Files: [{ filename, content: Buffer, type }]
+    const files = (Array.isArray(attachments) ? attachments : []).filter((a) => a && Buffer.isBuffer(a.content)).map((a) => ({ filename: oneLine(a.filename, 120).replace(/["\\/]/g, "_") || "file", content: a.content, type: oneLine(a.type, 120) || "application/octet-stream" }));
+    if (files.length)
+        msg.attachments = files;
     // A per-message reply address (e.g. the customer of a merch order) wins.
     const replyTo = validEmail(oneLine(replyFor, 200)) ? oneLine(replyFor, 200) : oneLine(env.MAIL_REPLY_TO, 200);
     if (validEmail(replyTo))
@@ -157,7 +161,7 @@ async function sendResend(msg, env, fetchImpl) {
     const res = await fetchImpl("https://api.resend.com/emails", {
         method: "POST",
         headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-        body: JSON.stringify({ from: oneLine(env.MAIL_FROM, 200) || RESEND_TEST_FROM, ...msg }),
+        body: JSON.stringify({ from: oneLine(env.MAIL_FROM, 200) || RESEND_TEST_FROM, ...msg, ...(msg.attachments ? { attachments: msg.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })) } : {}) }),
         signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
@@ -178,19 +182,10 @@ function parseFrom(s, fallback) {
 const encWord = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s, "utf8").toString("base64")}?=`);
 const b64lines = (s) => Buffer.from(s, "utf8").toString("base64").replace(/.{76}/g, "$&\r\n");
 
-export function buildMime({ from, to, subject, text, html, reply_to }) {
+export function buildMime({ from, to, subject, text, html, reply_to, attachments }) {
     const boundary = "b_" + randomBytes(12).toString("hex");
     const fromHdr = from.name ? `${encWord(from.name.replace(/["\\]/g, ""))} <${from.address}>` : from.address;
-    return [
-        `From: ${fromHdr}`,
-        `To: ${to.join(", ")}`,
-        ...(reply_to ? [`Reply-To: ${reply_to}`] : []),
-        `Subject: ${encWord(subject)}`,
-        `Date: ${new Date().toUTCString()}`,
-        `Message-ID: <${randomBytes(12).toString("hex")}@${from.address.split("@")[1]}>`,
-        "MIME-Version: 1.0",
-        `Content-Type: multipart/alternative; boundary="${boundary}"`,
-        "",
+    const alt = [
         `--${boundary}`,
         "Content-Type: text/plain; charset=utf-8",
         "Content-Transfer-Encoding: base64",
@@ -202,6 +197,37 @@ export function buildMime({ from, to, subject, text, html, reply_to }) {
         "",
         b64lines(html),
         `--${boundary}--`,
+    ];
+    const files = attachments || [];
+    const mixed = "m_" + randomBytes(12).toString("hex");
+    const body = files.length
+        ? [
+            `Content-Type: multipart/mixed; boundary="${mixed}"`,
+            "",
+            `--${mixed}`,
+            `Content-Type: multipart/alternative; boundary="${boundary}"`,
+            "",
+            ...alt,
+            ...files.flatMap((a) => [
+                `--${mixed}`,
+                `Content-Type: ${a.type}; name="${encWord(a.filename)}"`,
+                `Content-Disposition: attachment; filename="${encWord(a.filename)}"`,
+                "Content-Transfer-Encoding: base64",
+                "",
+                a.content.toString("base64").replace(/.{76}/g, "$&\r\n"),
+            ]),
+            `--${mixed}--`,
+        ]
+        : [`Content-Type: multipart/alternative; boundary="${boundary}"`, "", ...alt];
+    return [
+        `From: ${fromHdr}`,
+        `To: ${to.join(", ")}`,
+        ...(reply_to ? [`Reply-To: ${reply_to}`] : []),
+        `Subject: ${encWord(subject)}`,
+        `Date: ${new Date().toUTCString()}`,
+        `Message-ID: <${randomBytes(12).toString("hex")}@${from.address.split("@")[1]}>`,
+        "MIME-Version: 1.0",
+        ...body,
         "",
     ].join("\r\n");
 }
