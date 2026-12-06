@@ -1449,7 +1449,7 @@ html[data-nav="tab"]::view-transition-new(root) { animation: vt-fade-in 0.26s cu
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.match-chip .avatar { width: 56px; height: 56px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--bordeaux); }
+.match-chip .avatar { width: 56px; height: 56px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tint); }
 .deck {
   position: relative;
   height: clamp(300px, calc(100dvh - 360px), 520px);
@@ -2361,6 +2361,23 @@ ol.group { list-style: none; margin: 0; padding: 0; }
 .art-bottle::before { left: 50%; top: 22px; width: 34px; height: 72px; transform: translateX(-50%); background: var(--c); border-radius: 12px 12px 10px 10px; }
 .art-bottle::after { left: 50%; top: 12px; width: 18px; height: 14px; transform: translateX(-50%); background: #c4c4c4; border-radius: 4px; }
 .art-notebook::before { left: 50%; top: 16px; width: 58px; height: 74px; transform: translateX(-50%); background: var(--c); border-radius: 4px 10px 10px 4px; box-shadow: inset 6px 0 0 rgba(251, 250, 244, 0.25); }
+/* Same catalogue as the website /merch (2026-12-06): a neutral backdrop so white and black items both show. */
+.product-art { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, #e6dfd2), color-mix(in srgb, var(--c) 22%, #d3cabb)); transition: background 0.25s; }
+.product-art::before, .product-art::after { transition: background-color 0.25s, border-color 0.25s; }
+.art-hoodie::before { left: 50%; top: 22px; width: 78px; height: 70px; transform: translateX(-50%); background: var(--c); border-radius: 6px; clip-path: polygon(30% 0, 70% 0, 100% 22%, 100% 100%, 86% 100%, 84% 40%, 80% 40%, 80% 100%, 20% 100%, 20% 40%, 16% 40%, 14% 100%, 0 100%, 0 22%); }
+.art-hoodie::after { left: 50%; top: 12px; width: 34px; height: 24px; transform: translateX(-50%); background: color-mix(in srgb, var(--c) 82%, #0c0c0c); border-radius: 17px 17px 8px 8px; }
+.art-cap::before { left: 50%; top: 30px; width: 70px; height: 40px; transform: translateX(-50%); background: var(--c); border-radius: 36px 36px 4px 4px; }
+.art-cap::after { left: calc(50% + 10px); top: 66px; width: 54px; height: 10px; background: color-mix(in srgb, var(--c) 80%, #0c0c0c); border-radius: 2px 10px 10px 2px; }
+.art-keychain::before { left: calc(50% - 26px); top: 18px; width: 26px; height: 26px; border: 4px solid #a8a29a; border-radius: 50%; }
+.art-keychain::after { left: calc(50% - 10px); top: 38px; width: 40px; height: 52px; background: var(--c); border-radius: 8px 8px 20px 20px; transform: rotate(-12deg); }
+.art-stickers::before { left: calc(50% - 34px); top: 24px; width: 50px; height: 50px; background: var(--c); border-radius: 12px; transform: rotate(-10deg); box-shadow: 0 0 0 4px #fbfaf4; }
+.art-stickers::after { left: calc(50% + 2px); top: 40px; width: 40px; height: 40px; background: #f7e5d0; border-radius: 50%; box-shadow: 0 0 0 4px #fbfaf4, inset 0 0 0 9px var(--c); }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.swatch { width: 24px; height: 24px; padding: 0; border: 1px solid color-mix(in srgb, var(--label) 28%, transparent); border-radius: 50%; background: var(--sw); cursor: pointer; position: relative; }
+.swatch::after { content: ""; position: absolute; inset: -6px; } /* 36px touch target */
+.swatch.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--tint); }
+.swatch-name { font-size: 12px; color: var(--label-2); }
+.store-excel { margin: 0 0 12px; }
 .basket { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + 10px); z-index: 20; display: flex; align-items: center; gap: 10px; max-width: calc(var(--col) - 24px); margin: 0 auto; padding: 10px 10px 10px 16px; border-radius: 18px; color: #fbfaf4; background: #141414; box-shadow: 0 10px 30px rgba(12, 12, 12, 0.25); animation: tile-in 0.3s both; }
 .basket-text { flex: 1; }
 .basket .btn-small { background: var(--bordeaux); }

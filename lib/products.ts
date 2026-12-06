@@ -6,7 +6,8 @@ import type { Product } from "./types";
 // Previews are drawn (components/merch/MerchMockup.tsx), not photos.
 // Pre-orders are checked against a copy of this list in the delegate
 // app (app-mobile/lib/merch.js): keep ids, prices, sizes and colour
-// names the same in both.
+// names the same in both. The app store sells the same list; organizers'
+// on/off and price changes there reach this page via /api/merch/catalog.
 // ============================================================
 
 export const CURRENCY = "EUR";

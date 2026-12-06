@@ -15,7 +15,8 @@ import { approvalEnabled, provider as mailProvider, sendApprovedEmail, sendMail,
 import { hasSubscription, publicKey, pushers, removeSubscription, saveSubscription, sendToUser, validSubscription } from "./push.js";
 import { turnstileSiteKey, verifyTurnstile } from "./security.js";
 import { ROSTER_MAX, cleanEntry, parseRoster, toCsv } from "./roster.js";
-import { MERCH_KVKK_VERSION, cleanOrder, merchOriginAllowed, merchRecipients, orderMail } from "./merch.js";
+import { MERCH_KVKK_VERSION, changeMail, cleanOrder, itemOf, liveCatalogue, merchOriginAllowed, merchRecipients, orderSheets, sheetFileName } from "./merch.js";
+import { xlsx } from "./xlsx.js";
 
 // Run work after the response is sent. On Vercel the platform's request
 // context keeps the function alive until it is done (same mechanism the
@@ -1860,18 +1861,45 @@ route("POST", "approvals/new-week", async ({ user }) => {
     return json(data);
 });
 // ------------------------------------------------------------ conference store (reserve now, pay and collect at the venue)
-const STORE_SEED = [
-    ["wb-azure", "Wristband · Azure", 4, "accessories", "#2E86C1", ""], ["wb-coral", "Wristband · Coral", 4, "accessories", "#F06B5B", ""],
-    ["wb-sea", "Wristband · Seafoam", 4, "accessories", "#4DB6A0", ""], ["tshirt", "EUROXPRO T-shirt", 18, "apparel", "#7A1F3D", "XS,S,M,L,XL,XXL"],
-    ["tote", "Mediterranean tote bag", 12, "accessories", "#E9D8BC", ""], ["pin", "Enamel pin", 6, "accessories", "#C9A227", ""],
-    ["bottle", "Reusable bottle", 14, "accessories", "#1F4D6B", ""], ["notebook", "Notebook", 8, "stationery", "#3B3B3B", ""],
-].map(([id, name, price, cat, color, sizes]) => ({ id, name, price, cat, color, sizes: sizes ? sizes.split(",") : [], on: true }));
+// The app store and the website /merch sell the same catalogue
+// (lib/merch.js). Organizers switch items on/off and set prices here; the
+// website reads the same list from /api/merch/catalog. Every order, from
+// either side, is a reservation `dres:<id>`; each change e-mails the full
+// list as an Excel file to MERCH_NOTIFY_EMAIL (euroxpro27@gmail.com).
 async function loadStore() {
-    return parse(await cmd("GET", "dstore")) || STORE_SEED;
+    return liveCatalogue(parse(await cmd("GET", "dmerch")));
 }
 async function loadReservations() {
     const ids = await cmd("LRANGE", "dresids", 0, 999);
     return ids.length ? (await cmd("MGET", ...ids.map((x) => "dres:" + x))).map((r) => parse(r)).filter(Boolean) : [];
+}
+// The full spreadsheet. App reservations made before 2026-12-06 carry no
+// e-mail, so it comes from the account.
+async function merchWorkbook() {
+    const all = await loadReservations();
+    const uids = [...new Set(all.filter((r) => r.source !== "web" && !r.email).map((r) => r.uid))];
+    const people = {};
+    for (let i = 0; i < uids.length; i += 200)
+        for (const u of (await cmd("MGET", ...uids.slice(i, i + 200).map((x) => "du:" + x))).map((x) => parse(x)).filter(Boolean))
+            people[u.id] = { name: u.name, email: u.email, entity: u.entity, country: u.country };
+    return { all, file: xlsx(orderSheets(all, people)) };
+}
+function notifyMerch(req, change, r, extra = {}) {
+    const to = merchRecipients();
+    if (!to.length)
+        return;
+    const appUrl = appAddress(req);
+    background(async () => {
+        if (!(await mailQuota(1)))
+            return console.warn("[delegate mail] daily limit reached: merch e-mail skipped");
+        const { all, file } = await merchWorkbook();
+        await sendMail({
+            to,
+            replyTo: r.email || "",
+            ...changeMail({ change, r, all, appUrl, ...extra }),
+            attachments: [{ filename: sheetFileName(), content: file, type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }],
+        });
+    });
 }
 route("GET", "store", async ({ user }) => {
     const admin = user.role === "admin";
@@ -1889,16 +1917,19 @@ route("POST", "store/reserve", async ({ req, user }) => {
         .map((x) => {
             const p = products.find((pp) => pp.id === x.id && pp.on);
             const qty = Math.max(1, Math.min(10, Math.round(Number(x.qty) || 1)));
-            if (!p || (p.sizes.length && !p.sizes.includes(x.size)))
+            const size = p?.sizes.length === 1 ? p.sizes[0] : x.size;
+            const color = p?.colors.length ? String(x.color || "") : "";
+            if (!p || (p.sizes.length && !p.sizes.includes(size)) || (p.colors.length && !p.colors.some((c) => c.name === color)))
                 return null;
-            return { id: p.id, name: p.name, size: p.sizes.length ? x.size : "", qty, price: p.price };
+            return itemOf(p, p.sizes.length ? size : "", color, qty);
         })
         .filter(Boolean);
     if (!items.length)
         throw new HttpError(400, "empty");
-    const r = { id: newId(), uid: user.id, name: user.name, entity: user.entity || "", items, total: items.reduce((a, x) => a + x.qty * x.price, 0), at: Date.now(), status: "reserved" };
+    const r = { id: newId(), uid: user.id, source: "app", name: user.name, email: user.email || "", entity: user.entity || "", country: user.country || "", items, total: items.reduce((a, x) => a + x.qty * x.price, 0), at: Date.now(), status: "reserved" };
     await ownIds(user.id, "dresu:", "dresids", "dres:", 1000);
     await pipe(["SET", "dres:" + r.id, JSON.stringify(r)], ["LPUSH", "dresids", r.id], ["SADD", "dresu:" + user.id, r.id]);
+    notifyMerch(req, "new", r);
     return json({ reservation: r }, 201);
 });
 route("POST", "store/reservations/([\\w-]+)", async ({ req, user, m }) => {
@@ -1906,26 +1937,36 @@ route("POST", "store/reservations/([\\w-]+)", async ({ req, user, m }) => {
     if (!r || (r.uid !== user.id && user.role !== "admin"))
         throw new HttpError(404, "not_found");
     const b = await readJson(req);
+    let change, removed;
     // Take one item out of a reservation that is not collected yet; the last
     // item out cancels it.
     if (Number.isInteger(b.remove)) {
         if (r.status !== "reserved" || !r.items[b.remove])
             throw new HttpError(400, "bad_status");
-        if (r.items.length === 1)
+        if (r.items.length === 1) {
             r.status = "cancelled";
+            change = "cancelled";
+        }
         else {
-            r.items.splice(b.remove, 1);
+            [removed] = r.items.splice(b.remove, 1);
             r.total = r.items.reduce((a, x) => a + x.qty * x.price, 0);
+            change = "removed";
         }
     }
     // Delegates and organizers can cancel; organizers mark collected.
     else if (b.status === "cancelled" && r.status === "reserved")
-        r.status = "cancelled";
-    else if (user.role === "admin" && ["reserved", "collected"].includes(b.status))
+        (r.status = "cancelled"), (change = "cancelled");
+    else if (user.role === "admin" && ["reserved", "collected"].includes(b.status) && b.status !== r.status) {
+        change = b.status === "collected" ? "collected" : "reopened";
         r.status = b.status;
+    }
+    else if (user.role === "admin" && b.status === r.status)
+        return json({ reservation: r });
     else
         throw new HttpError(400, "bad_status");
+    r.updatedAt = Date.now();
     await cmd("SET", "dres:" + r.id, JSON.stringify(r));
+    notifyMerch(req, change, r, { removed, by: r.uid === user.id ? "" : `${user.name} (organizatör)` });
     return json({ reservation: r });
 });
 route("POST", "store/products/([\\w-]+)", async ({ req, user, m }) => {
@@ -1936,19 +1977,42 @@ route("POST", "store/products/([\\w-]+)", async ({ req, user, m }) => {
     const p = products.find((x) => x.id === m[1]);
     if (!p)
         throw new HttpError(404, "not_found");
+    const over = parse(await cmd("GET", "dmerch")) || {};
+    const o = (over[p.id] = { ...(over[p.id] || {}) });
     if (typeof b.on === "boolean")
-        p.on = b.on;
+        p.on = o.on = b.on;
     if (b.price !== undefined)
-        p.price = Math.max(0, Math.min(500, Number(b.price) || 0));
-    await cmd("SET", "dstore", JSON.stringify(products));
+        p.price = o.price = Math.max(0, Math.min(500, Math.round(Number(b.price) || 0)));
+    await cmd("SET", "dmerch", JSON.stringify(over));
     forget("store");
+    forget("merchcat");
     return json({ product: p });
+});
+// Organizers: every pre-order (website + app) as one Excel file.
+route("GET", "store/export", async ({ user }) => {
+    if (user.role !== "admin")
+        throw new HttpError(403, "forbidden");
+    const { file } = await merchWorkbook();
+    return new Response(file, {
+        headers: {
+            "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "content-disposition": `attachment; filename="${sheetFileName()}"`,
+            "cache-control": "private, no-store",
+        },
+    });
 });
 // ------------------------------------------------------------ merch pre-orders from the public website
 // Open (no account), posted cross-origin from the website only (see
 // lib/merch.js and corsFor below). Kept as a store reservation with
 // source "web", so organizers handle them in /store/admin with the rest.
 const MERCH_PATH = "merch/order";
+const MERCH_CATALOG = "merch/catalog";
+// What the website shows: on sale or not and the price, as organizers set
+// them in the app. Shared for 30 s per instance.
+route("GET", MERCH_CATALOG, async () => {
+    const list = isConfigured ? await cached("merchcat", 30000, loadStore) : liveCatalogue();
+    return json({ products: list.map((p) => ({ id: p.id, on: p.on, price: p.price })) }, 200, { "cache-control": "public, max-age=30" });
+}, true);
 route("POST", MERCH_PATH, async ({ req }) => {
     if (!isConfigured)
         throw new HttpError(503, "storage_missing");
@@ -1965,7 +2029,7 @@ route("POST", MERCH_PATH, async ({ req }) => {
         secLog("merch_limit", req);
         throw new HttpError(429, "rate_limited");
     }
-    const o = cleanOrder(b);
+    const o = cleanOrder(b, await loadStore());
     if (await limited("merchm:" + sha256(o.email), 5, 86400))
         throw new HttpError(429, "rate_limited");
     const r = {
@@ -1975,26 +2039,18 @@ route("POST", MERCH_PATH, async ({ req }) => {
     };
     await pipe(["SET", "dres:" + r.id, JSON.stringify(r)], ["LPUSH", "dresids", r.id]);
     countStat("merch_web");
-    const to = merchRecipients();
-    if (to.length) {
-        const appUrl = appAddress(req);
-        background(async () => {
-            if (!(await mailQuota(1)))
-                return console.warn("[delegate mail] daily limit reached: merch order e-mail skipped");
-            await sendMail({ to, replyTo: r.email, ...orderMail(r, appUrl) });
-        });
-    }
+    notifyMerch(req, "new", r);
     return json({ ok: true, id: r.id, total: r.total }, 201);
 }, true);
 // Which cross-origin headers a request gets: only the merch order path,
 // only from the website's own origins.
 function corsFor(req, path) {
     const origin = req.headers.get("origin");
-    if (path !== MERCH_PATH || !origin || !merchOriginAllowed(origin))
+    if ((path !== MERCH_PATH && path !== MERCH_CATALOG) || !origin || !merchOriginAllowed(origin))
         return null;
     return {
         "access-control-allow-origin": origin,
-        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-methods": path === MERCH_CATALOG ? "GET, OPTIONS" : "POST, OPTIONS",
         "access-control-allow-headers": "content-type",
         "access-control-max-age": "86400",
         vary: "Origin",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, Trash2, Send, X, Minus, Plus, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -95,6 +95,38 @@ export function MerchStore({
     shownAt.current = Date.now();
   }, []);
 
+  // The app's store and this page sell one catalogue: organizers switch
+  // items off or change a price in the app, and the page follows. If the
+  // app can't be reached, the built-in list stays.
+  const [live, setLive] = useState<Record<string, { on: boolean; price: number }> | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(orderEndpoint.replace(/\/order$/, "/catalog"), { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!Array.isArray(d?.products)) return;
+        const next: Record<string, { on: boolean; price: number }> = Object.fromEntries(
+          d.products.map((x: { id: string; on: boolean; price: number }) => [x.id, { on: x.on !== false, price: Number(x.price) }])
+        );
+        setLive(next);
+        // Anything already in the list follows the live catalogue too.
+        setCart((prev) =>
+          prev
+            .filter((i) => next[i.product.id]?.on !== false)
+            .map((i) => (next[i.product.id] && Number.isFinite(next[i.product.id].price) ? { ...i, product: { ...i.product, price: next[i.product.id].price } } : i))
+        );
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [orderEndpoint]);
+  const catalogue = useMemo(
+    () =>
+      products
+        .filter((p) => !live || live[p.id]?.on !== false)
+        .map((p) => (live?.[p.id] && Number.isFinite(live[p.id].price) ? { ...p, price: live[p.id].price } : p)),
+    [products, live]
+  );
+
   // Escape closes the product sheet; focus moves into it when it opens.
   useEffect(() => {
     if (!active) return;
@@ -104,7 +136,7 @@ export function MerchStore({
     return () => window.removeEventListener("keydown", onKey);
   }, [active]);
 
-  const filtered = products.filter((p) => selectedCategory === "all" || p.category === selectedCategory);
+  const filtered = catalogue.filter((p) => selectedCategory === "all" || p.category === selectedCategory);
   const count = cart.reduce((n, i) => n + i.quantity, 0);
   const subtotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
 
