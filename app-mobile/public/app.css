@@ -3409,3 +3409,69 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
 @keyframes th-bloom { to { scale: 1; opacity: 1; } }
 @keyframes th-core { from { scale: 0.6; opacity: 0; } }
 @keyframes th-in { from { opacity: 0; scale: 0.92; } }
+
+/* ---------- plenary: walking, chat, wardrobe, screen (PR plenary social) ---------- */
+.hall-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hall-btn.hall-sit { font-size: 14px; padding: 0 12px 0 10px; background: rgba(232, 147, 140, 0.92); color: #2a0000; }
+.hall-btn.hall-spin { font-size: 12px; font-weight: 700; letter-spacing: -0.02em; }
+.hall-video { position: absolute; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; left: 0; top: 0; }
+.hall-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.hall-tools .btn { gap: 6px; }
+.hall-tools .icon { width: 18px; height: 18px; }
+.person-sheet.team { box-shadow: inset 0 0 0 1.5px #e8938c; }
+
+.pchat { margin: 12px 0 0; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--sep); overflow: hidden; }
+.pchat-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px; }
+.pchat-title { font-weight: 700; font-size: 16px; }
+.pchat-live { display: inline-flex; align-items: center; gap: 5px; color: var(--label-2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.pchat-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d93a3a; animation: pchat-pulse 1.6s ease-in-out infinite; }
+@keyframes pchat-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .pchat-live::before { animation: none; } }
+.pchat-toggle { margin-left: auto; border: 0; background: var(--fill); color: var(--label); border-radius: 14px; padding: 5px 10px; font: 600 12px/1.2 var(--font-text); cursor: pointer; }
+.pchat-list { height: 190px; overflow-y: auto; padding: 4px 14px 8px; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+.pchat-list.empty::before { content: attr(data-empty); margin: auto; color: var(--label-3); font-size: 14px; }
+.pchat-row { display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 1.35; min-width: 0; }
+.pchat-name { flex: none; border: 0; padding: 0; background: none; color: var(--tint); font: 700 14px/1.35 var(--font-text); cursor: pointer; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pchat-row.org .pchat-name::after { content: " · CC"; color: #e8938c; }
+.pchat-row.mine .pchat-name { color: var(--label-2); }
+.pchat-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pchat-time { flex: none; color: var(--label-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.pchat-more { flex: none; border: 0; background: none; color: var(--label-3); font-size: 18px; line-height: 1; padding: 0 2px; cursor: pointer; }
+.pchat-off { margin: 0 14px 8px; }
+.pchat-form { display: flex; gap: 8px; padding: 8px 10px 10px; border-top: 1px solid var(--sep); }
+.pchat-input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--fill); color: var(--label); font: 400 16px var(--font-text); }
+.pchat-input:disabled { opacity: 0.5; }
+.pchat-send { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bordeaux); color: #fbfaf4; display: grid; place-items: center; cursor: pointer; }
+.pchat-send:disabled { opacity: 0.4; }
+.pchat-send .icon { width: 20px; height: 20px; }
+.pchat-quote { margin: 0 0 12px; font-style: italic; overflow-wrap: anywhere; }
+
+.sheet-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 16px; }
+.sheet-actions .btn { width: 100%; min-height: 46px; margin-top: 0; }
+.sheet-actions .btn.btn-tinted { border-radius: 12px; }
+
+.wardrobe { max-height: 92dvh; overflow-y: auto; }
+.wardrobe-stage { position: relative; display: flex; justify-content: center; width: 100%; margin: 6px 0 4px; border-radius: 16px; background: radial-gradient(ellipse at 50% 85%, rgba(114, 0, 0, 0.22), transparent 70%), var(--fill); }
+.wardrobe-preview { width: 150px; height: 220px; }
+.wardrobe-turn { position: absolute; right: 8px; bottom: 8px; }
+.wardrobe-opts { width: 100%; }
+.wardrobe-group { margin-top: 10px; }
+.wardrobe-label { margin: 0 0 6px; color: var(--label-2); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.wardrobe-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.wardrobe-row::-webkit-scrollbar { display: none; }
+.wardrobe-opt { flex: none; min-width: 36px; height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: var(--fill); color: var(--label); font: 500 14px var(--font-text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.wardrobe-opt[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bordeaux); background: color-mix(in srgb, var(--bordeaux) 14%, transparent); }
+.wardrobe-swatch { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(12, 12, 12, 0.2); }
+.wardrobe-opt:has(.wardrobe-swatch) { padding: 0; width: 36px; }
+
+.pfield { width: 100%; height: 44px; margin-top: 10px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--fill); color: var(--label); font: 400 16px var(--font-text); }
+.pfile { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.sheet .segmented { width: 100%; margin-top: 14px; }
+.screen-pane { width: 100%; margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.screen-pane .btn { width: 100%; }
+.screen-thumb { width: 100%; max-height: 160px; object-fit: contain; border-radius: 10px; background: #0c0c0c; }
+
+.card-again { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 4px 10px; border-radius: 12px; background: rgba(12, 12, 12, 0.6); color: #fbfaf4; font-size: 12px; font-weight: 600; }
+@media (max-width: 600px) {
+  .hall.hall3d { height: clamp(380px, calc(100dvh - 330px), 560px); }
+}
