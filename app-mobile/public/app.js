@@ -3,6 +3,7 @@ import { t, setLang, getLang, detectLang, LANGS, locale, dataText } from "./i18n
 import { PLACES, CENTER } from "./places.js";
 import { COUNTRIES, countryOf, flag } from "./countries.js";
 import { createHall3D, SEATS } from "./plenary3d.js";
+import { LOOK_OPTIONS, lookFor, drawPreview } from "./avatar.js";
 import { makeAdmin, at as adminText, SHIELD_ICON } from "./admin.js";
 import { KVKK_VERSION, kvkkText } from "./kvkk.js";
 import { makeSecurity, st } from "./secure.js";
@@ -1679,6 +1680,7 @@ function viewMeet(screen) {
       { class: "card" + (behind ? " behind" : ""), "data-id": p.id, "aria-label": p.name },
       h("span", { class: "card-stamp like" }, t("like")),
       h("span", { class: "card-stamp nope" }, t("pass")),
+      p.again ? h("span", { class: "card-again" }, "↺ " + t("meetAgain")) : null,
       h("div", { class: "card-face" }, avatar(p)),
       h("h2", { class: "card-name" }, p.name),
       h("p", { class: "card-sub" }, [p.entity, langLabel].filter(Boolean).join(" · ")),
@@ -1810,20 +1812,53 @@ function demoHall(n, me) {
 }
 
 function viewPlenary(screen) {
-  const demoN = Math.min(600, Number(new URLSearchParams(location.search).get("demo")) || 0);
+  const params = new URLSearchParams(location.search);
+  const demoN = Math.min(600, Number(params.get("demo")) || 0);
+  const admin = state.user.role === "admin";
   const hall = h("div", { class: "hall hall3d", role: "group", "aria-label": t("tabPlenary") });
   const ctrl = (cls, label, onclick, content) => h("button", { type: "button", class: "hall-btn " + cls, "aria-label": label, title: label, onclick }, content);
   const meBtn = ctrl("hall-me", t("hallFindMe"), () => view3d.focusMe() && showPerson(publicMe()), [icon("locate"), h("span", {}, t("hallFindMe"))]);
+  const sitBtn = ctrl("hall-sit", t("hallSit"), () => view3d.sitDown(), [h("span", { "aria-hidden": "true" }, "🪑"), h("span", {}, t("hallSit"))]);
+  sitBtn.hidden = true;
+  const soundBtn = ctrl("", t("hallSound"), () => {
+    const on = view3d.videoSound();
+    soundBtn.textContent = on ? "🔊" : "🔇";
+  }, "🔇");
+  soundBtn.hidden = true;
+  const leftCol = h("div", { class: "hall-left" }, meBtn, sitBtn);
   hall.append(
-    h("div", { class: "hall-ctrls" }, meBtn, h("div", { class: "hall-zoom" }, ctrl("", t("hallZoomIn"), () => view3d.zoom(0.7), "+"), ctrl("", t("hallZoomOut"), () => view3d.zoom(1.4), "−"), ctrl("hall-reset", t("hallReset"), () => { sheet?.remove(); sheet = null; view3d.reset(); }, "⟲")))
+    h("div", { class: "hall-ctrls" }, leftCol, h("div", { class: "hall-zoom" },
+      ctrl("", t("hallZoomIn"), () => view3d.zoom(0.7), "+"),
+      ctrl("", t("hallZoomOut"), () => view3d.zoom(1.4), "−"),
+      ctrl("hall-spin", t("hallSpin"), () => view3d.spin(), "360°"),
+      ctrl("hall-reset", t("hallReset"), () => { sheet?.remove(); sheet = null; view3d.reset(); }, "⟲"),
+      soundBtn))
   );
   const count = h("p", { class: "hall-count", "aria-live": "polite" });
   const bar = h("span", { class: "hall-cap-fill" });
   const groupsEl = h("div", { class: "hall-groups", role: "group", "aria-label": t("hallDelegations") });
+  const tools = h("div", { class: "hall-tools" },
+    h("button", { type: "button", class: "btn btn-tinted btn-small", onclick: () => openWardrobe() }, icon("shirt"), t("hallDress")),
+    admin ? h("button", { type: "button", class: "btn btn-tinted btn-small", onclick: () => openScreenEditor() }, icon("tv"), t("hallScreen")) : null);
+
+  // ---- hall chat ----
+  const chatList = h("div", { class: "pchat-list", "data-empty": t("hallChatEmpty"), role: "log", "aria-live": "polite", "aria-label": t("hallChat") });
+  const chatInput = h("input", { type: "text", class: "pchat-input", maxlength: "200", placeholder: t("hallChatPlaceholder"), "aria-label": t("hallChatPlaceholder"), enterkeyhint: "send", autocomplete: "off" });
+  const chatSend = h("button", { type: "submit", class: "pchat-send", "aria-label": t("send") }, icon("send"));
+  const chatOff = h("p", { class: "fineprint pchat-off" }, t("hallChatOff"));
+  chatOff.hidden = true;
+  const chatForm = h("form", { class: "pchat-form", onsubmit: (e) => { e.preventDefault(); sendChat(); } }, chatInput, chatSend);
+  const chatToggle = admin ? h("button", { type: "button", class: "pchat-toggle", onclick: () => toggleChat() }) : null;
+  const chatBox = h("section", { class: "pchat", "aria-label": t("hallChat") },
+    h("div", { class: "pchat-head" }, h("span", { class: "pchat-title" }, t("hallChat")), h("span", { class: "pchat-live" }, t("hallChatLive")), chatToggle),
+    chatList, chatOff, chatForm);
+
   screen.append(
     navBar({ title: t("tabPlenary"), back: "/home" }),
     h("div", { class: "pad-top" }),
     hall,
+    tools,
+    chatBox,
     h("div", { class: "hall-stats" }, count, h("span", { class: "hall-cap", "aria-hidden": "true" }, bar)),
     groupsEl,
     h("p", { class: "fineprint" }, demoN ? t("hallDemo") : t("plenaryHint"))
@@ -1832,6 +1867,9 @@ function viewPlenary(screen) {
   let alive = true;
   let focus = null;
   let lastPeople = [];
+  let chatOn = true;
+  let since = 0;
+  const shown = new Map(); // message id -> row
 
   const showPerson = (p) => {
     sheet?.remove();
@@ -1840,36 +1878,58 @@ function viewPlenary(screen) {
     const mine = p.id === state.user.id;
     const seat = view3d.seatOf(p.id);
     const c = countryOf(p.entity);
+    const sub = p.team
+      ? ["CC Delight", p.role].filter(Boolean).join(" · ")
+      : [c ? flag(c.code) + " " + (p.entity || c.name) : p.entity, seat?.team ? "CC Delight" : seat ? t("hallSeat", { row: seat.row, seat: seat.num }) : ""].filter(Boolean).join(" · ");
+    const canMessage = !mine && !p.sample && (!p.team || p.uid);
     sheet = h(
       "div",
-      { class: "person-sheet" },
+      { class: "person-sheet" + (p.team ? " team" : "") },
       avatar(p),
-      h(
-        "span",
-        { class: "row-text" },
-        h("span", { class: "row-value" }, mine ? `${p.name} (${t("you")})` : p.name),
-        h("span", { class: "row-label" }, [c ? flag(c.code) + " " + (p.entity || c.name) : p.entity, seat ? t("hallSeat", { row: seat.row, seat: seat.num }) : ""].filter(Boolean).join(" · "))
-      ),
-      mine || p.sample
-        ? null
-        : h("button", { type: "button", class: "btn btn-small", onclick: async () => {
-            const { id } = await api("POST", "/api/conversations/dm", { userId: p.id });
-            go("/messages/" + encodeURIComponent(id));
-          } }, t("send")),
+      h("span", { class: "row-text" }, h("span", { class: "row-value" }, mine ? `${p.name} (${t("you")})` : p.name), h("span", { class: "row-label" }, sub)),
+      canMessage
+        ? h("button", { type: "button", class: "btn btn-small", onclick: async () => {
+            try {
+              const { id } = await api("POST", "/api/conversations/dm", { userId: p.uid || p.id });
+              go("/messages/" + encodeURIComponent(id));
+            } catch (e) {
+              toast(errText(e));
+            }
+          } }, t("send"))
+        : null,
       h("button", { type: "button", class: "sheet-x", "aria-label": t("close"), onclick: () => { sheet?.remove(); sheet = null; view3d.select(null); } }, "×")
     );
     hall.append(sheet);
+  };
+
+  let moveTimer = 0, pendingMove = null;
+  const postMove = (m) => {
+    if (demoN) return;
+    pendingMove = m;
+    if (moveTimer) return;
+    const flush = () => {
+      moveTimer = 0;
+      const body = pendingMove;
+      pendingMove = null;
+      if (body) api("POST", "/api/plenary/move", body).catch(() => {});
+    };
+    flush();
+    moveTimer = setTimeout(() => (pendingMove ? flush() : (moveTimer = 0)), 700);
   };
 
   const view3d = createHall3D({
     container: hall,
     meId: state.user.id,
     groupOf: hallGroup,
-    labels: { you: t("you"), screen: "PLENARY · ANTALYA 2027" },
+    labels: { you: t("you"), screen: "PLENARY · ANTALYA 2027", team: "CC DELIGHT" },
     onPick: (p) => showPerson(p),
+    onMove: postMove,
+    onWalkChange: (walking) => {
+      sitBtn.hidden = !walking;
+      if (walking) toastOnce("hallWalkTip");
+    },
   });
 
-  // Delegation chips: tap one to light up where that country sits.
   const drawGroups = (people) => {
     const by = new Map();
     for (const p of people) {
@@ -1895,8 +1955,9 @@ function viewPlenary(screen) {
     );
   };
 
-  const show = (people, total) => {
+  const show = (people, total, team) => {
     lastPeople = people;
+    if (team) view3d.setTeam(team);
     view3d.setPeople(people);
     const n = Math.max(total ?? people.length, people.length);
     count.textContent = t("hallSeats", { n: Math.min(n, SEATS), cap: SEATS }) + (n > SEATS ? " · " + t("inHall", { n }) : "");
@@ -1905,20 +1966,339 @@ function viewPlenary(screen) {
   };
 
   const refresh = () => {
-    if (demoN) return Promise.resolve(show(demoHall(demoN, publicMe()), demoN));
+    if (demoN) return Promise.resolve(show(demoHall(demoN, publicMe()), demoN, demoTeam()));
     return api("GET", "/api/plenary")
-      .then((d) => alive && show(d.people, d.count))
+      .then((d) => alive && show(d.people, d.count, d.team))
       .catch(() => {});
   };
-  refresh();
-  // Every 20 s; in load mode every 80 s.
+
+  // ---- chat rows ----
+  const chatRow = (m) => {
+    const mine = m.from === state.user.id;
+    const row = h("div", { class: "pchat-row" + (mine ? " mine" : "") + (m.org ? " org" : ""), "data-id": m.id },
+      h("button", { type: "button", class: "pchat-name", onclick: () => view3d.focus(m.from) && view3d.select(m.from) }, mine ? t("you") : m.name.split(" ")[0]),
+      h("span", { class: "pchat-text" }, m.text),
+      h("time", { class: "pchat-time" }, new Date(m.at).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })),
+      mine && !admin ? null : h("button", { type: "button", class: "pchat-more", "aria-label": t("hallChatMore"), onclick: () => chatActions(m) }, "⋯"));
+    return row;
+  };
+  const addMessages = (msgs, bubble) => {
+    const stick = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 40;
+    for (const m of msgs) {
+      if (shown.has(m.id)) continue;
+      const row = chatRow(m);
+      shown.set(m.id, row);
+      chatList.append(row);
+      if (bubble) view3d.say(m.from, m.text, m.at);
+    }
+    while (chatList.children.length > 80) {
+      const first = chatList.firstElementChild;
+      shown.delete(first.dataset.id);
+      first.remove();
+    }
+    chatList.classList.toggle("empty", !chatList.children.length);
+    if (stick || bubble === "mine") chatList.scrollTop = chatList.scrollHeight;
+  };
+  const chatActions = (m) => {
+    const back = h("div", { class: "sheet-backdrop", onclick: (e) => e.target === back && close() });
+    const close = () => {
+      back.classList.remove("show");
+      setTimeout(() => back.remove(), 250);
+    };
+    const report = async (reason) => {
+      try {
+        await api("POST", "/api/people/" + encodeURIComponent(m.from) + "/report", { reason, conv: "plenary", msgId: m.id });
+        toast(t("hallReported"));
+      } catch (e) {
+        toast(errText(e));
+      }
+      close();
+    };
+    back.append(h("div", { class: "sheet", role: "dialog", "aria-modal": "true" },
+      h("div", { class: "sheet-grab", "aria-hidden": "true" }),
+      h("p", { class: "sheet-sub pchat-quote" }, "“" + m.text + "”"),
+      h("div", { class: "sheet-actions" },
+        m.from !== state.user.id ? h("button", { type: "button", class: "btn btn-tinted", onclick: () => { close(); openPerson(m.from); } }, t("hallProfile")) : null,
+        m.from !== state.user.id ? h("button", { type: "button", class: "btn btn-tinted", onclick: () => report("spam") }, t("hallReportSpam")) : null,
+        m.from !== state.user.id ? h("button", { type: "button", class: "btn btn-tinted", onclick: () => report("inappropriate") }, t("hallReportBad")) : null,
+        admin ? h("button", { type: "button", class: "btn btn-tinted btn-danger-text", onclick: async () => {
+          try {
+            await api("POST", "/api/plenary/chat/" + encodeURIComponent(m.id) + "/delete");
+            shown.get(m.id)?.remove();
+            shown.delete(m.id);
+          } catch (e) {
+            toast(errText(e));
+          }
+          close();
+        } }, t("hallDelete")) : null,
+        h("button", { type: "button", class: "btn", onclick: close }, t("cancel")))));
+    document.body.append(back);
+    requestAnimationFrame(() => back.classList.add("show"));
+  };
+  const setChatOn = (on) => {
+    chatOn = on;
+    chatOff.hidden = on;
+    chatInput.disabled = chatSend.disabled = !on && !admin;
+    if (chatToggle) chatToggle.textContent = on ? t("hallChatClose") : t("hallChatOpen");
+  };
+  const toggleChat = async () => {
+    try {
+      const { settings } = await api("POST", "/api/admin/settings", { plenaryChat: !chatOn });
+      setChatOn(settings.plenaryChat !== false);
+    } catch (e) {
+      toast(errText(e));
+    }
+  };
+  let sending = false;
+  const sendChat = async () => {
+    const text = chatInput.value.trim();
+    if (!text || sending) return;
+    if (demoN) {
+      chatInput.value = "";
+      const m = { id: "demo-" + Date.now(), from: state.user.id, name: state.user.name, text, at: Date.now() };
+      addMessages([m], "mine");
+      view3d.say(m.from, m.text);
+      return;
+    }
+    sending = true;
+    try {
+      const { message } = await api("POST", "/api/plenary/chat", { text });
+      chatInput.value = "";
+      addMessages([message], "mine");
+      view3d.say(message.from, message.text, message.at);
+    } catch (e) {
+      toast(e.code === "chat_off" ? t("hallChatOff") : errText(e));
+    } finally {
+      sending = false;
+    }
+  };
+
+  // ---- live: chat, walkers, the screen ----
+  let liveTimer = 0;
+  let liveFails = 0;
+  const live = async () => {
+    clearTimeout(liveTimer);
+    if (!alive) return;
+    if (!demoN && document.visibilityState === "visible" && navigator.onLine) {
+      try {
+        const d = await api("GET", "/api/plenary/live?since=" + since);
+        if (!alive) return;
+        liveFails = 0;
+        const first = !since;
+        since = d.now;
+        state.lite = d.lite;
+        setChatOn(d.chat);
+        view3d.setScreen(d.screen);
+        soundBtn.hidden = !view3d.hasVideo();
+        view3d.setMoves(d.moves, { jump: first });
+        for (const id of d.del || []) {
+          shown.get(id)?.remove();
+          shown.delete(id);
+        }
+        addMessages(d.msgs, !first);
+      } catch {
+        liveFails++;
+      }
+    }
+    // 5 s while the hall is open (15 s in load mode); slower after errors.
+    const base = state.lite ? 15000 : 5000;
+    liveTimer = setTimeout(live, Math.min(60000, base * 2 ** liveFails) * (0.85 + Math.random() * 0.3));
+  };
+
+  chatList.classList.add("empty");
+  setChatOn(true);
+  if (demoN) {
+    view3d.setScreen({ kind: "default", v: 0, caption: "" });
+    const sample = [["Zofia", "Cześć wszystkim! 👋"], ["Luca", "Ciao from Italy 🇮🇹"], ["Elif", "Antalya'ya hoş geldiniz!"], ["Jonas", "Where is the coffee?"]];
+    addMessages(sample.map(([name, text], i) => ({ id: "s" + i, from: "demo-hall-" + i, name, text, at: Date.now() - (4 - i) * 60000 })), false);
+    setTimeout(() => {
+      if (!alive) return;
+      view3d.setMoves([{ id: "demo-hall-3", x: 2, z: 7.2 }, { id: "demo-hall-8", x: -3, z: 13 }, { id: "demo-hall-12", x: 4.5, z: 15 }]);
+      sample.forEach(([, text], i) => setTimeout(() => alive && view3d.say("demo-hall-" + i, text), 600 + i * 900));
+    }, 1600);
+  }
+  refresh().then(live);
   let ticks = 0;
-  const timer = setInterval(() => !demoN && document.visibilityState === "visible" && (!state.lite || ++ticks % 4 === 0) && refresh(), 20000);
+  const timer = setInterval(() => !demoN && document.visibilityState === "visible" && (!state.lite || ++ticks % 4 === 0) && refresh(), 30000);
+  const onVis = () => document.visibilityState === "visible" && alive && live();
+  document.addEventListener("visibilitychange", onVis);
+
+  // ---- dressing room ----
+  function openWardrobe() {
+    let look = lookFor(state.user);
+    let view = "front";
+    const preview = h("canvas", { class: "wardrobe-preview", width: "160", height: "240", "aria-hidden": "true" });
+    const draw = () => drawPreview(preview, look, view);
+    const body = h("div", { class: "wardrobe-opts" });
+    const group = (title, key, values, render) =>
+      h("div", { class: "wardrobe-group" }, h("p", { class: "wardrobe-label" }, title),
+        h("div", { class: "wardrobe-row", role: "radiogroup", "aria-label": title }, values.map((v, i) => {
+          const val = typeof v === "string" && !v.startsWith("#") ? v : i;
+          const btn = h("button", { type: "button", role: "radio", class: "wardrobe-opt", "aria-checked": String(look[key] === val), "aria-label": render.label?.(v, i) || String(v), onclick: () => {
+            look = { ...look, [key]: val };
+            for (const b of btn.parentNode.children) b.setAttribute("aria-checked", String(b === btn));
+            draw();
+          } }, render(v, i));
+          return btn;
+        })));
+    const sw = (c) => h("span", { class: "wardrobe-swatch", style: "background:" + c });
+    const named = (prefix) => {
+      const f = (v) => h("span", {}, t(prefix + v));
+      f.label = (v) => t(prefix + v);
+      return f;
+    };
+    const swatch = (c) => sw(c);
+    swatch.label = (c, i) => String(i + 1);
+    body.append(
+      group(t("lookTop"), "top", LOOK_OPTIONS.top, named("lookTop_")),
+      group(t("lookColor"), "color", LOOK_OPTIONS.color, swatch),
+      group(t("lookPants"), "pants", LOOK_OPTIONS.pants, swatch),
+      group(t("lookAcc"), "acc", LOOK_OPTIONS.acc, named("lookAcc_")),
+      group(t("lookHair"), "hair", LOOK_OPTIONS.hair, named("lookHair_")),
+      group(t("lookHairColor"), "hc", LOOK_OPTIONS.hc, swatch),
+      group(t("lookSkin"), "skin", LOOK_OPTIONS.skin, swatch)
+    );
+    const back = h("div", { class: "sheet-backdrop", onclick: (e) => e.target === back && close() });
+    const close = () => {
+      back.classList.remove("show");
+      setTimeout(() => back.remove(), 250);
+    };
+    const save = h("button", { type: "button", class: "btn btn-filled", onclick: async () => {
+      save.disabled = true;
+      try {
+        const { user } = await api("PATCH", "/api/me", { look });
+        state.user = { ...state.user, ...user };
+        toast(t("lookSaved"));
+        close();
+        refresh();
+      } catch (e) {
+        toast(errText(e));
+      } finally {
+        save.disabled = false;
+      }
+    } }, t("save"));
+    back.append(h("div", { class: "sheet wardrobe", role: "dialog", "aria-modal": "true", "aria-label": t("hallDress") },
+      h("div", { class: "sheet-grab", "aria-hidden": "true" }),
+      h("h2", { class: "sheet-name" }, t("hallDress")),
+      h("div", { class: "wardrobe-stage" }, preview,
+        h("button", { type: "button", class: "btn btn-tinted btn-small wardrobe-turn", onclick: () => { view = view === "front" ? "back" : "front"; draw(); } }, "↻ " + t("lookTurn"))),
+      body,
+      h("div", { class: "sheet-actions" }, save, h("button", { type: "button", class: "btn", onclick: close }, t("cancel")))));
+    document.body.append(back);
+    requestAnimationFrame(() => {
+      back.classList.add("show");
+      draw();
+    });
+  }
+
+  // ---- organizers: what the big screen shows ----
+  function openScreenEditor() {
+    let kind = "default";
+    let image = "";
+    const file = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", class: "pfile", id: "scr-file" });
+    const thumb = h("img", { class: "screen-thumb", alt: "" });
+    thumb.hidden = true;
+    const url = h("input", { type: "url", class: "pfield", placeholder: "https://…/video.mp4", inputmode: "url", autocomplete: "off" });
+    const caption = h("input", { type: "text", class: "pfield", maxlength: "80", placeholder: t("screenCaption") });
+    const kinds = [["default", t("screenDefault")], ["image", t("screenImage")], ["video", t("screenVideo")]];
+    const seg = h("div", { class: "segmented", role: "radiogroup" });
+    const imgBox = h("div", { class: "screen-pane" }, h("label", { class: "btn btn-tinted", for: "scr-file" }, t("screenPick")), thumb);
+    const vidBox = h("div", { class: "screen-pane" }, url, h("p", { class: "fineprint" }, t("screenVideoHint")));
+    const sync = () => {
+      for (const b of seg.children) {
+        b.setAttribute("aria-checked", String(b.dataset.k === kind));
+        b.classList.toggle("on", b.dataset.k === kind);
+      }
+      imgBox.hidden = kind !== "image";
+      vidBox.hidden = kind !== "video";
+    };
+    for (const [k, label] of kinds) seg.append(h("button", { type: "button", role: "radio", "data-k": k, onclick: () => { kind = k; sync(); } }, label));
+    file.addEventListener("change", async () => {
+      const f = file.files?.[0];
+      if (!f) return;
+      try {
+        image = await screenDataUrl(f);
+        thumb.src = image;
+        thumb.hidden = false;
+      } catch {
+        toast(t("screenBadImage"));
+      }
+    });
+    const back = h("div", { class: "sheet-backdrop", onclick: (e) => e.target === back && close() });
+    const close = () => {
+      back.classList.remove("show");
+      setTimeout(() => back.remove(), 250);
+    };
+    const save = h("button", { type: "button", class: "btn btn-filled", onclick: async () => {
+      if (kind === "image" && !image) return toast(t("screenPick"));
+      save.disabled = true;
+      try {
+        const { screen: sc } = await api("POST", "/api/plenary/screen", { kind, image: kind === "image" ? image : undefined, url: kind === "video" ? url.value.trim() : undefined, caption: caption.value.trim() });
+        view3d.setScreen(sc);
+        soundBtn.hidden = !view3d.hasVideo();
+        toast(t("screenSaved"));
+        close();
+      } catch (e) {
+        toast(e.code === "bad_video" ? t("screenVideoHint") : errText(e));
+      } finally {
+        save.disabled = false;
+      }
+    } }, t("save"));
+    sync();
+    back.append(h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": t("hallScreen") },
+      h("div", { class: "sheet-grab", "aria-hidden": "true" }),
+      h("h2", { class: "sheet-name" }, t("hallScreen")),
+      h("p", { class: "sheet-sub" }, t("screenIntro")),
+      seg, file, imgBox, vidBox, caption,
+      h("div", { class: "sheet-actions" }, save, h("button", { type: "button", class: "btn", onclick: close }, t("cancel")))));
+    document.body.append(back);
+    requestAnimationFrame(() => back.classList.add("show"));
+  }
+
   return () => {
     alive = false;
     clearInterval(timer);
+    clearTimeout(liveTimer);
+    clearTimeout(moveTimer);
+    document.removeEventListener("visibilitychange", onVis);
     view3d.destroy();
   };
+}
+
+// A photo for the big screen: 16:9-ish, at most 1600 px wide, JPEG.
+async function screenDataUrl(file) {
+  let src;
+  try {
+    src = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    src = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  const k = Math.min(1, 1600 / src.width, 900 / src.height);
+  const c = document.createElement("canvas");
+  c.width = Math.round(src.width * k);
+  c.height = Math.round(src.height * k);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  for (const q of [0.82, 0.7, 0.55]) {
+    const out = c.toDataURL("image/jpeg", q);
+    if (out.length < 760 * 1024) return out;
+  }
+  throw new Error("too_big");
+}
+
+const demoTeam = () => ["Dilan Duran", "Mehmet Ali Daşgın", "Esra Karatepe", "Ece Menekşe", "Elif Kurnaz", "Dinçer Kurnaz", "Ayşe Y.", "Can T.", "Deniz A.", "Selin K.", "Mert Ö.", "Zeynep B."].map((name, i) => ({ id: "cc-demo-" + i, uid: "", name, role: i ? "CC" : "CCP", photo: "" }));
+
+// A short tip shown the first time only.
+function toastOnce(key) {
+  try {
+    if (localStorage.getItem("tip:" + key)) return;
+    localStorage.setItem("tip:" + key, "1");
+  } catch {}
+  toast(t(key));
 }
 const publicMe = () => ({ id: state.user.id, name: state.user.name, entity: state.user.entity || "", lang: state.user.lang, photo: state.user.photo || "" });
 

@@ -223,7 +223,7 @@ const EMOJIS = ["😀", "😎", "🤓", "🥳", "🤩", "😇", "🦊", "🐼", 
 // Delegate positions, as the 2024 app grouped people and agendas.
 const POSITIONS = ["MCPc", "MCPe", "MCVP", "LCP", "LCVP", "Other"];
 const publicUser = (u) => ({ id: u.id, name: u.name, entity: u.entity || "", lang: u.lang, role: u.role, emoji: u.emoji || "", photo: u.photoV ? `/api/photo/${u.id}?v=${u.photoV}` : "", position: u.position || "", title: u.role === "admin" ? u.title || "" : "" });
-const me = (u) => ({ ...publicUser(u), email: u.email, bio: u.bio || "", meet: u.meet !== false, status: statusOf(u), mustChange: !!u.mustChange, phone: u.card?.phone || "", sharePhone: u.card?.sharePhone === true });
+const me = (u) => ({ ...publicUser(u), look: u.look || null, email: u.email, bio: u.bio || "", meet: u.meet !== false, status: statusOf(u), mustChange: !!u.mustChange, phone: u.card?.phone || "", sharePhone: u.card?.sharePhone === true });
 // Account status. Accounts made before sign-up approval existed have no
 // status and count as active. Organizers are always active.
 const STATUSES = ["pending", "active", "suspended", "rejected"];
@@ -237,7 +237,7 @@ const isOwner = (u) => adminEmails().includes(String(u.email || "").toLowerCase(
 // original language (no wait on the translator).
 // rosterApprove: sign-ups whose e-mail is on the delegate roster skip the
 // wait. Off by default, because e-mail addresses are not verified.
-const SETTINGS_DEFAULT = { approval: true, signups: true, lite: false, rosterApprove: false };
+const SETTINGS_DEFAULT = { approval: true, signups: true, lite: false, rosterApprove: false, plenaryChat: true };
 // Keep in step with KVKK_VERSION in public/kvkk.js.
 const KVKK_VERSION = "2026-12-02b";
 async function loadSettings() {
@@ -860,6 +860,8 @@ route("PATCH", "me", async ({ req, user }) => {
     }
     if (b.meet !== undefined)
         u.meet = Boolean(b.meet);
+    if (b.look !== undefined)
+        u.look = cleanLook(b.look);
     if (b.position !== undefined)
         u.position = POSITIONS.includes(b.position) ? b.position : "";
     if (b.title !== undefined && u.role === "admin")
@@ -1128,18 +1130,36 @@ async function withBio(reader, users) {
         return { ...out, bio: tr.text, bioOriginal: x.bio, bioTranslated: tr.translated };
     }));
 }
+// New people come first. Once those run out, the ones you passed on (X)
+// come round again, longest-passed first, so a "no" is never final. Anyone
+// passed in the last couple of minutes waits, so a card doesn't bounce
+// straight back. Liked and matched people never return.
+const PASS_REST_MS = 2 * 60000;
 route("GET", "meet/deck", async ({ user }) => {
     const u = user;
-    const [all, swiped] = await pipe(["SMEMBERS", "dusers"], ["SMEMBERS", "dsw:" + u.id]);
-    const seen = new Set([...swiped, ...blockedBy(u)]);
-    const ids = all.filter((x) => x !== u.id && !seen.has(x));
-    // Shuffle, then take a small batch.
-    for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ids[i], ids[j]] = [ids[j], ids[i]];
+    const now = Date.now();
+    const [all, swiped, liked, matched, recent, passLog] = await pipe(["SMEMBERS", "dusers"], ["SMEMBERS", "dsw:" + u.id], ["SMEMBERS", "dlk:" + u.id], ["SMEMBERS", "dmatch:" + u.id], ["ZRANGEBYSCORE", "dpass:" + u.id, now - PASS_REST_MS, "+inf"], ["ZRANGEBYSCORE", "dpass:" + u.id, "-inf", "+inf"]);
+    const blocked = blockedBy(u);
+    const seen = new Set([...swiped, ...blocked]);
+    const shuffle = (ids) => {
+        for (let i = ids.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        return ids;
+    };
+    const ids = shuffle(all.filter((x) => x !== u.id && !seen.has(x)));
+    let users = (await usersByIds(ids.slice(0, 40))).filter((x) => x.meet !== false && listed(x)).slice(0, 15);
+    if (users.length < 15) {
+        const keep = new Set([...liked, ...matched, ...blocked, ...recent, u.id]);
+        // Older passes (no time kept) first, then by when they were passed.
+        const order = new Map(passLog.map((x, i) => [x, i + 1]));
+        const again = shuffle(swiped.filter((x) => !keep.has(x))).sort((a, b) => (order.get(a) || 0) - (order.get(b) || 0));
+        const more = (await usersByIds(again.slice(0, 40))).filter((x) => x.meet !== false && listed(x)).slice(0, 15 - users.length);
+        users = users.concat(more.map((x) => ({ ...x, again: true })));
     }
-    const users = (await usersByIds(ids.slice(0, 40))).filter((x) => x.meet !== false && listed(x)).slice(0, 15);
-    return json({ deck: await withBio(u, users) });
+    const out = await withBio(u, users);
+    return json({ deck: out.map((x, i) => (users[i].again ? { ...x, again: true } : x)) });
 });
 route("GET", "meet/matches", async ({ user }) => {
     const ids = await cmd("SMEMBERS", "dmatch:" + user.id);
@@ -1156,7 +1176,8 @@ route("POST", "meet/swipe", async ({ req, user }) => {
     if (await limited("swipe:" + u.id, 120, 60))
         throw new HttpError(429, "rate_limited");
     const like = Boolean(b.like);
-    const res = await pipe(["SADD", "dsw:" + u.id, target.id], ...(like ? [["SADD", "dlk:" + u.id, target.id], ["SISMEMBER", "dlk:" + target.id, u.id]] : []));
+    const pass = "dpass:" + u.id;
+    const res = await pipe(["SADD", "dsw:" + u.id, target.id], ...(like ? [["SADD", "dlk:" + u.id, target.id], ["SISMEMBER", "dlk:" + target.id, u.id], ["ZREM", pass, target.id]] : [["ZADD", pass, Date.now(), target.id], ["EXPIRE", pass, 30 * 86400]]));
     const match = like && (res[2] === 1 || isDemo(target.id));
     if (match) {
         await pipe(["SADD", "dmatch:" + u.id, target.id], ["SADD", "dmatch:" + target.id, u.id]);
@@ -1168,6 +1189,15 @@ route("POST", "meet/swipe", async ({ req, user }) => {
     }
     return json({ match, peer: match ? publicUser(target) : null, conv: match ? dmId(u.id, target.id) : null });
 });
+// The hall avatar's outfit. Every field is a choice from a fixed list (the
+// app draws them), so nothing free-form is stored or shown to others.
+const LOOK = { top: ["tee", "suit", "hoodie", "dress", "kaftan", "jersey"], color: 12, pants: 6, acc: ["none", "cap", "fez", "beanie", "glasses", "headphones", "tulip"], skin: 6, hair: ["short", "long", "bun", "curly", "none"], hc: 6 };
+function cleanLook(v) {
+    if (!v || typeof v !== "object")
+        return null;
+    const pick = (k) => (Array.isArray(LOOK[k]) ? (LOOK[k].includes(v[k]) ? v[k] : LOOK[k][0]) : Number.isInteger(v[k]) && v[k] >= 0 && v[k] < LOOK[k] ? v[k] : 0);
+    return Object.fromEntries(Object.keys(LOOK).map((k) => [k, pick(k)]));
+}
 // ------------------------------------------------------------ plenary hall (who is in the app right now)
 const ONLINE_MS = 30000;
 let presenceTrimmed = 0;
@@ -1193,7 +1223,7 @@ function markPresent(id) {
 // The hall has 600 seats, so the 600 most recent are drawn; the total comes
 // from ZCOUNT. Each person is sent with only what a seat needs.
 const HALL_SEATS = 600;
-const hallUser = (u) => ({ id: u.id, name: u.name, entity: u.entity || "", lang: u.lang, photo: u.photoV ? `/api/photo/${u.id}?v=${u.photoV}` : "" });
+const hallUser = (u) => ({ id: u.id, name: u.name, entity: u.entity || "", lang: u.lang, photo: u.photoV ? `/api/photo/${u.id}?v=${u.photoV}` : "", ...(u.look ? { look: u.look } : {}) });
 const hall = () => cached("hall", 8000, async () => {
     const now = Date.now();
     const [newest, total] = await pipe(["ZREVRANGEBYSCORE", "dpres", "+inf", now - ONLINE_MS, "LIMIT", 0, HALL_SEATS], ["ZCOUNT", "dpres", now - ONLINE_MS, "+inf"]);
@@ -1201,16 +1231,33 @@ const hall = () => cached("hall", 8000, async () => {
     for (const d of DEMO)
         if (demoOn() && !ids.includes(d.id))
             ids.unshift(d.id);
-    const people = (await usersByIds(ids)).filter(listed).map(hallUser);
-    return { people, total: Number(total) || 0 };
+    const [users, roster] = await Promise.all([usersByIds(ids), cached("team", SHARED_MS, loadTeam)]);
+    const team = await hallTeam(roster);
+    // CC Delight sit in their own front row, not among the delegates.
+    const onTeam = new Set(team.map((m) => m.uid).filter(Boolean));
+    const people = users.filter((x) => listed(x) && !onTeam.has(x.id)).map(hallUser);
+    return { people, team, total: Number(total) || 0 };
 });
+// The organizing committee for the reserved front row: name, role and, when
+// they have an app account, its photo and outfit (never an e-mail or phone).
+async function hallTeam(roster) {
+    const users = await listedUsers();
+    const byEmail = new Map(users.filter((x) => x.email).map((x) => [x.email.toLowerCase(), x]));
+    const byName = new Map(users.map((x) => [nameKey(x.name), x]));
+    return roster.slice(0, TEAM_ROW_MAX).map((m) => {
+        const acc = (m.email && byEmail.get(m.email.toLowerCase())) || byName.get(nameKey(m.name)) || null;
+        return { id: "cc-" + m.id, uid: acc ? acc.id : "", name: m.name, role: m.role || "", photo: m.photo || (acc?.photoV ? `/api/photo/${acc.id}?v=${acc.photoV}` : ""), ...(acc?.look ? { look: acc.look } : {}) };
+    });
+}
+const TEAM_ROW_MAX = 20;
 // ?n=6 for the home tile, which only shows a few faces and the count.
 route("GET", "plenary", async ({ user, url }) => {
     markPresent(user.id);
     const h = await hall();
     let people = h.people;
     let count = h.total;
-    if (!people.some((p) => p.id === user.id)) {
+    const onTeam = h.team.some((m) => m.uid === user.id);
+    if (!onTeam && !people.some((p) => p.id === user.id)) {
         people = [...people.slice(-(HALL_SEATS - 1)), hallUser(user)];
         count += 1;
     }
@@ -1218,7 +1265,148 @@ route("GET", "plenary", async ({ user, url }) => {
     const n = Math.min(HALL_SEATS, Math.max(1, Number(url.searchParams.get("n")) || HALL_SEATS));
     if (n < people.length)
         people = people.slice(-n);
-    return json({ people, count });
+    return json({ people, count, ...(n === HALL_SEATS ? { team: h.team } : {}) });
+});
+// ------------------------------------------------------------ plenary live: hall chat, walking, the big screen
+// While the hall is on screen the app asks /plenary/live every few seconds.
+// Everything it needs (latest chat lines, who is walking where, what the
+// screen shows) is one storage round trip per instance every 2 s, however
+// many phones ask; positions are batched like presence.
+const PCHAT = "dpc";
+const PCHAT_DEL = "dpcdel";
+const PCHAT_KEEP = 200;
+const PCHAT_MAX = 200;
+const PPOS = "dpos";
+const PSCREEN = "dpscr";
+const PSCREEN_IMG = "dpimg";
+const POS_FLUSH_MS = 1500;
+const POS_STALE_MS = 3 * 60000;
+const posBuf = new Map();
+let posFlushAt = 0;
+let posTrimmed = 0;
+function flushMoves(force = false) {
+    if (!posBuf.size || (!force && Date.now() - posFlushAt < POS_FLUSH_MS && posBuf.size < 1000))
+        return;
+    posFlushAt = Date.now();
+    const entries = [...posBuf];
+    posBuf.clear();
+    forget("plive");
+    background(() => cmd("HSET", PPOS, ...entries.flat()));
+}
+const plive = () => cached("plive", 2000, async () => {
+    const [raw, del, pos, screen] = await pipe(["LRANGE", PCHAT, -60, -1], ["LRANGE", PCHAT_DEL, 0, 49], ["HGETALL", PPOS], ["GET", PSCREEN]);
+    const now = Date.now();
+    const moves = [];
+    const stale = [];
+    const flat = Array.isArray(pos) ? pos : Object.entries(pos || {}).flat();
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+        const [a, b, c] = String(flat[i + 1]).split(",");
+        const t = Number(a === "s" ? b : c) || 0;
+        if (now - t > POS_STALE_MS) {
+            stale.push(flat[i]);
+            continue;
+        }
+        moves.push(a === "s" ? { id: flat[i], sit: true, t } : { id: flat[i], x: Number(a), z: Number(b), t });
+    }
+    if (stale.length && now - posTrimmed > 60000) {
+        posTrimmed = now;
+        background(() => cmd("HDEL", PPOS, ...stale.slice(0, 500)));
+    }
+    return { msgs: raw.map((r) => parse(r)).filter(Boolean), del: del || [], moves, screen: parse(screen) || null };
+});
+const screenOut = (sc) => (sc && sc.kind !== "default" ? { kind: sc.kind, v: sc.v, caption: sc.caption || "", ...(sc.kind === "video" ? { url: sc.url } : { url: `/api/plenary/screen.jpg?v=${sc.v}` }) } : { kind: "default", v: sc?.v || 0, caption: sc?.caption || "" });
+route("GET", "plenary/live", async ({ user, url }) => {
+    markPresent(user.id);
+    flushMoves();
+    const since = Number(url.searchParams.get("since")) || 0;
+    const [live, settings] = await Promise.all([plive(), settingsNow().catch(() => SETTINGS_DEFAULT)]);
+    const blocked = blockedBy(user);
+    const msgs = live.msgs.filter((x) => x.at > since && !blocked.has(x.from));
+    const moves = live.moves.filter((x) => x.t > since - 3000);
+    return json({ now: Date.now(), msgs: since ? msgs : msgs.slice(-40), del: live.del, moves, screen: screenOut(live.screen), chat: settings.plenaryChat !== false, lite: settings.lite === true });
+});
+// Walk to a point on the hall floor, or {sit:true} to go back to your seat.
+const POS_RE = /^-?\d{1,2}(\.\d{1,2})?$/;
+route("POST", "plenary/move", async ({ req, user }) => {
+    if (flooding("pm:" + user.id, 90))
+        throw new HttpError(429, "rate_limited");
+    const b = await readJson(req, 512);
+    const t = Date.now();
+    if (b.sit === true)
+        posBuf.set(user.id, `s,${t}`);
+    else {
+        const x = Math.round(Number(b.x) * 100) / 100, z = Math.round(Number(b.z) * 100) / 100;
+        if (!Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > 30 || z < -5 || z > 30 || !POS_RE.test(String(x)) || !POS_RE.test(String(z)))
+            throw new HttpError(400, "bad_position");
+        posBuf.set(user.id, `${x},${z},${t}`);
+    }
+    flushMoves();
+    return json({ ok: true, t });
+});
+route("POST", "plenary/chat", async ({ req, user }) => {
+    const settings = await settingsNow().catch(() => SETTINGS_DEFAULT);
+    if (settings.plenaryChat === false && user.role !== "admin")
+        throw new HttpError(403, "chat_off");
+    // Five lines per 20 s and 60 per hour: enough to talk, too slow to flood the hall.
+    if (flooding("pc:" + user.id, 12) || (await limited("pchat:" + user.id, 5, 20)) || (await limited("pchath:" + user.id, 60, 3600)))
+        throw new HttpError(429, "rate_limited");
+    const b = await readJson(req, 4 * 1024);
+    const text = clean(b.text, PCHAT_MAX).replace(/\s+/g, " ");
+    if (!text)
+        throw new HttpError(400, "empty");
+    const msg = { id: newId(), from: user.id, name: user.name, text, lang: user.lang, at: Date.now(), ...(user.role === "admin" ? { org: true } : {}) };
+    await pipe(["RPUSH", PCHAT, JSON.stringify(msg)], ["LTRIM", PCHAT, -PCHAT_KEEP, -1], ["EXPIRE", PCHAT, 3 * 86400]);
+    forget("plive");
+    countStat("pchat");
+    return json({ message: msg }, 201);
+});
+// Organizers take a line down; every phone drops it on its next look.
+route("POST", "plenary/chat/([\\w-]+)/delete", async ({ user, m }) => {
+    needAdmin(user);
+    const raw = await cmd("LRANGE", PCHAT, 0, -1);
+    const hit = raw.find((r) => parse(r)?.id === m[1]);
+    if (hit)
+        await pipe(["LREM", PCHAT, 1, hit], ["LPUSH", PCHAT_DEL, m[1]], ["LTRIM", PCHAT_DEL, 0, 49], ["EXPIRE", PCHAT_DEL, 3 * 86400]);
+    forget("plive");
+    return json({ ok: true });
+});
+// The big screen behind the stage: the EUROXPRO'27 slide, a photo the
+// organizers upload (resized on the phone, kept in storage) or a video link
+// (an .mp4/.webm file on https; the phones play it muted on the screen).
+const VIDEO_RE = /^https:\/\/[^\s"'<>]{4,400}\.(mp4|webm|m4v)(\?[^\s"'<>]{0,300})?$/i;
+route("POST", "plenary/screen", async ({ req, user }) => {
+    needAdmin(user);
+    if (await limited("pscr:" + user.id, 30, 600))
+        throw new HttpError(429, "rate_limited");
+    const b = await readJson(req, 900 * 1024);
+    const caption = clean(b.caption, 80);
+    const sc = { kind: "default", v: Date.now(), caption, by: user.id };
+    if (b.kind === "image") {
+        const mm = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.image || ""));
+        const buf = mm ? Buffer.from(mm[1], "base64") : null;
+        if (!buf || buf.length > 600 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8)
+            throw new HttpError(400, "bad_photo");
+        await cmd("SET", PSCREEN_IMG, mm[1]);
+        sc.kind = "image";
+    }
+    else if (b.kind === "video") {
+        const u = clean(b.url, 720);
+        if (!VIDEO_RE.test(u))
+            throw new HttpError(400, "bad_video");
+        sc.kind = "video";
+        sc.url = u;
+    }
+    else
+        await cmd("DEL", PSCREEN_IMG);
+    await cmd("SET", PSCREEN, JSON.stringify(sc));
+    forget("plive");
+    return json({ screen: screenOut(sc) });
+});
+route("GET", "plenary/screen.jpg", async () => {
+    const b64 = await cmd("GET", PSCREEN_IMG);
+    if (!b64)
+        throw new HttpError(404, "not_found");
+    return new Response(Buffer.from(b64, "base64"), { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
 });
 // ------------------------------------------------------------ directory and congress team
 async function allUsers() {
@@ -1276,8 +1464,8 @@ route("POST", "people/([\\w-]+)/report", async ({ req, user, m }) => {
     const reason = REPORT_REASONS.includes(b.reason) ? b.reason : "other";
     // A copy of the reported message, so organizers see it even if it is deleted later.
     let msg = null;
-    if (typeof b.msgId === "string" && typeof b.conv === "string" && canSee(user, b.conv)) {
-        const raw = await cmd("LRANGE", "dm:" + b.conv, -300, -1);
+    if (typeof b.msgId === "string" && typeof b.conv === "string" && (b.conv === "plenary" || canSee(user, b.conv))) {
+        const raw = await cmd("LRANGE", b.conv === "plenary" ? PCHAT : "dm:" + b.conv, -300, -1);
         const hit = raw.map((r) => parse(r)).find((x) => x?.id === b.msgId && x.from === target.id);
         if (hit)
             msg = { id: hit.id, conv: hit.conv, text: hit.text, at: hit.at };
@@ -3171,6 +3359,8 @@ route("POST", "admin/users/([\\w-]+)", async ({ req, user, m }) => {
     }
     if (b.meet !== undefined)
         u.meet = Boolean(b.meet);
+    if (b.look !== undefined)
+        u.look = cleanLook(b.look);
     if (b.photo === "") {
         await cmd("DEL", "dph:" + u.id);
         u.photoV = 0;
