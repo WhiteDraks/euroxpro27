@@ -3493,8 +3493,8 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
 .wardrobe-label { margin: 0 0 6px; color: var(--label-2); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .wardrobe-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 3px; scroll-snap-type: x proximity; }
 .wardrobe-row::-webkit-scrollbar { display: none; }
-.wardrobe-tile { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 74px; padding: 6px 4px 6px; border: 0; border-radius: 14px; background: var(--fill); color: var(--label); font: 500 11.5px/1.15 var(--font-text); text-align: center; cursor: pointer; scroll-snap-align: start; transition: transform 0.12s, box-shadow 0.12s; }
-.wardrobe-tile span { display: -webkit-box; width: 100%; min-height: 2.3em; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; font-size: 11px; }
+.wardrobe-tile { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 78px; padding: 6px 3px 6px; border: 0; border-radius: 14px; background: var(--fill); color: var(--label); font: 500 11.5px/1.15 var(--font-text); text-align: center; cursor: pointer; scroll-snap-align: start; transition: transform 0.12s, box-shadow 0.12s; }
+.wardrobe-tile span { display: -webkit-box; width: 100%; min-height: 2.3em; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; font-size: 11px; }
 .wardrobe-tile:active { transform: scale(0.96); }
 .wardrobe-thumb { width: 60px; height: 60px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, rgba(251, 250, 244, 0.9), rgba(247, 229, 208, 0.7)); }
 :root[data-theme="dark"] .wardrobe-thumb { background: radial-gradient(circle at 50% 40%, rgba(114, 0, 0, 0.35), rgba(42, 13, 13, 0.6)); }

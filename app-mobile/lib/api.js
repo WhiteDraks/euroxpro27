@@ -1191,7 +1191,7 @@ route("POST", "meet/swipe", async ({ req, user }) => {
 });
 // The hall avatar's outfit. Every field is a choice from a fixed list (the
 // app draws them), so nothing free-form is stored or shown to others.
-const LOOK = { top: ["tee", "suit", "hoodie", "dress", "kaftan", "jersey", "shirt", "polo", "sweater", "blazer", "bomber", "cepken"], color: 18, pants: 10, acc: ["none", "cap", "fez", "beanie", "glasses", "headphones", "tulip", "beret", "specs", "headband", "hijab", "flowers"], skin: 8, hair: ["short", "long", "bun", "curly", "none", "ponytail", "afro", "buzz", "wavy", "braids", "quiff"], hc: 10, bottom: ["trousers", "jeans", "shorts", "skirt", "salvar"], shoes: 5, extra: ["none", "lanyard", "tie", "bowtie", "scarf", "necklace", "nazar", "bag"], beard: ["none", "stubble", "full", "mustache", "goatee"], face: ["smile", "grin", "calm", "wink"] };
+const LOOK = { top: ["tee", "suit", "hoodie", "dress", "kaftan", "jersey", "shirt", "polo", "sweater", "blazer", "bomber", "cepken"], color: 18, pants: 10, acc: ["none", "cap", "fez", "beanie", "glasses", "headphones", "tulip", "beret", "specs", "headband", "hijab", "flowers"], skin: 8, hair: ["short", "long", "bun", "curly", "none", "ponytail", "afro", "buzz", "wavy", "braids", "quiff", "flow", "curtain"], hc: 10, bottom: ["trousers", "jeans", "shorts", "skirt", "salvar"], shoes: 5, extra: ["none", "lanyard", "tie", "bowtie", "scarf", "necklace", "nazar", "bag"], beard: ["none", "stubble", "full", "mustache", "goatee"], face: ["smile", "grin", "calm", "wink"] };
 function cleanLook(v) {
     if (!v || typeof v !== "object")
         return null;
