@@ -36,7 +36,9 @@ export default function TeamPage() {
             width={1412}
             height={798}
             preload
-            sizes="(max-width: 640px) 86vw, 560px"
+            // Served as-is: the file is already a small, sized webp, and this
+            // keeps it off Vercel's image optimizer (its quota/errors broke it).
+            unoptimized
             className="cc-logo block w-[min(86vw,360px)] sm:w-[440px] lg:w-[560px] h-auto"
           />
         }
