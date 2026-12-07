@@ -758,3 +758,153 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .xmap-pin span { transition: none; }
 }
+
+/* ============================================================
+   Turkish coffee fortune (components/home/CoffeeFortune.tsx)
+   ============================================================ */
+.cf-stage {
+  position: relative;
+  width: min(86vw, 460px);
+  aspect-ratio: 1;
+  perspective: 1100px;
+}
+.cf-saucer, .cf-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cf-saucer { filter: drop-shadow(0 22px 26px rgba(12, 12, 12, 0.28)); }
+.cf-ring { transition: opacity 0.4s; }
+.cf-cup {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.55, 0, 0.25, 1);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cf-cup.is-flipped { transform: rotateX(180deg); }
+.cf-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.cf-back { transform: rotateX(180deg); }
+.cf-front {
+  background: #FBFAF4;
+  border: 2px solid #0C0C0C;
+  box-shadow: 0 10px 18px -8px rgba(12, 12, 12, 0.45);
+}
+/* bordeaux band on the rim, like a classic coffee cup */
+.cf-rim {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  border: 4px solid #720000;
+  pointer-events: none;
+}
+.cf-liquid {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  display: block;
+}
+.cf-handle {
+  position: absolute;
+  top: 50%;
+  left: 92%;
+  width: 26%;
+  height: 15%;
+  translate: 0 -50%;
+  border: 2px solid #0C0C0C;
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+  background: #FBFAF4;
+  z-index: -1;
+}
+.cf-back .cf-handle { z-index: 0; }
+.cf-hint {
+  position: absolute;
+  inset: 9%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.cf-hint-arrow {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  opacity: 0.85;
+}
+.cf-hint-text {
+  font-weight: 700;
+  font-size: 14px;
+  color: #F7E5D0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  max-width: 6em;
+  line-height: 1.2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cf-hint-arrow { animation: cf-spin 4s linear infinite; }
+  .cf-stage.is-resting .cf-cup { animation: cf-settle 1.8s ease-in-out; }
+}
+@keyframes cf-spin { to { rotate: 360deg; } }
+@keyframes cf-settle {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -4deg; }
+  60% { rotate: 3deg; }
+}
+.cf-spoon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  height: calc(70% * 20 / 150);
+  margin-left: calc(-70% * 14 / 150);
+  margin-top: calc(-70% * 10 / 150);
+  transform-origin: calc(100% * 14 / 150) 50%;
+  pointer-events: none;
+  filter: drop-shadow(2px 5px 4px rgba(12, 12, 12, 0.35));
+  z-index: 2;
+}
+.cf-pen {
+  position: absolute;
+  left: 12%;
+  top: 20%;
+  width: 76%;
+  height: 60%;
+  pointer-events: none;
+}
+.cf-card {
+  background: #FBFAF4;
+  border: 2px solid #0C0C0C;
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 #0C0C0C;
+  padding: 22px 22px 24px;
+  max-width: 34rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cf-card { animation: cf-card-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
+@keyframes cf-card-in {
+  from { opacity: 0; translate: 0 14px; rotate: -1.5deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-cup { transition: opacity 0.35s; }
+  .cf-cup.is-flipped { transform: none; opacity: 0.2; }
+  .cf-back { display: none; }
+}
