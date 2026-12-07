@@ -118,7 +118,23 @@ const close = (a, b) => Math.abs(lum(a) - lum(b)) < 40;
 export const FIG_W = 48;
 export const FIG_H = 112;
 export const BUST_H = 58;
-export const HEAD = { x: 24, y: 16, r: 11 };
+// Everything above the neck is drawn in a "head space" (a round head at
+// 24,16, radius 11) and then shrunk and slightly narrowed onto the body, so
+// the figure has adult proportions (about seven heads tall). HEAD is where
+// the head lands in the sprite: the hall clips photo faces to it.
+const HS = { x: 24, y: 10.4, sx: 0.72, sy: 0.78 };
+const BODY = { y0: 109, sy: 1.08 };
+export const HEAD = { x: 24, y: 10.4 + 0.6, r: 8.2 };
+function headSpace(x) {
+  x.translate(HS.x, HS.y);
+  x.scale(HS.sx, HS.sy);
+  x.translate(-24, -16);
+}
+function bodySpace(x) {
+  x.translate(0, BODY.y0);
+  x.scale(1, BODY.sy);
+  x.translate(0, -BODY.y0);
+}
 const TAU = Math.PI * 2;
 const OUTLINE = "rgba(12,12,12,0.34)";
 const GOLD = "#d9a21b";
@@ -158,7 +174,10 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   x.lineJoin = "round";
   x.lineCap = "round";
   if (accOnly) {
+    x.save();
+    headSpace(x);
     drawAcc(x, look, front, true);
+    x.restore();
     return;
   }
   const O = LOOK_OPTIONS;
@@ -166,33 +185,74 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   const skin = O.skin[look.skin];
   const hijab = look.acc === "hijab";
 
+  x.save();
+  headSpace(x);
   if (!hijab) hairBack(x, look, front);
+  x.restore();
+
+  x.save();
+  bodySpace(x);
   drawLegs(x, look, step);
   drawArms(x, look, step);
+  // neck with a soft shadow under the jaw
+  const ng = x.createLinearGradient(0, 16, 0, 29);
+  ng.addColorStop(0, shade(skin, -0.3));
+  ng.addColorStop(0.55, shade(skin, -0.12));
+  ng.addColorStop(1, shade(skin, -0.06));
+  x.fillStyle = ng;
+  x.beginPath();
+  x.moveTo(21.2, 15);
+  x.lineTo(26.8, 15);
+  x.quadraticCurveTo(26.6, 24, 29, 28.5);
+  x.lineTo(19, 28.5);
+  x.quadraticCurveTo(21.4, 24, 21.2, 15);
+  x.closePath();
+  x.fill();
   drawTorso(x, look, front, badge);
   drawExtra(x, look, front, top);
+  x.restore();
 
-  // neck, ears, head
-  x.fillStyle = shade(skin, -0.14);
-  x.fillRect(20.5, 23, 7, 6);
+  x.save();
+  headSpace(x);
   if (!hijab) {
-    dot(x, 13.2, 17.5, 2.6, shade(skin, -0.08));
-    dot(x, 34.8, 17.5, 2.6, shade(skin, -0.08));
+    // ears with a little inner shade
+    for (const ex of [13.4, 34.6]) {
+      x.fillStyle = shade(skin, -0.06);
+      x.beginPath();
+      x.ellipse(ex, 17.6, 2.3, 3.4, 0, 0, TAU);
+      x.fill();
+      x.fillStyle = shade(skin, -0.22);
+      x.beginPath();
+      x.ellipse(ex + (ex < 24 ? 0.4 : -0.4), 17.8, 1, 2, 0, 0, TAU);
+      x.fill();
+    }
   }
-  const hg = x.createRadialGradient(20, 11, 2, 24, 16, 12.5);
-  hg.addColorStop(0, shade(skin, 0.2));
-  hg.addColorStop(1, shade(skin, -0.1));
+  // face: rounded skull narrowing to the jaw and chin
+  const hg = x.createRadialGradient(21, 13, 2, 24, 17, 14);
+  hg.addColorStop(0, shade(skin, 0.16));
+  hg.addColorStop(0.65, skin);
+  hg.addColorStop(1, shade(skin, -0.16));
   x.fillStyle = hg;
-  x.beginPath();
-  x.arc(HEAD.x, HEAD.y, HEAD.r, 0, TAU);
+  facePath(x);
   x.fill();
   x.strokeStyle = OUTLINE;
-  x.lineWidth = 1;
+  x.lineWidth = 1.1;
   x.stroke();
 
   if (front) drawFace(x, look);
   if (!hijab) hairFront(x, look, front);
   drawAcc(x, look, front, false);
+  x.restore();
+}
+
+function facePath(x) {
+  x.beginPath();
+  x.moveTo(13, 15.5);
+  x.arc(24, 15.5, 11, Math.PI, 0);
+  x.bezierCurveTo(35.2, 21.6, 32.6, 25.6, 28.4, 27.6);
+  x.quadraticCurveTo(24, 29.8, 19.6, 27.6);
+  x.bezierCurveTo(15.4, 25.6, 12.8, 21.6, 13, 15.5);
+  x.closePath();
 }
 
 // ---- legs and shoes -------------------------------------------------------
@@ -209,13 +269,15 @@ function drawLegs(x, look, step) {
     const lx = 24 + side * 5.5;
     const at = (y) => lx + swing * ((y - 64) / 40);
     if (style === "bare") {
-      line(x, [lx, 64, lx + swing, 103], legSkin, 7);
+      line(x, [lx, 64, at(84), 84], legSkin, 7.6);
+      line(x, [at(84), 84, lx + swing, 103], legSkin, 6.2);
     } else if (style === "shorts") {
-      line(x, [at(80), 80, lx + swing, 103], legSkin, 7);
+      line(x, [at(80), 80, lx + swing, 103], legSkin, 6.6);
+      line(x, [at(88) - 1.6, 87, at(88) - 1.6, 89], shade(skin, -0.2), 1.2);
       line(x, [lx - side * 0.5, 63, at(81), 81], shade(pants, -0.06), 10.5);
       line(x, [at(78.5) - 5, 79.5, at(78.5) + 5, 79.5], shade(pants, -0.3), 1.2);
     } else if (style === "skirt") {
-      line(x, [at(82), 82, lx + swing, 103], legSkin, 7);
+      line(x, [at(82), 82, lx + swing, 103], legSkin, 6.4);
     } else if (style === "salvar") {
       line(x, [lx, 64, at(92), 92], shade(pants, -0.04), 13);
       line(x, [at(92), 92, lx + swing, 101], shade(pants, -0.12), 8);
@@ -229,8 +291,10 @@ function drawLegs(x, look, step) {
       }
       line(x, [at(99) - 4, 99.5, at(99) + 4, 99.5], GOLD, 1.6);
     } else {
-      // trousers / jeans
-      line(x, [lx, 64, lx + swing, 102], shade(pants, -0.08), 9);
+      // trousers / jeans: fuller at the thigh, narrower at the ankle
+      line(x, [lx, 64, at(84), 84], shade(pants, -0.06), 10.2);
+      line(x, [at(84), 84, lx + swing, 102], shade(pants, -0.1), 8.6);
+      line(x, [at(83) - side * 3, 66, at(83) - side * 3.4, 84], "rgba(255,255,255,0.08)", 2.4);
       if (style === "jeans") {
         line(x, [at(70) + side * 2.6, 70, lx + swing + side * 2.6, 99], "rgba(233,190,110,0.75)", 0.8);
         line(x, [lx + swing - 4.4, 98.5, lx + swing + 4.4, 98.5], shade(pants, 0.18), 2.2);
@@ -284,12 +348,27 @@ function drawArms(x, look, step) {
     const ex = sx + side * 1.5 + swing * ((elbowY - 32) / 32);
     line(x, [sx, 31, ex, elbowY], sleeveColor, 7.8);
     if (!long) line(x, [ex - 3.6, elbowY - 0.5, ex + 3.6, elbowY - 0.5], shade(top, -0.3), 1.1);
-    line(x, [ex, elbowY, hx, hy - 1], skin, 6.2);
+    line(x, [ex, elbowY, hx, hy - 1], skin, 5.6);
     if (long) {
       const cuff = look.top === "sweater" || look.top === "bomber" ? shade(sleeveColor === "#fbfaf4" ? top : top, -0.28) : look.top === "suit" || look.top === "blazer" ? "#fbfaf4" : shade(top, -0.25);
       line(x, [ex - 3.4, elbowY + 0.8, ex + 3.4, elbowY + 0.8], cuff, 2);
     }
-    dot(x, hx, hy, 3.4, shade(skin, -0.04));
+    // hand: palm, thumb and a hint of fingers
+    x.fillStyle = shade(skin, -0.04);
+    x.beginPath();
+    x.ellipse(hx, hy + 0.6, 2.7, 3.7, side * 0.12, 0, TAU);
+    x.fill();
+    x.beginPath();
+    x.ellipse(hx - side * 2.1, hy - 0.4, 1.1, 2.1, -side * 0.5, 0, TAU);
+    x.fill();
+    x.strokeStyle = shade(skin, -0.24);
+    x.lineWidth = 0.5;
+    x.beginPath();
+    x.moveTo(hx - 1, hy + 2.2);
+    x.lineTo(hx - 1, hy + 3.8);
+    x.moveTo(hx + 0.6, hy + 2.4);
+    x.lineTo(hx + 0.6, hy + 4);
+    x.stroke();
   }
 }
 
@@ -312,8 +391,12 @@ function torsoPath(x, look) {
     x.lineTo(37.5, 70);
     x.lineTo(10.5, 70);
   } else {
+    // chest, a slightly narrower waist, then the hips
+    x.bezierCurveTo(38.4, 44, 35.8, 52, 36.2, 60);
     x.lineTo(37, 68);
     x.lineTo(11, 68);
+    x.lineTo(11.8, 60);
+    x.bezierCurveTo(12.2, 52, 9.6, 44, 10, 34);
   }
   x.closePath();
 }
@@ -340,6 +423,19 @@ function drawTorso(x, look, front, badge) {
   sg.addColorStop(1, "rgba(12,12,12,0.2)");
   x.fillStyle = sg;
   x.fillRect(0, 20, 48, 85);
+  // a few soft fabric folds
+  x.strokeStyle = "rgba(12,12,12,0.12)";
+  x.lineWidth = 0.9;
+  x.beginPath();
+  x.moveTo(13, 56);
+  x.quadraticCurveTo(17, 58.5, 20, 57);
+  x.moveTo(35, 55);
+  x.quadraticCurveTo(31, 58, 28, 57.4);
+  x.moveTo(14.5, 33);
+  x.quadraticCurveTo(16.5, 38, 15, 42);
+  x.moveTo(33.5, 33);
+  x.quadraticCurveTo(31.5, 38, 33, 42);
+  x.stroke();
 
   if (T === "cepken" || T === "blazer") {
     // shirt / tee underneath
@@ -712,60 +808,113 @@ function drawFace(x, look) {
   const hair = O.hc[look.hc];
   const dark = lum(skin) < 110;
   const F = look.face;
-  // blush
-  x.fillStyle = dark ? "rgba(200,80,90,0.22)" : "rgba(226,95,95,0.22)";
+  const lip = dark ? "#6e3a33" : lum(skin) < 170 ? "#a5584b" : "#c46e66";
+  // cheek and jaw shading
+  x.fillStyle = dark ? "rgba(190,90,90,0.18)" : "rgba(222,110,100,0.2)";
   x.beginPath();
-  x.ellipse(17.6, 20.2, 2.3, 1.4, 0, 0, TAU);
-  x.ellipse(30.4, 20.2, 2.3, 1.4, 0, 0, TAU);
+  x.ellipse(17.4, 20.6, 2.8, 1.8, 0, 0, TAU);
+  x.ellipse(30.6, 20.6, 2.8, 1.8, 0, 0, TAU);
   x.fill();
-  // brows
+  // brows: thicker at the inner end
   if (look.acc !== "glasses") {
-    const brow = look.hair === "none" || look.hair === "buzz" ? shade(hair, 0.1) : hair;
-    line(x, [17.6, 13.4, 19.6, 12.6, 21.6, 13.2], brow, 1.15);
-    line(x, [26.4, 13.2, 28.4, 12.6, 30.4, 13.4], brow, 1.15);
+    const brow = look.hair === "none" || look.hair === "buzz" ? shade(hair, 0.1) : shade(hair, -0.05);
+    x.fillStyle = brow;
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      x.moveTo(24 + s * 1.6, 13.4);
+      x.quadraticCurveTo(24 + s * 4.4, 11.2, 24 + s * 7.4, 12.8);
+      x.quadraticCurveTo(24 + s * 4.4, 12.3, 24 + s * 1.7, 14.4);
+      x.closePath();
+      x.fill();
+    }
   }
-  // eyes
+  // eyes: white, iris, pupil, lid and a catch light
+  const iris = lum(hair) > 170 && !dark ? "#4d6f8a" : dark ? "#2a170d" : "#4a2e1c";
   const eye = (cx, wink) => {
     if (wink || F === "calm") {
-      x.strokeStyle = "#1c1c1e";
-      x.lineWidth = 1.1;
+      x.strokeStyle = "#2a1a14";
+      x.lineWidth = 1;
       x.beginPath();
-      x.arc(cx, wink ? 16.6 : 16.2, 1.6, Math.PI * 0.15, Math.PI * 0.85);
+      x.moveTo(cx - 2.4, 16.4);
+      x.quadraticCurveTo(cx, wink ? 18 : 17.6, cx + 2.4, 16.4);
       x.stroke();
       return;
     }
-    x.fillStyle = "#1c1c1e";
+    x.save();
     x.beginPath();
-    x.ellipse(cx, 16.8, 1.35, 1.7, 0, 0, TAU);
+    x.moveTo(cx - 2.8, 16.6);
+    x.quadraticCurveTo(cx, 14.2, cx + 2.8, 16.6);
+    x.quadraticCurveTo(cx, 18.6, cx - 2.8, 16.6);
+    x.closePath();
+    x.fillStyle = "#f7f3ec";
     x.fill();
-    dot(x, cx + 0.45, 16.1, 0.5, "#fbfaf4");
+    x.clip();
+    dot(x, cx, 16.4, 1.55, iris);
+    dot(x, cx, 16.4, 0.75, "#0c0c0c");
+    dot(x, cx + 0.6, 15.8, 0.42, "#ffffff");
+    x.restore();
+    x.strokeStyle = "#2a1a14";
+    x.lineWidth = 0.9;
+    x.beginPath();
+    x.moveTo(cx - 3, 16.7);
+    x.quadraticCurveTo(cx, 13.9, cx + 3, 16.5);
+    x.stroke();
+    x.strokeStyle = shade(skin, -0.2);
+    x.lineWidth = 0.5;
+    x.beginPath();
+    x.moveTo(cx - 2.2, 18.1);
+    x.quadraticCurveTo(cx, 18.9, cx + 2.2, 18.1);
+    x.stroke();
   };
-  eye(20, false);
-  eye(28, F === "wink");
-  // nose
-  x.strokeStyle = shade(skin, -0.28);
-  x.lineWidth = 0.9;
+  eye(19.6, false);
+  eye(28.4, F === "wink");
+  // nose: a shaded side, a soft tip and nostrils
+  x.strokeStyle = shade(skin, -0.22);
+  x.lineWidth = 0.8;
   x.beginPath();
-  x.arc(24, 19, 1.1, Math.PI * 0.1, Math.PI * 0.9);
+  x.moveTo(23, 16.4);
+  x.quadraticCurveTo(22.2, 19.4, 22.4, 20.8);
   x.stroke();
+  x.strokeStyle = shade(skin, -0.32);
+  x.beginPath();
+  x.moveTo(22, 21);
+  x.quadraticCurveTo(24, 22.2, 26, 21);
+  x.stroke();
+  dot(x, 24.4, 20.2, 0.7, "rgba(255,255,255,0.28)");
   // mouth
   if (F === "grin") {
-    x.fillStyle = "#5a1a1a";
+    x.fillStyle = "#4a1414";
     x.beginPath();
-    x.moveTo(20.6, 21.4);
-    x.quadraticCurveTo(24, 26.4, 27.4, 21.4);
+    x.moveTo(20.4, 23.2);
+    x.quadraticCurveTo(24, 22.6, 27.6, 23.2);
+    x.quadraticCurveTo(24, 28, 20.4, 23.2);
     x.closePath();
     x.fill();
+    x.save();
+    x.clip();
     x.fillStyle = "#fbfaf4";
-    x.fillRect(21.6, 21.4, 4.8, 1.1);
-  } else if (F === "calm") {
-    line(x, [22, 22.4, 24, 22.9, 26, 22.4], "rgba(12,12,12,0.6)", 1);
-  } else {
-    x.strokeStyle = "rgba(12,12,12,0.62)";
-    x.lineWidth = 1.1;
+    x.fillRect(20, 22.8, 8, 1.5);
+    x.fillStyle = "#c0505a";
     x.beginPath();
-    x.arc(24, 20.2, 3.2, Math.PI * 0.22, Math.PI * 0.78);
-    x.stroke();
+    x.ellipse(24, 26.6, 2.4, 1.2, 0, 0, TAU);
+    x.fill();
+    x.restore();
+  } else {
+    const smile = F === "calm" ? 0.3 : 1.2;
+    x.fillStyle = shade(lip, -0.05);
+    x.beginPath();
+    x.moveTo(20.8, 23.4 - smile * 0.5);
+    x.quadraticCurveTo(22.6, 22.4, 24, 23);
+    x.quadraticCurveTo(25.4, 22.4, 27.2, 23.4 - smile * 0.5);
+    x.quadraticCurveTo(24, 23.6 + smile * 0.6, 20.8, 23.4 - smile * 0.5);
+    x.fill();
+    x.fillStyle = lip;
+    x.beginPath();
+    x.moveTo(21.4, 23.4 - smile * 0.3);
+    x.quadraticCurveTo(24, 23.6 + smile * 0.6, 26.6, 23.4 - smile * 0.3);
+    x.quadraticCurveTo(24, 26 + smile * 0.2, 21.4, 23.4 - smile * 0.3);
+    x.fill();
+    dot(x, 24.6, 24.6, 0.5, "rgba(255,255,255,0.3)");
   }
   // facial hair
   const B = look.beard;
@@ -933,14 +1082,14 @@ function hairFront(x, look, front) {
   if (H === "long" || H === "wavy") {
     if (front) {
       x.beginPath();
-      x.moveTo(12.6, 14);
-      x.quadraticCurveTo(12, 30, 14.6, 34);
-      x.lineTo(17.6, 31);
-      x.lineTo(17.8, 14);
-      x.moveTo(35.4, 14);
-      x.quadraticCurveTo(36, 30, 33.4, 34);
-      x.lineTo(30.4, 31);
-      x.lineTo(30.2, 14);
+      x.moveTo(12.6, 13);
+      x.quadraticCurveTo(11.6, 30, 14.2, 35);
+      x.quadraticCurveTo(15.6, 31, 15.4, 24);
+      x.quadraticCurveTo(15, 17, 18.6, 12.4);
+      x.moveTo(35.4, 13);
+      x.quadraticCurveTo(36.4, 30, 33.8, 35);
+      x.quadraticCurveTo(32.4, 31, 32.6, 24);
+      x.quadraticCurveTo(33, 17, 29.4, 12.4);
       x.fill();
     } else {
       x.beginPath();
@@ -1381,7 +1530,7 @@ export function drawPreview(canvas, look, view = "front", pose = "stand") {
 
 // Small option tile: the current look wearing one option, cropped to where
 // that option shows (head, upper body, legs or the whole figure).
-const CROPS = { head: [7, -5, 34, 34], upper: [4, 18, 40, 44], legs: [5, 58, 38, 54], full: [-4, -6, 56, 118] };
+const CROPS = { head: [10, -1.5, 28, 28], upper: [4, 12, 40, 48], legs: [5, 58, 38, 54], full: [-4, -6, 56, 118] };
 export function drawThumb(canvas, look, crop = "full", view = "front") {
   const { x, w, h } = fitCanvas(canvas, 56, 56);
   const [cx, cy, cw, ch] = CROPS[crop] || CROPS.full;
