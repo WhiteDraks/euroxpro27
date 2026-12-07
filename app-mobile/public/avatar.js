@@ -4,8 +4,8 @@
 // a seated bust, each from the front and from behind. Sprites are cached, so
 // a full hall draws each look once.
 //
-// Lists only ever grow at the end: saved looks store colour indexes, so a
-// new colour goes last and the dressing room shows swatches in its own order.
+// Colour lists only ever grow at the end: saved looks store colour indexes,
+// so a new colour goes last (named lists, like hair, can be reordered) and the dressing room shows swatches in its own order.
 
 export const LOOK_OPTIONS = {
   top: ["tee", "suit", "hoodie", "dress", "kaftan", "jersey", "shirt", "polo", "sweater", "blazer", "bomber", "cepken"],
@@ -14,7 +14,7 @@ export const LOOK_OPTIONS = {
   pants: ["#1c1c1e", "#2f4a77", "#c9b79c", "#6d6d72", "#720000", "#f2f2f2", "#4b3527", "#2e5d3a", "#f7e5d0", "#1f3a5f"],
   acc: ["none", "cap", "fez", "beanie", "glasses", "headphones", "tulip", "beret", "specs", "headband", "hijab", "flowers"],
   skin: ["#f5d0b5", "#e8b894", "#d09a6e", "#a86f45", "#7a4a2a", "#4f2f1b", "#fde4d0", "#3a2214"],
-  hair: ["short", "long", "bun", "curly", "none", "ponytail", "afro", "buzz", "wavy", "braids", "quiff"],
+  hair: ["short", "flow", "curtain", "quiff", "buzz", "curly", "afro", "long", "wavy", "bun", "ponytail", "braids", "none"],
   hc: ["#1c1410", "#4a2c17", "#8a5a2b", "#c99a4b", "#b9b9b9", "#7a1c1c", "#e9d6a0", "#a8431a", "#e07aa5", "#3d6fb6"],
   bottom: ["trousers", "jeans", "shorts", "skirt", "salvar"],
   shoes: ["#1c1c1e", "#fbfaf4", "#6b4226", "#720000", "#2f6db0"],
@@ -58,7 +58,7 @@ export function lookFor(p, fallback) {
   };
   const any = (list) => list[pick(list.length)];
   const top = any(["tee", "tee", "hoodie", "suit", "jersey", "dress", "shirt", "polo", "sweater", "blazer", "bomber", "tee"]);
-  const hair = any(["short", "long", "bun", "curly", "ponytail", "wavy", "buzz", "quiff", "short", "long"]);
+  const hair = any(["short", "long", "bun", "curly", "ponytail", "wavy", "buzz", "quiff", "flow", "curtain", "short", "long"]);
   const longHair = ["long", "bun", "ponytail", "wavy"].includes(hair);
   return normalize({
     top,
@@ -840,6 +840,18 @@ function hairBack(x, look, front) {
     x.closePath();
     x.fill();
   }
+  if (H === "flow") {
+    // swept-back medium length: ends flick out at the nape
+    x.beginPath();
+    x.moveTo(12.4, 11);
+    x.quadraticCurveTo(10.6, 19, 9.4, 24.6);
+    x.quadraticCurveTo(12.8, 24.4, 15, 22.6);
+    x.lineTo(33, 22.6);
+    x.quadraticCurveTo(35.2, 24.4, 38.6, 24.6);
+    x.quadraticCurveTo(37.4, 19, 35.6, 11);
+    x.closePath();
+    x.fill();
+  }
   if (H === "afro") {
     x.beginPath();
     x.arc(24, 13, 15.5, 0, TAU);
@@ -888,6 +900,10 @@ function hairFront(x, look, front) {
       x.fill();
       for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, hair);
     }
+    return;
+  }
+  if (H === "flow" || H === "curtain") {
+    hairFlowCurtain(x, look, front, hair);
     return;
   }
   x.beginPath();
@@ -965,6 +981,107 @@ function hairFront(x, look, front) {
     x.arc(24, 15, 9, Math.PI * 1.2, Math.PI * 1.45);
     x.stroke();
   }
+}
+
+// "The flow" (swept back, over the ears, flicks at the nape) and "curtain"
+// (middle part, two fringes falling to the sides).
+function hairFlowCurtain(x, look, front, hair) {
+  const H = look.hair;
+  const dark = shade(hair, -0.28);
+  x.fillStyle = hair;
+  if (!front) {
+    x.beginPath();
+    x.arc(24, 15.6, 11.8, Math.PI * 0.9, Math.PI * 2.1);
+    if (H === "flow") {
+      x.quadraticCurveTo(36.4, 22.4, 38.4, 24.8);
+      x.quadraticCurveTo(31, 23.4, 24, 24.2);
+      x.quadraticCurveTo(17, 23.4, 9.6, 24.8);
+      x.quadraticCurveTo(11.6, 22.4, 12.2, 19.8);
+    } else {
+      x.quadraticCurveTo(24, 26, 12.4, 19.6);
+    }
+    x.closePath();
+    x.fill();
+    x.strokeStyle = dark;
+    x.lineWidth = 0.7;
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      x.moveTo(24 + s * 2, 6);
+      x.quadraticCurveTo(24 + s * 8, 13, 24 + s * (H === "flow" ? 10.5 : 8), H === "flow" ? 22.6 : 21);
+      x.stroke();
+    }
+    return;
+  }
+  // crown
+  x.beginPath();
+  if (H === "flow") {
+    x.arc(24, 14.6, 12, Math.PI * 1.0, Math.PI * 2.0);
+    x.quadraticCurveTo(33.6, 9.6, 24, 9);
+    x.quadraticCurveTo(14.4, 9.6, 12, 14.6);
+  } else {
+    x.arc(24, 15, 11.6, Math.PI * 1.02, Math.PI * 1.98);
+    x.quadraticCurveTo(30, 7.6, 24, 7.6);
+    x.quadraticCurveTo(18, 7.6, 12.6, 15);
+  }
+  x.closePath();
+  x.fill();
+  // locks over the ears
+  for (const s of [-1, 1]) {
+    const ex = 24 + s * 11.6;
+    x.beginPath();
+    x.moveTo(H === "flow" ? ex : ex - s * 0.4, H === "flow" ? 12 : 14);
+    if (H === "flow") {
+      x.quadraticCurveTo(ex - s * 0.4, 19, ex + s * 1.2, 22.6);
+      x.quadraticCurveTo(ex - s * 2.2, 21.6, ex - s * 3.2, 18);
+      x.quadraticCurveTo(ex - s * 3.8, 14, ex - s * 3.6, 12);
+    } else {
+      x.quadraticCurveTo(ex - s * 0.4, 18, ex - s * 1.2, 21.4);
+      x.quadraticCurveTo(ex - s * 2.6, 17, ex - s * 3, 12.6);
+      x.quadraticCurveTo(ex - s * 1.4, 12.4, ex - s * 0.4, 14);
+    }
+    x.closePath();
+    x.fill();
+  }
+  if (H === "curtain") {
+    // two fringes from a middle part, swinging out to the temples
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      x.moveTo(24 + s * 0.4, 5.6);
+      x.quadraticCurveTo(24 + s * 10, 6.8, 24 + s * 10.8, 18.6);
+      x.quadraticCurveTo(24 + s * 8.6, 13.6, 24 + s * 5.4, 12.4);
+      x.quadraticCurveTo(24 + s * 2, 11, 24 + s * 0.4, 5.6);
+      x.closePath();
+      x.fill();
+      x.strokeStyle = dark;
+      x.lineWidth = 0.7;
+      x.beginPath();
+      x.moveTo(24 + s * 1.6, 7);
+      x.quadraticCurveTo(24 + s * 7.6, 9, 24 + s * 9, 15.4);
+      x.stroke();
+      x.lineWidth = 0.9;
+      x.beginPath();
+      x.moveTo(24 + s * 0.6, 6.4);
+      x.quadraticCurveTo(24 + s * 2.2, 11, 24 + s * 5.4, 12.4);
+      x.quadraticCurveTo(24 + s * 8.6, 13.6, 24 + s * 10.6, 18.2);
+      x.stroke();
+    }
+    line(x, [24, 4.6, 24, 8.4], dark, 0.9);
+  } else {
+    // strands combed back
+    x.strokeStyle = dark;
+    x.lineWidth = 0.7;
+    for (const px of [17.5, 21.5, 26.5, 30.5]) {
+      x.beginPath();
+      x.moveTo(px, 9.6);
+      x.quadraticCurveTo(px + (24 - px) * 0.1, 6.8, 24 + (px - 24) * 0.55, 4.6);
+      x.stroke();
+    }
+  }
+  x.strokeStyle = "rgba(255,255,255,0.22)";
+  x.lineWidth = 1.4;
+  x.beginPath();
+  x.arc(24, 15, 9.4, Math.PI * 1.2, Math.PI * 1.42);
+  x.stroke();
 }
 
 // ---- headwear and glasses -------------------------------------------------
