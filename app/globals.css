@@ -669,16 +669,11 @@ html.lenis, html.lenis body { height: auto; }
   -webkit-mask-image: linear-gradient(100deg, transparent 18%, rgba(0, 0, 0, 0.5) 45%, #000 80%);
   mask-image: linear-gradient(100deg, transparent 18%, rgba(0, 0, 0, 0.5) 45%, #000 80%);
 }
-.lk-stage {
-  position: absolute;
-  width: 108px;
-  right: 14px;
-  top: 60px;
-}
-/* Phones and small tablets: up beside the title, clear of the intro line. */
-@media (min-width: 640px) { .lk-stage { width: 150px; right: 5%; top: 78px; } }
-@media (min-width: 768px) { .lk-stage { width: clamp(240px, 34vw, 320px); right: 4%; top: auto; bottom: 22px; } }
-@media (min-width: 1024px) { .lk-stage { width: min(36vw, 470px); right: 6%; top: 50%; bottom: auto; translate: 0 -38%; } }
+/* The CC Delight logo is the page title, so the drawn pieces only join it
+   on wide screens, where there is room beside the logo. */
+.lk-stage { display: none; position: absolute; }
+@media (min-width: 1024px) { .lk-stage { display: block; width: min(30vw, 400px); right: 5%; top: 50%; translate: 0 -38%; } }
+.cc-logo { filter: drop-shadow(0 14px 22px rgba(20, 0, 0, 0.45)); }
 .lk-art { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 22px rgba(20, 0, 0, 0.45)); }
 .lk-art .lk-face { stroke: #2b0000; stroke-width: 2.2; stroke-linejoin: round; }
 .lk-art .lk-front .lk-top { fill: #FBFAF4; }

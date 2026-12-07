@@ -16,10 +16,12 @@ type PageHeroProps = {
   children?: React.ReactNode;
   /** Replaces the tulip X stamp with page-specific background art. */
   decor?: React.ReactNode;
+  /** Shown in place of the title text (e.g. a team logo); the title stays for screen readers. */
+  titleArt?: React.ReactNode;
   className?: string;
 };
 
-export function PageHero({ title, intro, image, imageAlt, children, decor, className }: PageHeroProps) {
+export function PageHero({ title, intro, image, imageAlt, children, decor, titleArt, className }: PageHeroProps) {
   return (
     <section className={cn("text-[#FBFAF4]", className)}>
       {/* Crumpled bordeaux paper from the brand kit, with the tulip X
@@ -38,7 +40,16 @@ export function PageHero({ title, intro, image, imageAlt, children, decor, class
           </div>
         )}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[6rem] sm:pt-[8rem] lg:pt-36 pb-10 sm:pb-14">
-          <h1 className="rise text-[2.7rem] min-[420px]:text-[3.1rem] leading-[0.92] sm:text-7xl lg:text-[7rem] lg:leading-[0.9] tracking-[-0.025em] max-w-5xl text-[#FBFAF4] [overflow-wrap:anywhere]">{title}</h1>
+          <h1 className="rise text-[2.7rem] min-[420px]:text-[3.1rem] leading-[0.92] sm:text-7xl lg:text-[7rem] lg:leading-[0.9] tracking-[-0.025em] max-w-5xl text-[#FBFAF4] [overflow-wrap:anywhere]">
+            {titleArt ? (
+              <>
+                <span className="sr-only">{title}</span>
+                {titleArt}
+              </>
+            ) : (
+              title
+            )}
+          </h1>
           {intro && <p className="rise rise-2 mt-5 sm:mt-6 text-lg sm:text-xl text-[#F7E5D0]/90 max-w-xl leading-relaxed">{intro}</p>}
         </div>
       </div>
