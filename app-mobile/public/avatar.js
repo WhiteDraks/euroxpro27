@@ -187,7 +187,10 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
 
   x.save();
   headSpace(x);
-  if (!hijab) hairBack(x, look, front);
+  if (!hijab) {
+    hairVolume(x, look);
+    hairBack(x, look, front);
+  }
   x.restore();
 
   x.save();
@@ -214,7 +217,8 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
 
   x.save();
   headSpace(x);
-  if (!hijab) {
+  // Long hair falls over the ears, so they are left out.
+  if (!hijab && !["long", "wavy", "flow"].includes(look.hair)) {
     // ears with a little inner shade
     for (const ex of [13.4, 34.6]) {
       x.fillStyle = shade(skin, -0.06);
@@ -240,9 +244,23 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   x.stroke();
 
   if (front) drawFace(x, look);
-  if (!hijab) hairFront(x, look, front);
+  if (!hijab) {
+    x.save();
+    hairVolume(x, look);
+    hairFront(x, look, front);
+    x.restore();
+  }
   drawAcc(x, look, front, false);
   x.restore();
+}
+
+// Hair is drawn a little larger than the skull it sits on, so it has body
+// instead of being painted onto the head. Close crops stay close.
+function hairVolume(x, look) {
+  const k = { buzz: [1.03, 1.03], none: [1, 1], afro: [1.06, 1.06], curly: [1.14, 1.12] }[look.hair] || [1.13, 1.12];
+  x.translate(24, 18);
+  x.scale(k[0], k[1]);
+  x.translate(-24, -18);
 }
 
 function facePath(x) {
@@ -975,7 +993,8 @@ function hairBack(x, look, front) {
   x.fillStyle = paint;
   if (H === "long" || H === "wavy") {
     x.beginPath();
-    x.moveTo(12.6, 14);
+    x.moveTo(16, 7.6);
+    x.quadraticCurveTo(13.2, 9.6, 12.8, 14);
     if (H === "wavy") {
       x.bezierCurveTo(9, 22, 14, 26, 10.5, 33);
       x.quadraticCurveTo(12, 40, 17, 39);
@@ -1100,12 +1119,14 @@ function hairFront(x, look, front) {
   if (H === "long" || H === "wavy") {
     if (front) {
       x.beginPath();
-      x.moveTo(12.6, 13);
-      x.quadraticCurveTo(11.6, 30, 14.2, 35);
+      x.moveTo(14.2, 8.6);
+      x.quadraticCurveTo(11, 12, 11.8, 22);
+      x.quadraticCurveTo(12, 31, 14.2, 35);
       x.quadraticCurveTo(15.6, 31, 15.4, 24);
       x.quadraticCurveTo(15, 17, 18.6, 12.4);
-      x.moveTo(35.4, 13);
-      x.quadraticCurveTo(36.4, 30, 33.8, 35);
+      x.moveTo(33.8, 8.6);
+      x.quadraticCurveTo(37, 12, 36.2, 22);
+      x.quadraticCurveTo(36, 31, 33.8, 35);
       x.quadraticCurveTo(32.4, 31, 32.6, 24);
       x.quadraticCurveTo(33, 17, 29.4, 12.4);
       x.fill();
@@ -1144,11 +1165,13 @@ function hairFront(x, look, front) {
   hairShine(x, front);
 }
 
+// Round light from the upper left: bright crown, rich middle, deep ends.
 function hairPaint(x, hex, y0 = 0, y1 = 40) {
-  const g = x.createLinearGradient(0, y0, 0, y1);
-  g.addColorStop(0, shade(hex, 0.22));
-  g.addColorStop(0.28, hex);
-  g.addColorStop(1, shade(hex, -0.3));
+  const g = x.createRadialGradient(20, y0 + 4, 0, 20, y0 + 4, (y1 - y0) * 1.05);
+  g.addColorStop(0, shade(hex, 0.3));
+  g.addColorStop(0.22, shade(hex, 0.08));
+  g.addColorStop(0.5, hex);
+  g.addColorStop(1, shade(hex, -0.38));
   return g;
 }
 
