@@ -7,6 +7,7 @@ import { content } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
 import { LokumHero } from "@/components/brand/LokumHero";
 import { MemberContacts } from "@/components/team/MemberContacts";
+import { DelightCode } from "@/components/team/DelightCode";
 
 export const metadata: Metadata = {
   title: "Organizing Committee — The Team",
@@ -78,8 +79,12 @@ export default function TeamPage() {
             );
           })}
         </ul>
+      </section>
 
-        <p className="reveal mt-12 font-serif-title text-2xl sm:text-3xl leading-snug max-w-2xl">
+      <DelightCode />
+
+      <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <p className="reveal font-serif-title text-2xl sm:text-3xl leading-snug max-w-2xl">
           {contactTitle}{" "}
           <Link href="/contact" className="pen-hover relative inline-block text-[#E8938C]">
             {contactButton}
