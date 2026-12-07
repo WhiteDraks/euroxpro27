@@ -4851,11 +4851,32 @@ function teamMasthead() {
     h("p", { class: "cc-tag" }, t("teamTagline")));
 }
 
+// "The DELIGHT Code" from the CC Delight identity deck: the manifesto,
+// the team's promise and values. Kept in English, as the team wrote it.
+const DELIGHT_PROMISES = [
+  ["", "OWNERSHIP", " of every process"],
+  ["have ", "FUN", " in what we do"],
+  ["make an ", "UNFORGETTABLE", " conference"],
+  ["give an ", "EXPERIENCE", " for the best MEMORIES"],
+];
+function delightCode() {
+  return h("section", { class: "dc-app", lang: "en" },
+    h("p", { class: "dc-eyebrow" }, "The DELIGHT Code"),
+    h("p", { class: "dc-manifesto" },
+      ...["Don't just experience the moment.", "Make it memorable.", "Make it meaningful."].map((l) => h("span", {}, l)),
+      h("span", { class: "dc-last" }, "Make it ", h("mark", {}, "DELIGHT."))),
+    h("h3", { class: "dc-head", lang: getLang() }, t("teamPromise")),
+    h("ul", { class: "dc-promises" }, DELIGHT_PROMISES.map(([a, w, b]) => h("li", {}, h("span", {}, a, h("strong", {}, w), b)))),
+    h("h3", { class: "dc-head", lang: getLang() }, t("teamValues")),
+    h("ul", { class: "dc-values" }, ["Ownership", "Agility", "Community", "Dedication", "Commitment"].map((v) => h("li", {}, v))),
+    h("p", { class: "dc-quote" }, "Be the reason someone finds joy in the journey."));
+}
+
 function viewTeam(screen) {
   const grid = h("div", { class: "team-grid" }, h("div", { class: "loading" }));
   const extra = h("div");
   const nav = navBar({ title: t("team"), back: "/home" });
-  screen.append(nav, teamMasthead(), grid, extra);
+  screen.append(nav, teamMasthead(), grid, delightCode(), extra);
   api("GET", "/api/team").then(({ team, organizers, canEdit }) => {
     if (canEdit) nav.lastChild.replaceWith(h("a", { href: "/team/edit", "data-link": true, class: "nav-action" }, t("edit")));
     if (!team.length && !organizers.length) return grid.replaceChildren(h("p", { class: "empty" }, t("teamEmpty")));
