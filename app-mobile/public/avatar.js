@@ -118,7 +118,23 @@ const close = (a, b) => Math.abs(lum(a) - lum(b)) < 40;
 export const FIG_W = 48;
 export const FIG_H = 112;
 export const BUST_H = 58;
-export const HEAD = { x: 24, y: 16, r: 11 };
+// Everything above the neck is drawn in a "head space" (a round head at
+// 24,16, radius 11) and then shrunk and slightly narrowed onto the body, so
+// the figure has adult proportions (about seven heads tall). HEAD is where
+// the head lands in the sprite: the hall clips photo faces to it.
+const HS = { x: 24, y: 10.4, sx: 0.72, sy: 0.78 };
+const BODY = { y0: 109, sy: 1.08 };
+export const HEAD = { x: 24, y: 10.4 + 0.6, r: 8.2 };
+function headSpace(x) {
+  x.translate(HS.x, HS.y);
+  x.scale(HS.sx, HS.sy);
+  x.translate(-24, -16);
+}
+function bodySpace(x) {
+  x.translate(0, BODY.y0);
+  x.scale(1, BODY.sy);
+  x.translate(0, -BODY.y0);
+}
 const TAU = Math.PI * 2;
 const OUTLINE = "rgba(12,12,12,0.34)";
 const GOLD = "#d9a21b";
@@ -158,7 +174,10 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   x.lineJoin = "round";
   x.lineCap = "round";
   if (accOnly) {
+    x.save();
+    headSpace(x);
     drawAcc(x, look, front, true);
+    x.restore();
     return;
   }
   const O = LOOK_OPTIONS;
@@ -166,33 +185,92 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   const skin = O.skin[look.skin];
   const hijab = look.acc === "hijab";
 
-  if (!hijab) hairBack(x, look, front);
+  x.save();
+  headSpace(x);
+  if (!hijab) {
+    hairVolume(x, look);
+    hairBack(x, look, front);
+  }
+  x.restore();
+
+  x.save();
+  bodySpace(x);
   drawLegs(x, look, step);
   drawArms(x, look, step);
+  // neck with a soft shadow under the jaw
+  const ng = x.createLinearGradient(0, 16, 0, 29);
+  ng.addColorStop(0, shade(skin, -0.3));
+  ng.addColorStop(0.55, shade(skin, -0.12));
+  ng.addColorStop(1, shade(skin, -0.06));
+  x.fillStyle = ng;
+  x.beginPath();
+  x.moveTo(21.2, 15);
+  x.lineTo(26.8, 15);
+  x.quadraticCurveTo(26.6, 24, 29, 28.5);
+  x.lineTo(19, 28.5);
+  x.quadraticCurveTo(21.4, 24, 21.2, 15);
+  x.closePath();
+  x.fill();
   drawTorso(x, look, front, badge);
   drawExtra(x, look, front, top);
+  x.restore();
 
-  // neck, ears, head
-  x.fillStyle = shade(skin, -0.14);
-  x.fillRect(20.5, 23, 7, 6);
-  if (!hijab) {
-    dot(x, 13.2, 17.5, 2.6, shade(skin, -0.08));
-    dot(x, 34.8, 17.5, 2.6, shade(skin, -0.08));
+  x.save();
+  headSpace(x);
+  // Long hair falls over the ears, so they are left out.
+  if (!hijab && !["long", "wavy", "flow"].includes(look.hair)) {
+    // ears with a little inner shade
+    for (const ex of [13.4, 34.6]) {
+      x.fillStyle = shade(skin, -0.06);
+      x.beginPath();
+      x.ellipse(ex, 17.6, 2.3, 3.4, 0, 0, TAU);
+      x.fill();
+      x.fillStyle = shade(skin, -0.22);
+      x.beginPath();
+      x.ellipse(ex + (ex < 24 ? 0.4 : -0.4), 17.8, 1, 2, 0, 0, TAU);
+      x.fill();
+    }
   }
-  const hg = x.createRadialGradient(20, 11, 2, 24, 16, 12.5);
-  hg.addColorStop(0, shade(skin, 0.2));
-  hg.addColorStop(1, shade(skin, -0.1));
+  // face: rounded skull narrowing to the jaw and chin
+  const hg = x.createRadialGradient(21, 13, 2, 24, 17, 14);
+  hg.addColorStop(0, shade(skin, 0.16));
+  hg.addColorStop(0.65, skin);
+  hg.addColorStop(1, shade(skin, -0.16));
   x.fillStyle = hg;
-  x.beginPath();
-  x.arc(HEAD.x, HEAD.y, HEAD.r, 0, TAU);
+  facePath(x);
   x.fill();
   x.strokeStyle = OUTLINE;
-  x.lineWidth = 1;
+  x.lineWidth = 1.1;
   x.stroke();
 
   if (front) drawFace(x, look);
-  if (!hijab) hairFront(x, look, front);
+  if (!hijab) {
+    x.save();
+    hairVolume(x, look);
+    hairFront(x, look, front);
+    x.restore();
+  }
   drawAcc(x, look, front, false);
+  x.restore();
+}
+
+// Hair is drawn a little larger than the skull it sits on, so it has body
+// instead of being painted onto the head. Close crops stay close.
+function hairVolume(x, look) {
+  const k = { buzz: [1.03, 1.03], none: [1, 1], afro: [1.06, 1.06], curly: [1.14, 1.12] }[look.hair] || [1.13, 1.12];
+  x.translate(24, 18);
+  x.scale(k[0], k[1]);
+  x.translate(-24, -18);
+}
+
+function facePath(x) {
+  x.beginPath();
+  x.moveTo(13, 15.5);
+  x.arc(24, 15.5, 11, Math.PI, 0);
+  x.bezierCurveTo(35.2, 21.6, 32.6, 25.6, 28.4, 27.6);
+  x.quadraticCurveTo(24, 29.8, 19.6, 27.6);
+  x.bezierCurveTo(15.4, 25.6, 12.8, 21.6, 13, 15.5);
+  x.closePath();
 }
 
 // ---- legs and shoes -------------------------------------------------------
@@ -209,13 +287,15 @@ function drawLegs(x, look, step) {
     const lx = 24 + side * 5.5;
     const at = (y) => lx + swing * ((y - 64) / 40);
     if (style === "bare") {
-      line(x, [lx, 64, lx + swing, 103], legSkin, 7);
+      line(x, [lx, 64, at(84), 84], legSkin, 7.6);
+      line(x, [at(84), 84, lx + swing, 103], legSkin, 6.2);
     } else if (style === "shorts") {
-      line(x, [at(80), 80, lx + swing, 103], legSkin, 7);
+      line(x, [at(80), 80, lx + swing, 103], legSkin, 6.6);
+      line(x, [at(88) - 1.6, 87, at(88) - 1.6, 89], shade(skin, -0.2), 1.2);
       line(x, [lx - side * 0.5, 63, at(81), 81], shade(pants, -0.06), 10.5);
       line(x, [at(78.5) - 5, 79.5, at(78.5) + 5, 79.5], shade(pants, -0.3), 1.2);
     } else if (style === "skirt") {
-      line(x, [at(82), 82, lx + swing, 103], legSkin, 7);
+      line(x, [at(82), 82, lx + swing, 103], legSkin, 6.4);
     } else if (style === "salvar") {
       line(x, [lx, 64, at(92), 92], shade(pants, -0.04), 13);
       line(x, [at(92), 92, lx + swing, 101], shade(pants, -0.12), 8);
@@ -229,8 +309,10 @@ function drawLegs(x, look, step) {
       }
       line(x, [at(99) - 4, 99.5, at(99) + 4, 99.5], GOLD, 1.6);
     } else {
-      // trousers / jeans
-      line(x, [lx, 64, lx + swing, 102], shade(pants, -0.08), 9);
+      // trousers / jeans: fuller at the thigh, narrower at the ankle
+      line(x, [lx, 64, at(84), 84], shade(pants, -0.06), 10.2);
+      line(x, [at(84), 84, lx + swing, 102], shade(pants, -0.1), 8.6);
+      line(x, [at(83) - side * 3, 66, at(83) - side * 3.4, 84], "rgba(255,255,255,0.08)", 2.4);
       if (style === "jeans") {
         line(x, [at(70) + side * 2.6, 70, lx + swing + side * 2.6, 99], "rgba(233,190,110,0.75)", 0.8);
         line(x, [lx + swing - 4.4, 98.5, lx + swing + 4.4, 98.5], shade(pants, 0.18), 2.2);
@@ -284,12 +366,27 @@ function drawArms(x, look, step) {
     const ex = sx + side * 1.5 + swing * ((elbowY - 32) / 32);
     line(x, [sx, 31, ex, elbowY], sleeveColor, 7.8);
     if (!long) line(x, [ex - 3.6, elbowY - 0.5, ex + 3.6, elbowY - 0.5], shade(top, -0.3), 1.1);
-    line(x, [ex, elbowY, hx, hy - 1], skin, 6.2);
+    line(x, [ex, elbowY, hx, hy - 1], skin, 5.6);
     if (long) {
       const cuff = look.top === "sweater" || look.top === "bomber" ? shade(sleeveColor === "#fbfaf4" ? top : top, -0.28) : look.top === "suit" || look.top === "blazer" ? "#fbfaf4" : shade(top, -0.25);
       line(x, [ex - 3.4, elbowY + 0.8, ex + 3.4, elbowY + 0.8], cuff, 2);
     }
-    dot(x, hx, hy, 3.4, shade(skin, -0.04));
+    // hand: palm, thumb and a hint of fingers
+    x.fillStyle = shade(skin, -0.04);
+    x.beginPath();
+    x.ellipse(hx, hy + 0.6, 2.7, 3.7, side * 0.12, 0, TAU);
+    x.fill();
+    x.beginPath();
+    x.ellipse(hx - side * 2.1, hy - 0.4, 1.1, 2.1, -side * 0.5, 0, TAU);
+    x.fill();
+    x.strokeStyle = shade(skin, -0.24);
+    x.lineWidth = 0.5;
+    x.beginPath();
+    x.moveTo(hx - 1, hy + 2.2);
+    x.lineTo(hx - 1, hy + 3.8);
+    x.moveTo(hx + 0.6, hy + 2.4);
+    x.lineTo(hx + 0.6, hy + 4);
+    x.stroke();
   }
 }
 
@@ -312,8 +409,12 @@ function torsoPath(x, look) {
     x.lineTo(37.5, 70);
     x.lineTo(10.5, 70);
   } else {
+    // chest, a slightly narrower waist, then the hips
+    x.bezierCurveTo(38.4, 44, 35.8, 52, 36.2, 60);
     x.lineTo(37, 68);
     x.lineTo(11, 68);
+    x.lineTo(11.8, 60);
+    x.bezierCurveTo(12.2, 52, 9.6, 44, 10, 34);
   }
   x.closePath();
 }
@@ -340,6 +441,19 @@ function drawTorso(x, look, front, badge) {
   sg.addColorStop(1, "rgba(12,12,12,0.2)");
   x.fillStyle = sg;
   x.fillRect(0, 20, 48, 85);
+  // a few soft fabric folds
+  x.strokeStyle = "rgba(12,12,12,0.12)";
+  x.lineWidth = 0.9;
+  x.beginPath();
+  x.moveTo(13, 56);
+  x.quadraticCurveTo(17, 58.5, 20, 57);
+  x.moveTo(35, 55);
+  x.quadraticCurveTo(31, 58, 28, 57.4);
+  x.moveTo(14.5, 33);
+  x.quadraticCurveTo(16.5, 38, 15, 42);
+  x.moveTo(33.5, 33);
+  x.quadraticCurveTo(31.5, 38, 33, 42);
+  x.stroke();
 
   if (T === "cepken" || T === "blazer") {
     // shirt / tee underneath
@@ -712,60 +826,113 @@ function drawFace(x, look) {
   const hair = O.hc[look.hc];
   const dark = lum(skin) < 110;
   const F = look.face;
-  // blush
-  x.fillStyle = dark ? "rgba(200,80,90,0.22)" : "rgba(226,95,95,0.22)";
+  const lip = dark ? "#6e3a33" : lum(skin) < 170 ? "#a5584b" : "#c46e66";
+  // cheek and jaw shading
+  x.fillStyle = dark ? "rgba(190,90,90,0.18)" : "rgba(222,110,100,0.2)";
   x.beginPath();
-  x.ellipse(17.6, 20.2, 2.3, 1.4, 0, 0, TAU);
-  x.ellipse(30.4, 20.2, 2.3, 1.4, 0, 0, TAU);
+  x.ellipse(17.4, 20.6, 2.8, 1.8, 0, 0, TAU);
+  x.ellipse(30.6, 20.6, 2.8, 1.8, 0, 0, TAU);
   x.fill();
-  // brows
+  // brows: thicker at the inner end
   if (look.acc !== "glasses") {
-    const brow = look.hair === "none" || look.hair === "buzz" ? shade(hair, 0.1) : hair;
-    line(x, [17.6, 13.4, 19.6, 12.6, 21.6, 13.2], brow, 1.15);
-    line(x, [26.4, 13.2, 28.4, 12.6, 30.4, 13.4], brow, 1.15);
+    const brow = look.hair === "none" || look.hair === "buzz" ? shade(hair, 0.1) : shade(hair, -0.05);
+    x.fillStyle = brow;
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      x.moveTo(24 + s * 1.6, 13.4);
+      x.quadraticCurveTo(24 + s * 4.4, 11.2, 24 + s * 7.4, 12.8);
+      x.quadraticCurveTo(24 + s * 4.4, 12.3, 24 + s * 1.7, 14.4);
+      x.closePath();
+      x.fill();
+    }
   }
-  // eyes
+  // eyes: white, iris, pupil, lid and a catch light
+  const iris = lum(hair) > 170 && !dark ? "#4d6f8a" : dark ? "#2a170d" : "#4a2e1c";
   const eye = (cx, wink) => {
     if (wink || F === "calm") {
-      x.strokeStyle = "#1c1c1e";
-      x.lineWidth = 1.1;
+      x.strokeStyle = "#2a1a14";
+      x.lineWidth = 1;
       x.beginPath();
-      x.arc(cx, wink ? 16.6 : 16.2, 1.6, Math.PI * 0.15, Math.PI * 0.85);
+      x.moveTo(cx - 2.4, 16.4);
+      x.quadraticCurveTo(cx, wink ? 18 : 17.6, cx + 2.4, 16.4);
       x.stroke();
       return;
     }
-    x.fillStyle = "#1c1c1e";
+    x.save();
     x.beginPath();
-    x.ellipse(cx, 16.8, 1.35, 1.7, 0, 0, TAU);
+    x.moveTo(cx - 2.8, 16.6);
+    x.quadraticCurveTo(cx, 14.2, cx + 2.8, 16.6);
+    x.quadraticCurveTo(cx, 18.6, cx - 2.8, 16.6);
+    x.closePath();
+    x.fillStyle = "#f7f3ec";
     x.fill();
-    dot(x, cx + 0.45, 16.1, 0.5, "#fbfaf4");
+    x.clip();
+    dot(x, cx, 16.4, 1.55, iris);
+    dot(x, cx, 16.4, 0.75, "#0c0c0c");
+    dot(x, cx + 0.6, 15.8, 0.42, "#ffffff");
+    x.restore();
+    x.strokeStyle = "#2a1a14";
+    x.lineWidth = 0.9;
+    x.beginPath();
+    x.moveTo(cx - 3, 16.7);
+    x.quadraticCurveTo(cx, 13.9, cx + 3, 16.5);
+    x.stroke();
+    x.strokeStyle = shade(skin, -0.2);
+    x.lineWidth = 0.5;
+    x.beginPath();
+    x.moveTo(cx - 2.2, 18.1);
+    x.quadraticCurveTo(cx, 18.9, cx + 2.2, 18.1);
+    x.stroke();
   };
-  eye(20, false);
-  eye(28, F === "wink");
-  // nose
-  x.strokeStyle = shade(skin, -0.28);
-  x.lineWidth = 0.9;
+  eye(19.6, false);
+  eye(28.4, F === "wink");
+  // nose: a shaded side, a soft tip and nostrils
+  x.strokeStyle = shade(skin, -0.22);
+  x.lineWidth = 0.8;
   x.beginPath();
-  x.arc(24, 19, 1.1, Math.PI * 0.1, Math.PI * 0.9);
+  x.moveTo(23, 16.4);
+  x.quadraticCurveTo(22.2, 19.4, 22.4, 20.8);
   x.stroke();
+  x.strokeStyle = shade(skin, -0.32);
+  x.beginPath();
+  x.moveTo(22, 21);
+  x.quadraticCurveTo(24, 22.2, 26, 21);
+  x.stroke();
+  dot(x, 24.4, 20.2, 0.7, "rgba(255,255,255,0.28)");
   // mouth
   if (F === "grin") {
-    x.fillStyle = "#5a1a1a";
+    x.fillStyle = "#4a1414";
     x.beginPath();
-    x.moveTo(20.6, 21.4);
-    x.quadraticCurveTo(24, 26.4, 27.4, 21.4);
+    x.moveTo(20.4, 23.2);
+    x.quadraticCurveTo(24, 22.6, 27.6, 23.2);
+    x.quadraticCurveTo(24, 28, 20.4, 23.2);
     x.closePath();
     x.fill();
+    x.save();
+    x.clip();
     x.fillStyle = "#fbfaf4";
-    x.fillRect(21.6, 21.4, 4.8, 1.1);
-  } else if (F === "calm") {
-    line(x, [22, 22.4, 24, 22.9, 26, 22.4], "rgba(12,12,12,0.6)", 1);
-  } else {
-    x.strokeStyle = "rgba(12,12,12,0.62)";
-    x.lineWidth = 1.1;
+    x.fillRect(20, 22.8, 8, 1.5);
+    x.fillStyle = "#c0505a";
     x.beginPath();
-    x.arc(24, 20.2, 3.2, Math.PI * 0.22, Math.PI * 0.78);
-    x.stroke();
+    x.ellipse(24, 26.6, 2.4, 1.2, 0, 0, TAU);
+    x.fill();
+    x.restore();
+  } else {
+    const smile = F === "calm" ? 0.3 : 1.2;
+    x.fillStyle = shade(lip, -0.05);
+    x.beginPath();
+    x.moveTo(20.8, 23.4 - smile * 0.5);
+    x.quadraticCurveTo(22.6, 22.4, 24, 23);
+    x.quadraticCurveTo(25.4, 22.4, 27.2, 23.4 - smile * 0.5);
+    x.quadraticCurveTo(24, 23.6 + smile * 0.6, 20.8, 23.4 - smile * 0.5);
+    x.fill();
+    x.fillStyle = lip;
+    x.beginPath();
+    x.moveTo(21.4, 23.4 - smile * 0.3);
+    x.quadraticCurveTo(24, 23.6 + smile * 0.6, 26.6, 23.4 - smile * 0.3);
+    x.quadraticCurveTo(24, 26 + smile * 0.2, 21.4, 23.4 - smile * 0.3);
+    x.fill();
+    dot(x, 24.6, 24.6, 0.5, "rgba(255,255,255,0.3)");
   }
   // facial hair
   const B = look.beard;
@@ -822,10 +989,12 @@ function drawFace(x, look) {
 function hairBack(x, look, front) {
   const hair = LOOK_OPTIONS.hc[look.hc];
   const H = look.hair;
-  x.fillStyle = shade(hair, -0.06);
+  const paint = hairPaint(x, shade(hair, -0.1), 2, 42);
+  x.fillStyle = paint;
   if (H === "long" || H === "wavy") {
     x.beginPath();
-    x.moveTo(12.6, 14);
+    x.moveTo(16, 7.6);
+    x.quadraticCurveTo(13.2, 9.6, 12.8, 14);
     if (H === "wavy") {
       x.bezierCurveTo(9, 22, 14, 26, 10.5, 33);
       x.quadraticCurveTo(12, 40, 17, 39);
@@ -844,11 +1013,11 @@ function hairBack(x, look, front) {
     // swept-back medium length: ends flick out at the nape
     x.beginPath();
     x.moveTo(12.4, 11);
-    x.quadraticCurveTo(10.6, 19, 9.4, 24.6);
-    x.quadraticCurveTo(12.8, 24.4, 15, 22.6);
-    x.lineTo(33, 22.6);
-    x.quadraticCurveTo(35.2, 24.4, 38.6, 24.6);
-    x.quadraticCurveTo(37.4, 19, 35.6, 11);
+    x.quadraticCurveTo(10.8, 18, 10.8, 23.4);
+    x.quadraticCurveTo(13.2, 24.6, 15.4, 22.4);
+    x.lineTo(32.6, 22.4);
+    x.quadraticCurveTo(34.8, 24.6, 37.2, 23.4);
+    x.quadraticCurveTo(37.2, 18, 35.6, 11);
     x.closePath();
     x.fill();
   }
@@ -856,7 +1025,7 @@ function hairBack(x, look, front) {
     x.beginPath();
     x.arc(24, 13, 15.5, 0, TAU);
     x.fill();
-    for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, shade(hair, -0.06));
+    for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, paint);
   }
   if (H === "ponytail" && front) {
     x.beginPath();
@@ -872,7 +1041,8 @@ function hairFront(x, look, front) {
   const hair = LOOK_OPTIONS.hc[look.hc];
   const H = look.hair;
   if (H === "none") return;
-  x.fillStyle = hair;
+  const paint = hairPaint(x, hair);
+  x.fillStyle = paint;
   if (H === "buzz") {
     x.globalAlpha = 0.82;
     x.beginPath();
@@ -886,6 +1056,7 @@ function hairFront(x, look, front) {
     x.closePath();
     x.fill();
     x.globalAlpha = 1;
+    hairTexture(x, look, front, hair);
     return;
   }
   if (H === "afro") {
@@ -894,11 +1065,13 @@ function hairFront(x, look, front) {
       x.arc(24, 15, 11.6, Math.PI * 1.02, Math.PI * 1.98);
       x.quadraticCurveTo(24, 9.5, 12.4, 15);
       x.fill();
+      hairTexture(x, look, front, hair);
     } else {
       x.beginPath();
       x.arc(24, 13, 15.5, 0, TAU);
       x.fill();
-      for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, hair);
+      for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, paint);
+      hairTexture(x, look, front, hair);
     }
     return;
   }
@@ -913,12 +1086,25 @@ function hairFront(x, look, front) {
       x.quadraticCurveTo(30, 6, 21, 8.5);
       x.quadraticCurveTo(15, 9, 12.6, 15);
     } else {
-      x.quadraticCurveTo(28, 9, 18, 11);
-      x.quadraticCurveTo(14, 12, 12.6, 15);
+      // side-swept fringe ending in soft points
+      x.quadraticCurveTo(34.6, 11.4, 32.4, 12.4);
+      x.quadraticCurveTo(31.2, 10, 28.6, 9.6);
+      x.quadraticCurveTo(27.4, 11.6, 25.4, 11.8);
+      x.quadraticCurveTo(24.6, 9.4, 21.6, 9.2);
+      x.quadraticCurveTo(20.4, 11.2, 18.2, 11.8);
+      x.quadraticCurveTo(17.6, 10, 15.6, 10.6);
+      x.quadraticCurveTo(13.2, 12, 12.6, 15);
     }
   } else {
+    // nape with a few soft points
     x.arc(24, 16, 11.6, Math.PI * 0.92, Math.PI * 2.08);
-    x.quadraticCurveTo(24, 24, 12.6, 18);
+    x.quadraticCurveTo(34.4, 21, 32.4, 22.4);
+    x.quadraticCurveTo(31, 21, 29.4, 22.6);
+    x.quadraticCurveTo(27.6, 23.6, 26.4, 22.6);
+    x.quadraticCurveTo(25, 24.4, 23, 22.8);
+    x.quadraticCurveTo(21.4, 23.8, 19.8, 22.6);
+    x.quadraticCurveTo(17.6, 23.2, 16, 21.8);
+    x.quadraticCurveTo(13.4, 21, 12.6, 18);
   }
   x.closePath();
   x.fill();
@@ -933,14 +1119,16 @@ function hairFront(x, look, front) {
   if (H === "long" || H === "wavy") {
     if (front) {
       x.beginPath();
-      x.moveTo(12.6, 14);
-      x.quadraticCurveTo(12, 30, 14.6, 34);
-      x.lineTo(17.6, 31);
-      x.lineTo(17.8, 14);
-      x.moveTo(35.4, 14);
-      x.quadraticCurveTo(36, 30, 33.4, 34);
-      x.lineTo(30.4, 31);
-      x.lineTo(30.2, 14);
+      x.moveTo(14.2, 8.6);
+      x.quadraticCurveTo(11, 12, 11.8, 22);
+      x.quadraticCurveTo(12, 31, 14.2, 35);
+      x.quadraticCurveTo(15.6, 31, 15.4, 24);
+      x.quadraticCurveTo(15, 17, 18.6, 12.4);
+      x.moveTo(33.8, 8.6);
+      x.quadraticCurveTo(37, 12, 36.2, 22);
+      x.quadraticCurveTo(36, 31, 33.8, 35);
+      x.quadraticCurveTo(32.4, 31, 32.6, 24);
+      x.quadraticCurveTo(33, 17, 29.4, 12.4);
       x.fill();
     } else {
       x.beginPath();
@@ -951,17 +1139,17 @@ function hairFront(x, look, front) {
       x.fill();
     }
   }
-  if (H === "bun") dot(x, 24, 3.4, 5.2, hair);
+  if (H === "bun") dot(x, 24, 3.4, 5.2, paint);
   if (H === "curly") {
-    for (const [cx, cy] of [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]]) dot(x, cx, cy, 4.1, hair);
-    if (!front) for (const [cx, cy] of [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4]]) dot(x, cx, cy, 3.6, hair);
+    for (const [cx, cy] of [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]]) dot(x, cx, cy, 4.1, paint);
+    if (!front) for (const [cx, cy] of [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4]]) dot(x, cx, cy, 3.6, paint);
   }
   if (H === "ponytail") {
     if (front) {
       dot(x, 35.4, 13.2, 2.2, "#720000");
     } else {
       dot(x, 24, 9.4, 2.4, "#720000");
-      x.fillStyle = hair;
+      x.fillStyle = paint;
       x.beginPath();
       x.moveTo(21.4, 10);
       x.quadraticCurveTo(19.6, 26, 24, 36);
@@ -973,14 +1161,139 @@ function hairFront(x, look, front) {
   if (H === "braids" && !front) {
     for (const bx of [20, 28]) for (let yy = 22; yy <= 44; yy += 4.4) dot(x, bx, yy, 2.6, shade(hair, (yy / 4.4) % 2 ? -0.12 : 0));
   }
-  // shine
-  if (front) {
-    x.strokeStyle = "rgba(255,255,255,0.22)";
-    x.lineWidth = 1.4;
+  hairTexture(x, look, front, hair);
+  hairShine(x, front);
+}
+
+// Round light from the upper left: bright crown, rich middle, deep ends.
+function hairPaint(x, hex, y0 = 0, y1 = 40) {
+  const g = x.createRadialGradient(20, y0 + 4, 0, 20, y0 + 4, (y1 - y0) * 1.05);
+  g.addColorStop(0, shade(hex, 0.3));
+  g.addColorStop(0.22, shade(hex, 0.08));
+  g.addColorStop(0.5, hex);
+  g.addColorStop(1, shade(hex, -0.38));
+  return g;
+}
+
+// A soft sheen across the crown, like light from above.
+function hairShine(x, front) {
+  x.save();
+  x.lineCap = "round";
+  x.strokeStyle = "rgba(255,255,255,0.14)";
+  x.lineWidth = 2.6;
+  x.beginPath();
+  x.arc(24, front ? 15 : 16, 8.6, Math.PI * 1.18, Math.PI * 1.55);
+  x.stroke();
+  x.strokeStyle = "rgba(255,255,255,0.3)";
+  x.lineWidth = 0.8;
+  x.beginPath();
+  x.arc(24, front ? 15 : 16, 8.6, Math.PI * 1.24, Math.PI * 1.45);
+  x.stroke();
+  x.restore();
+}
+
+// Strands, curls and stubble drawn over the hair shapes.
+function hairTexture(x, look, front, hair) {
+  const H = look.hair;
+  const dk = shade(hair, -0.38);
+  const lt = shade(hair, 0.32);
+  x.save();
+  x.lineCap = "round";
+  const curve = (pts, color, w, alpha) => {
+    x.globalAlpha = alpha;
+    x.strokeStyle = color;
+    x.lineWidth = w;
     x.beginPath();
-    x.arc(24, 15, 9, Math.PI * 1.2, Math.PI * 1.45);
+    x.moveTo(pts[0], pts[1]);
+    x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
+    x.stroke();
+  };
+  const capStrands = ["short", "long", "wavy", "bun", "ponytail", "braids", "quiff"].includes(H);
+  if (capStrands) {
+    if (front) {
+      for (const i of [-2, -1, 0, 1, 2]) {
+        curve([24 + i * 2.6, 10.6 + Math.abs(i) * 0.6, 24 + i * 2.2, 7.4, 24 + i * 3, 5.2 + Math.abs(i) * 0.9], dk, 0.6, 0.5);
+        if (i < 2) curve([25.3 + i * 2.6, 10.4 + Math.abs(i) * 0.5, 25 + i * 2.2, 7.6, 25.6 + i * 3, 5.6 + Math.abs(i) * 0.8], lt, 0.45, 0.45);
+      }
+    } else {
+      for (const i of [-3, -2, -1, 0, 1, 2, 3]) {
+        curve([24 + i * 1.2, 6, 24 + i * 3.2, 13, 24 + i * 3.4, 22 - Math.abs(i) * 0.9], dk, 0.6, 0.45);
+        if (i % 2 === 0) curve([24.8 + i * 1.2, 6.4, 24.8 + i * 3.1, 12, 25 + i * 3.2, 19], lt, 0.45, 0.4);
+      }
+    }
+  }
+  if (H === "quiff" && front) {
+    curve([17, 8.6, 21, 1.6, 29.6, 3.6], dk, 0.6, 0.55);
+    curve([19, 8.8, 23, 3, 28, 4.4], lt, 0.5, 0.55);
+  }
+  if (H === "long" || H === "wavy") {
+    const wav = H === "wavy" ? 1.6 : 0.2;
+    if (front) {
+      for (const sx of [-1, 1]) {
+        curve([24 + sx * 10.6, 15, 24 + sx * (11.6 + wav), 25, 24 + sx * 10.2, 33.6], dk, 0.6, 0.5);
+        curve([24 + sx * 9, 15.6, 24 + sx * (9.4 - wav), 24, 24 + sx * 9.6, 31], lt, 0.5, 0.45);
+      }
+    } else {
+      for (let px = 15.5; px <= 32.5; px += 2.8) {
+        curve([px, 18, px + (H === "wavy" ? 1.4 : 0.2) * (px < 24 ? -1 : 1), 28, px + (px - 24) * 0.12, 37.6], dk, 0.6, 0.45);
+      }
+      for (let px = 17; px <= 31; px += 4.2) curve([px, 19, px, 27, px + (px - 24) * 0.1, 35], lt, 0.5, 0.4);
+    }
+  }
+  if (H === "ponytail" && !front) {
+    for (const o of [-1.4, 0, 1.4]) curve([24 + o, 11, 24 + o * 1.6, 24, 24 + o * 0.4, 34.6], o === 0 ? lt : dk, 0.55, 0.5);
+  }
+  if (H === "bun") {
+    x.globalAlpha = 0.55;
+    x.strokeStyle = dk;
+    x.lineWidth = 0.6;
+    x.beginPath();
+    x.arc(24, 3.4, 3.4, 0.4, Math.PI * 1.6);
+    x.stroke();
+    x.beginPath();
+    x.arc(24.4, 3.6, 1.6, Math.PI * 0.8, Math.PI * 2.2);
     x.stroke();
   }
+  if (H === "curly" || H === "afro") {
+    const pts = H === "afro"
+      ? (front ? [[12, 6], [17, 2], [24, 0.4], [31, 2], [36, 6], [10, 12], [38, 12], [9.6, 18], [38.4, 18]] : [[14, 5], [20, 1.6], [28, 1.6], [34, 5], [11, 12], [37, 12], [16, 10], [24, 6], [32, 10], [18, 18], [30, 18], [24, 14], [12, 20], [36, 20], [24, 22]])
+      : (front ? [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]] : [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4], [19.6, 4.6], [25.6, 3.8]]);
+    x.lineWidth = 0.6;
+    for (const [cx, cy] of pts) {
+      x.globalAlpha = 0.6;
+      x.strokeStyle = dk;
+      x.beginPath();
+      x.arc(cx, cy + 0.4, 2.2, Math.PI * 0.1, Math.PI * 1.2);
+      x.stroke();
+      x.globalAlpha = 0.5;
+      x.strokeStyle = lt;
+      x.beginPath();
+      x.arc(cx - 0.4, cy - 0.6, 1.4, Math.PI * 1.1, Math.PI * 1.8);
+      x.stroke();
+    }
+  }
+  if (H === "buzz") {
+    x.globalAlpha = 0.5;
+    x.fillStyle = dk;
+    for (let i = 0; i < 46; i++) {
+      const a = Math.PI * (1.08 + (i % 23) * 0.037);
+      const r = 8.6 + (i < 23 ? 0 : 1.6);
+      x.fillRect(24 + Math.cos(a) * r, (front ? 16 : 16.4) + Math.sin(a) * r, 0.5, 0.5);
+    }
+  }
+  if (H === "braids") {
+    x.globalAlpha = 0.55;
+    x.strokeStyle = dk;
+    x.lineWidth = 0.5;
+    const beads = front ? [13.2, 34.8].flatMap((bx) => [20, 24.4, 28.8, 33.2, 37.6, 42].map((yy) => [bx + (bx < 24 ? 0.6 : -0.6) * ((yy - 20) / 10), yy])) : [20, 28].flatMap((bx) => [22, 26.4, 30.8, 35.2, 39.6, 44].map((yy) => [bx, yy]));
+    for (const [bx, by] of beads) {
+      x.beginPath();
+      x.moveTo(bx - 1.6, by - 1);
+      x.quadraticCurveTo(bx, by + 0.6, bx + 1.6, by - 1);
+      x.stroke();
+    }
+  }
+  x.restore();
 }
 
 // "The flow" (swept back, over the ears, flicks at the nape) and "curtain"
@@ -988,7 +1301,7 @@ function hairFront(x, look, front) {
 function hairFlowCurtain(x, look, front, hair) {
   const H = look.hair;
   const dark = shade(hair, -0.28);
-  x.fillStyle = hair;
+  x.fillStyle = hairPaint(x, hair);
   if (!front) {
     x.beginPath();
     x.arc(24, 15.6, 11.8, Math.PI * 0.9, Math.PI * 2.1);
@@ -1031,7 +1344,7 @@ function hairFlowCurtain(x, look, front, hair) {
     x.beginPath();
     x.moveTo(H === "flow" ? ex : ex - s * 0.4, H === "flow" ? 12 : 14);
     if (H === "flow") {
-      x.quadraticCurveTo(ex - s * 0.4, 19, ex + s * 1.2, 22.6);
+      x.quadraticCurveTo(ex - s * 0.6, 19, ex + s * 0.5, 22.6);
       x.quadraticCurveTo(ex - s * 2.2, 21.6, ex - s * 3.2, 18);
       x.quadraticCurveTo(ex - s * 3.8, 14, ex - s * 3.6, 12);
     } else {
@@ -1077,11 +1390,7 @@ function hairFlowCurtain(x, look, front, hair) {
       x.stroke();
     }
   }
-  x.strokeStyle = "rgba(255,255,255,0.22)";
-  x.lineWidth = 1.4;
-  x.beginPath();
-  x.arc(24, 15, 9.4, Math.PI * 1.2, Math.PI * 1.42);
-  x.stroke();
+  hairShine(x, true);
 }
 
 // ---- headwear and glasses -------------------------------------------------
@@ -1381,7 +1690,7 @@ export function drawPreview(canvas, look, view = "front", pose = "stand") {
 
 // Small option tile: the current look wearing one option, cropped to where
 // that option shows (head, upper body, legs or the whole figure).
-const CROPS = { head: [7, -5, 34, 34], upper: [4, 18, 40, 44], legs: [5, 58, 38, 54], full: [-4, -6, 56, 118] };
+const CROPS = { head: [10, -1.5, 28, 28], upper: [4, 12, 40, 48], legs: [5, 58, 38, 54], full: [-4, -6, 56, 118] };
 export function drawThumb(canvas, look, crop = "full", view = "front") {
   const { x, w, h } = fitCanvas(canvas, 56, 56);
   const [cx, cy, cw, ch] = CROPS[crop] || CROPS.full;
