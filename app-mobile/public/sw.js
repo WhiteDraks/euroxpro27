@@ -3,7 +3,7 @@
 // Bump VERSION with every release so installed apps pick up the new files
 // (fetched past the browser's HTTP cache).
 // API calls always go to the network; map tiles are kept in a small cache.
-const VERSION = "v55";
+const VERSION = "v56";
 const SHELL = `app-shell-${VERSION}`;
 const TILES = `app-tiles-${VERSION}`;
 const MAX_TILES = 300;
@@ -33,6 +33,7 @@ const SHELL_FILES = [
   "/brand/logo-on-light.webp",
   "/brand/grain.webp",
   "/brand/mark-x.webp",
+  "/brand/cc-delight-on-dark.webp",
   "/fonts/montserrat-latin.woff2",
   "/fonts/montserrat-latin-ext.woff2",
   "/fonts/headline-latin.woff2",
