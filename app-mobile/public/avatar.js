@@ -8,32 +8,35 @@
 // so a new colour goes last (named lists, like hair, can be reordered) and the dressing room shows swatches in its own order.
 
 export const LOOK_OPTIONS = {
-  top: ["tee", "suit", "hoodie", "dress", "kaftan", "jersey", "shirt", "polo", "sweater", "blazer", "bomber", "cepken"],
+  top: ["tee", "stripes", "shirt", "polo", "turtleneck", "sweater", "hoodie", "denim", "bomber", "leather", "blazer", "suit", "vest", "coat", "dress", "kaftan", "cepken", "jersey"],
   color: ["#720000", "#b01c1c", "#e8938c", "#f7e5d0", "#f2f2f2", "#1c1c1e", "#1f3a5f", "#2f6db0", "#127c74", "#6b7d2a", "#d9a21b", "#8e6bbf",
     "#e2702e", "#2aa3c4", "#c8507a", "#6a4630", "#9aa3a8", "#2e5d3a"],
   pants: ["#1c1c1e", "#2f4a77", "#c9b79c", "#6d6d72", "#720000", "#f2f2f2", "#4b3527", "#2e5d3a", "#f7e5d0", "#1f3a5f"],
-  acc: ["none", "cap", "fez", "beanie", "glasses", "headphones", "tulip", "beret", "specs", "headband", "hijab", "flowers"],
-  skin: ["#f5d0b5", "#e8b894", "#d09a6e", "#a86f45", "#7a4a2a", "#4f2f1b", "#fde4d0", "#3a2214"],
-  hair: ["short", "flow", "curtain", "quiff", "buzz", "curly", "afro", "long", "wavy", "bun", "ponytail", "braids", "none"],
+  acc: ["none", "cap", "bucket", "beanie", "beret", "fez", "glasses", "aviator", "specs", "headphones", "headband", "hijab", "flowers", "tulip"],
+  skin: ["#f5d0b5", "#e8b894", "#d09a6e", "#a86f45", "#7a4a2a", "#4f2f1b", "#fde4d0", "#3a2214", "#efc29b", "#8f5b3a"],
+  hair: ["short", "flow", "curtain", "quiff", "slick", "pixie", "buzz", "curly", "afro", "locs", "bob", "long", "wavy", "bun", "manbun", "ponytail", "braids", "none"],
   hc: ["#1c1410", "#4a2c17", "#8a5a2b", "#c99a4b", "#b9b9b9", "#7a1c1c", "#e9d6a0", "#a8431a", "#e07aa5", "#3d6fb6"],
-  bottom: ["trousers", "jeans", "shorts", "skirt", "salvar"],
+  bottom: ["trousers", "jeans", "cargo", "wide", "shorts", "skirt", "maxi", "salvar"],
   shoes: ["#1c1c1e", "#fbfaf4", "#6b4226", "#720000", "#2f6db0"],
-  extra: ["none", "lanyard", "tie", "bowtie", "scarf", "necklace", "nazar", "bag"],
-  beard: ["none", "stubble", "full", "mustache", "goatee"],
+  extra: ["none", "lanyard", "tie", "bowtie", "scarf", "necklace", "earrings", "watch", "nazar", "bag", "backpack", "camera"],
+  beard: ["none", "stubble", "short", "full", "long", "mustache", "goatee"],
   face: ["smile", "grin", "calm", "wink"],
+  build: ["regular", "slim", "broad"],
+  eye: ["#4a2e1c", "#2a170d", "#7a5524", "#4f7a4a", "#4d7fa6", "#6f7a86"],
 };
 // Keys whose value is a name from the list; the rest are colour indexes.
-const NAMED = ["top", "acc", "hair", "bottom", "extra", "beard", "face"];
+const NAMED = ["top", "acc", "hair", "bottom", "extra", "beard", "face", "build"];
 const KEYS = Object.keys(LOOK_OPTIONS);
 
 // Swatch order in the dressing room (light to dark, or by hue), as indexes.
 export const SWATCH_ORDER = {
   color: [0, 1, 14, 2, 12, 10, 3, 4, 16, 5, 6, 7, 13, 8, 17, 9, 15, 11],
   pants: [0, 3, 9, 1, 6, 2, 8, 5, 7, 4],
-  skin: [6, 0, 1, 2, 3, 4, 5, 7],
+  skin: [6, 0, 8, 1, 2, 3, 9, 4, 5, 7],
   hc: [0, 1, 2, 7, 3, 6, 4, 5, 8, 9],
 };
 
+// Eye colour from skin and hair until someone picks one.
 // The organizing committee's default: bordeaux "CC" jersey.
 export const TEAM_LOOK = { top: "jersey", color: 0, pants: 0, acc: "none", skin: 1, hair: "short", hc: 1, bottom: "trousers", shoes: 0, extra: "lanyard", beard: "none", face: "smile" };
 
@@ -57,22 +60,24 @@ export function lookFor(p, fallback) {
     return r;
   };
   const any = (list) => list[pick(list.length)];
-  const top = any(["tee", "tee", "hoodie", "suit", "jersey", "dress", "shirt", "polo", "sweater", "blazer", "bomber", "tee"]);
-  const hair = any(["short", "long", "bun", "curly", "ponytail", "wavy", "buzz", "quiff", "flow", "curtain", "short", "long"]);
-  const longHair = ["long", "bun", "ponytail", "wavy"].includes(hair);
+  const top = any(["tee", "tee", "hoodie", "suit", "jersey", "dress", "shirt", "polo", "sweater", "blazer", "bomber", "stripes", "turtleneck", "denim", "leather", "coat", "vest"]);
+  const hair = any(["short", "long", "bun", "curly", "ponytail", "wavy", "buzz", "quiff", "flow", "curtain", "short", "long", "bob", "pixie", "slick", "manbun", "locs"]);
+  const longHair = ["long", "bun", "ponytail", "wavy", "bob", "pixie"].includes(hair);
   return normalize({
     top,
     color: pick(LOOK_OPTIONS.color.length),
     pants: any([0, 0, 1, 1, 2, 3, 9, 6]),
-    acc: any(["none", "none", "none", "none", "none", "glasses", "cap", "headphones", "beanie", "specs"]),
+    acc: any(["none", "none", "none", "none", "none", "glasses", "cap", "headphones", "beanie", "specs", "bucket", "aviator"]),
     skin: pick(LOOK_OPTIONS.skin.length),
     hair,
     hc: any([0, 0, 1, 1, 2, 3, 6, 7]),
     bottom: top === "dress" ? "trousers" : any(["trousers", "trousers", "jeans", "jeans", longHair ? "skirt" : "shorts"]),
     shoes: any([0, 0, 1, 1, 2]),
-    extra: any(["none", "none", "lanyard", "lanyard", "lanyard", "scarf", "necklace", "bag"]),
-    beard: longHair ? "none" : any(["none", "none", "none", "stubble", "full", "mustache"]),
+    extra: any(["none", "none", "lanyard", "lanyard", "lanyard", "scarf", "necklace", "bag", "watch", "backpack", "camera", longHair ? "earrings" : "watch"]),
+    beard: longHair ? "none" : any(["none", "none", "none", "stubble", "short", "full", "mustache"]),
     face: any(["smile", "smile", "smile", "grin", "calm"]),
+    build: any(["regular", "regular", "regular", "slim", "broad"]),
+    eye: any([0, 0, 0, 1, 1, 2, 3, 4, 5]),
   });
 }
 
@@ -102,14 +107,22 @@ export function randomLook() {
   return l;
 }
 
+// Takes "#rrggbb" or an "rgb(r,g,b)" from an earlier shade().
+function rgbOf(c) {
+  if (c[0] === "#") {
+    const n = parseInt(c.slice(1), 16);
+    return [n >> 16, (n >> 8) & 255, n & 255];
+  }
+  return c.slice(c.indexOf("(") + 1).split(",").map((v) => parseFloat(v));
+}
 function shade(hex, k) {
-  const n = parseInt(hex.slice(1), 16);
   const f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+  const [r, g, b] = rgbOf(hex);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
 }
 const lum = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11;
+  const [r, g, b] = rgbOf(hex);
+  return r * 0.3 + g * 0.59 + b * 0.11;
 };
 const light = (hex) => lum(hex) > 170;
 const close = (a, b) => Math.abs(lum(a) - lum(b)) < 40;
@@ -130,13 +143,14 @@ function headSpace(x) {
   x.scale(HS.sx, HS.sy);
   x.translate(-24, -16);
 }
-function bodySpace(x) {
-  x.translate(0, BODY.y0);
-  x.scale(1, BODY.sy);
-  x.translate(0, -BODY.y0);
+const BUILD = { regular: 1, slim: 0.9, broad: 1.12 };
+function bodySpace(x, look) {
+  x.translate(24, BODY.y0);
+  x.scale(BUILD[look?.build] || 1, BODY.sy);
+  x.translate(-24, -BODY.y0);
 }
 const TAU = Math.PI * 2;
-const OUTLINE = "rgba(12,12,12,0.34)";
+const OUTLINE = "rgba(40,20,16,0.16)";
 const GOLD = "#d9a21b";
 
 function rr(x, X, Y, w, h, r) {
@@ -163,7 +177,7 @@ function line(x, pts, color, w) {
   x.stroke();
 }
 
-const LONG_SLEEVE = ["suit", "hoodie", "kaftan", "shirt", "sweater", "blazer", "bomber", "cepken"];
+const LONG_SLEEVE = ["suit", "hoodie", "kaftan", "shirt", "sweater", "blazer", "bomber", "cepken", "turtleneck", "denim", "leather", "coat", "vest"];
 const COVERS_LEGS = { dress: 90, kaftan: 100 };
 
 // Draws one figure into ctx in the 48 x 112 box.
@@ -189,14 +203,13 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   headSpace(x);
   if (!hijab) {
     hairVolume(x, look);
-    hairBack(x, look, front);
+    hairLayer(x, look, front, false);
   }
   x.restore();
 
   x.save();
-  bodySpace(x);
+  bodySpace(x, look);
   drawLegs(x, look, step);
-  drawArms(x, look, step);
   // neck with a soft shadow under the jaw
   const ng = x.createLinearGradient(0, 16, 0, 29);
   ng.addColorStop(0, shade(skin, -0.3));
@@ -212,13 +225,14 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   x.closePath();
   x.fill();
   drawTorso(x, look, front, badge);
+  drawArms(x, look, step);
   drawExtra(x, look, front, top);
   x.restore();
 
   x.save();
   headSpace(x);
   // Long hair falls over the ears, so they are left out.
-  if (!hijab && !["long", "wavy", "flow"].includes(look.hair)) {
+  if (!hijab && !["long", "wavy", "flow", "bob", "locs"].includes(look.hair)) {
     // ears with a little inner shade
     for (const ex of [13.4, 34.6]) {
       x.fillStyle = shade(skin, -0.06);
@@ -244,10 +258,20 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   x.stroke();
 
   if (front) drawFace(x, look);
+  if (look.extra === "earrings" && !hijab) {
+    // small gold hoops at the lobes
+    x.strokeStyle = GOLD;
+    x.lineWidth = 0.8;
+    for (const ex of front ? [13.6, 34.4] : [13.2, 34.8]) {
+      x.beginPath();
+      x.arc(ex, 22.4, 1.5, 0, TAU);
+      x.stroke();
+    }
+  }
   if (!hijab) {
     x.save();
     hairVolume(x, look);
-    hairFront(x, look, front);
+    hairLayer(x, look, front, true);
     x.restore();
   }
   drawAcc(x, look, front, false);
@@ -257,7 +281,7 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
 // Hair is drawn a little larger than the skull it sits on, so it has body
 // instead of being painted onto the head. Close crops stay close.
 function hairVolume(x, look) {
-  const k = { buzz: [1.03, 1.03], none: [1, 1], afro: [1.06, 1.06], curly: [1.14, 1.12] }[look.hair] || [1.13, 1.12];
+  const k = { buzz: [1.03, 1.03], none: [1, 1], afro: [1.05, 1.05], curly: [1.1, 1.08], slick: [1.05, 1.05], pixie: [1.07, 1.07], manbun: [1.05, 1.05], short: [1.07, 1.07], quiff: [1.07, 1.07] }[look.hair] || [1.09, 1.08];
   x.translate(24, 18);
   x.scale(k[0], k[1]);
   x.translate(-24, -18);
@@ -273,6 +297,42 @@ function facePath(x) {
   x.closePath();
 }
 
+// ---- body shapes ----------------------------------------------------------
+// A tapered, curved limb: a quadratic path from p0 through p1 to p2 whose
+// width eases from w0 to w1 to w2, filled with light from the left.
+function limb(x, p0, p1, p2, w0, w1, w2, color) {
+  const N = 12, L = [], R = [];
+  let minX = 99, maxX = -99;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, u = 1 - t;
+    const px = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
+    const py = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
+    const dx = 2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]);
+    const dy = 2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+    const d = Math.hypot(dx, dy) || 1;
+    const e = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+    const k = (1 - Math.cos(e * Math.PI)) / 2;
+    const w = (t < 0.5 ? w0 + (w1 - w0) * k : w1 + (w2 - w1) * k) / 2;
+    L.push([px - (dy / d) * w, py + (dx / d) * w]);
+    R.push([px + (dy / d) * w, py - (dx / d) * w]);
+    minX = Math.min(minX, px - w);
+    maxX = Math.max(maxX, px + w);
+  }
+  const g = x.createLinearGradient(minX, 0, maxX, 0);
+  g.addColorStop(0, shade(color, 0.08));
+  g.addColorStop(0.45, color);
+  g.addColorStop(1, shade(color, -0.16));
+  x.fillStyle = g;
+  x.beginPath();
+  x.moveTo(L[0][0], L[0][1]);
+  for (let i = 1; i <= N; i++) x.lineTo(L[i][0], L[i][1]);
+  x.arc(p2[0], p2[1], w2 / 2, Math.atan2(L[N][1] - p2[1], L[N][0] - p2[0]), Math.atan2(R[N][1] - p2[1], R[N][0] - p2[0]), true);
+  for (let i = N; i >= 0; i--) x.lineTo(R[i][0], R[i][1]);
+  x.arc(p0[0], p0[1], w0 / 2, Math.atan2(R[0][1] - p0[1], R[0][0] - p0[0]), Math.atan2(L[0][1] - p0[1], L[0][0] - p0[0]), true);
+  x.closePath();
+  x.fill();
+}
+
 // ---- legs and shoes -------------------------------------------------------
 function drawLegs(x, look, step) {
   const O = LOOK_OPTIONS;
@@ -280,74 +340,125 @@ function drawLegs(x, look, step) {
   const skin = O.skin[look.skin];
   const shoe = O.shoes[look.shoes];
   const covered = COVERS_LEGS[look.top];
-  const style = covered ? "bare" : look.bottom;
-  const legSkin = shade(skin, -0.08);
-  for (const side of [-1, 1]) {
+  const B = covered ? "bare" : look.bottom;
+  const legSkin = shade(skin, -0.06);
+  // leg lines: hip, knee, ankle
+  const legs = [-1, 1].map((side) => {
     const swing = step * side * 4;
-    const lx = 24 + side * 5.5;
-    const at = (y) => lx + swing * ((y - 64) / 40);
-    if (style === "bare") {
-      line(x, [lx, 64, at(84), 84], legSkin, 7.6);
-      line(x, [at(84), 84, lx + swing, 103], legSkin, 6.2);
-    } else if (style === "shorts") {
-      line(x, [at(80), 80, lx + swing, 103], legSkin, 6.6);
-      line(x, [at(88) - 1.6, 87, at(88) - 1.6, 89], shade(skin, -0.2), 1.2);
-      line(x, [lx - side * 0.5, 63, at(81), 81], shade(pants, -0.06), 10.5);
-      line(x, [at(78.5) - 5, 79.5, at(78.5) + 5, 79.5], shade(pants, -0.3), 1.2);
-    } else if (style === "skirt") {
-      line(x, [at(82), 82, lx + swing, 103], legSkin, 6.4);
-    } else if (style === "salvar") {
-      line(x, [lx, 64, at(92), 92], shade(pants, -0.04), 13);
-      line(x, [at(92), 92, lx + swing, 101], shade(pants, -0.12), 8);
-      x.strokeStyle = shade(pants, -0.3);
-      x.lineWidth = 1;
-      for (const yy of [74, 82, 89]) {
+    const hip = [24 + side * 5.4, 63];
+    const knee = [24 + side * 5 + swing * 0.5, 83];
+    const ankle = [24 + side * 4.8 + swing, 101];
+    return { side, swing, hip, knee, ankle };
+  });
+  const bare = (L, from = 0) => {
+    // thigh, knee and calf as one tapered shape
+    if (from < 1) limb(x, L.hip, L.knee, [L.ankle[0], L.ankle[1] + 1], 10, 6.6, 4.6, legSkin);
+    else limb(x, [ (L.hip[0] + L.knee[0]) / 2, 76], L.knee, [L.ankle[0], L.ankle[1] + 1], 8, 6.4, 4.6, legSkin);
+    // calf curve
+    x.strokeStyle = shade(skin, -0.2);
+    x.globalAlpha = 0.35;
+    x.lineWidth = 0.6;
+    x.beginPath();
+    x.moveTo(L.knee[0] + L.side * 2.6, L.knee[1] + 2);
+    x.quadraticCurveTo(L.knee[0] + L.side * 3.4, L.knee[1] + 7, L.ankle[0] + L.side * 1.8, L.ankle[1] - 4);
+    x.stroke();
+    x.globalAlpha = 1;
+  };
+  for (const L of legs) {
+    const { side, hip, knee, ankle } = L;
+    if (B === "bare" || B === "skirt" || B === "maxi") {
+      if (B !== "maxi") bare(L, B === "skirt" ? 1 : 0);
+    } else if (B === "shorts") {
+      bare(L, 1);
+      limb(x, [hip[0] - side * 0.3, 62], [hip[0] + (knee[0] - hip[0]) * 0.4, 72], [hip[0] + (knee[0] - hip[0]) * 0.8, 79.5], 11.6, 11, 10.4, shade(pants, -0.04));
+      line(x, [knee[0] - 5.2, 79.4, knee[0] + 5.4, 79.4], shade(pants, -0.3), 1);
+    } else if (B === "salvar") {
+      limb(x, hip, [knee[0], knee[1] + 2], [ankle[0], ankle[1] - 1], 12.4, 14, 7.6, pants);
+      x.strokeStyle = shade(pants, -0.32);
+      x.lineWidth = 0.9;
+      for (const yy of [74, 82, 89, 95]) {
+        const cx = hip[0] + (ankle[0] - hip[0]) * ((yy - 63) / 38);
         x.beginPath();
-        x.moveTo(at(yy) - 5, yy);
-        x.quadraticCurveTo(at(yy), yy + 2.5, at(yy) + 5, yy);
+        x.moveTo(cx - 5, yy);
+        x.quadraticCurveTo(cx, yy + 2.4, cx + 5, yy);
         x.stroke();
       }
-      line(x, [at(99) - 4, 99.5, at(99) + 4, 99.5], GOLD, 1.6);
+      line(x, [ankle[0] - 3.6, 99.4, ankle[0] + 3.6, 99.4], GOLD, 1.6);
     } else {
-      // trousers / jeans: fuller at the thigh, narrower at the ankle
-      line(x, [lx, 64, at(84), 84], shade(pants, -0.06), 10.2);
-      line(x, [at(84), 84, lx + swing, 102], shade(pants, -0.1), 8.6);
-      line(x, [at(83) - side * 3, 66, at(83) - side * 3.4, 84], "rgba(255,255,255,0.08)", 2.4);
-      if (style === "jeans") {
-        line(x, [at(70) + side * 2.6, 70, lx + swing + side * 2.6, 99], "rgba(233,190,110,0.75)", 0.8);
-        line(x, [lx + swing - 4.4, 98.5, lx + swing + 4.4, 98.5], shade(pants, 0.18), 2.2);
-      } else {
-        line(x, [at(72), 72, lx + swing, 99], shade(pants, -0.24), 0.9);
+      // trousers, jeans, cargo, wide-leg: cloth hangs from the hip
+      const wide = B === "wide";
+      const w = B === "jeans" ? [11.2, 8.8, 7.6] : wide ? [12, 12.6, 13.6] : B === "cargo" ? [12, 10.4, 9] : [11.6, 9.6, 8.8];
+      limb(x, hip, knee, [ankle[0] + (wide ? side * 1 : 0), ankle[1] + (wide ? 2 : 0)], w[0], w[1], w[2], shade(pants, -0.02));
+      // crease, seams and pockets
+      x.globalAlpha = 0.5;
+      line(x, [hip[0] + side * 0.6, 68, knee[0] + side * 0.4, knee[1], ankle[0] + side * 0.2, 99], shade(pants, -0.25), 0.6);
+      x.globalAlpha = 1;
+      if (B === "jeans") {
+        line(x, [hip[0] + side * 4, 66, knee[0] + side * 3.6, knee[1], ankle[0] + side * 3, 99], "rgba(233,190,110,0.32)", 0.5);
+        line(x, [ankle[0] - 3.8, 98.8, ankle[0] + 3.8, 98.8], shade(pants, 0.2), 1.6);
+      }
+      if (B === "cargo") {
+        x.fillStyle = shade(pants, -0.12);
+        rr(x, knee[0] + side * 1.2 - 3, 74, 6, 6.4, 1);
+        x.fill();
+        line(x, [knee[0] + side * 1.2 - 3, 75.6, knee[0] + side * 1.2 + 3, 75.6], shade(pants, -0.32), 0.7);
+        line(x, [ankle[0] - 4.2, 97.6, ankle[0] + 4.2, 97.6], shade(pants, -0.3), 1);
+      }
+      if (wide) {
+        x.globalAlpha = 0.35;
+        line(x, [knee[0] - side * 2, knee[1], ankle[0] - side * 3.4, 102], shade(pants, -0.3), 0.6);
+        x.globalAlpha = 1;
       }
     }
-    // shoe: upper, sole and a highlight
-    const sx = lx + swing;
-    x.fillStyle = shade(shoe, -0.05);
-    rr(x, sx - 5.8, 101.5, 11.6, 6.6, 3.2);
-    x.fill();
-    x.fillStyle = light(shoe) ? "#c9c3b5" : "#fbfaf4";
-    x.globalAlpha = light(shoe) ? 1 : 0.22;
-    x.fillRect(sx - 5.6, 106.4, 11.2, 1.6);
-    x.globalAlpha = 1;
-    dot(x, sx - 2.4, 103.6, 1.1, "rgba(255,255,255,0.35)");
-  }
-  if (style === "skirt") {
-    const g = x.createLinearGradient(0, 62, 0, 86);
-    g.addColorStop(0, shade(pants, 0.04));
-    g.addColorStop(1, shade(pants, -0.2));
-    x.fillStyle = g;
+    // shoe: rounded toe, a heel, a sole and laces on light shoes
+    const sx = ankle[0];
+    const sg = x.createLinearGradient(sx - 6, 0, sx + 6, 0);
+    sg.addColorStop(0, shade(shoe, 0.12));
+    sg.addColorStop(1, shade(shoe, -0.25));
+    x.fillStyle = sg;
     x.beginPath();
-    x.moveTo(12, 62);
-    x.lineTo(36, 62);
-    x.lineTo(40 + step, 85);
-    x.quadraticCurveTo(24, 88, 8 + step, 85);
+    x.moveTo(sx - 3.4, 100.6);
+    x.quadraticCurveTo(sx, 99.6, sx + 3.4, 100.6);
+    x.quadraticCurveTo(sx + side * 0 + 5.6, 104.4, sx + 5.2, 107);
+    x.lineTo(sx - 5.2, 107);
+    x.quadraticCurveTo(sx - 5.6, 104.4, sx - 3.4, 100.6);
     x.closePath();
     x.fill();
-    x.strokeStyle = OUTLINE;
-    x.lineWidth = 1;
-    x.stroke();
-    x.strokeStyle = shade(pants, -0.28);
-    for (const px of [18, 24, 30]) line(x, [px, 66, px + (px - 24) * 0.35, 85], shade(pants, -0.28), 0.8);
+    x.fillStyle = light(shoe) ? "#d4cdbd" : shade(shoe, -0.45);
+    rr(x, sx - 5.4, 106.2, 10.8, 2, 1);
+    x.fill();
+    if (light(shoe)) {
+      x.strokeStyle = "rgba(60,50,40,0.45)";
+      x.lineWidth = 0.5;
+      for (const yy of [102, 103.4]) {
+        x.beginPath();
+        x.moveTo(sx - 1.8, yy);
+        x.lineTo(sx + 1.8, yy);
+        x.stroke();
+      }
+    }
+    x.globalAlpha = 0.3;
+    dot(x, sx - 2.2, 103.2, 1, "#ffffff");
+    x.globalAlpha = 1;
+  }
+  if (B === "skirt" || B === "maxi") {
+    const end = B === "maxi" ? 99 : 84;
+    const g = x.createLinearGradient(0, 62, 0, end);
+    g.addColorStop(0, shade(pants, 0.06));
+    g.addColorStop(1, shade(pants, -0.22));
+    x.fillStyle = g;
+    x.beginPath();
+    x.moveTo(12.4, 61);
+    x.lineTo(35.6, 61);
+    x.quadraticCurveTo(38.4 + step * 0.6, 72, 39.6 + step, end);
+    x.quadraticCurveTo(24, end + 3, 8.4 + step, end);
+    x.quadraticCurveTo(9.6 + step * 0.6, 72, 12.4, 61);
+    x.closePath();
+    x.fill();
+    x.strokeStyle = shade(pants, -0.3);
+    x.globalAlpha = 0.5;
+    for (const px of [16, 20, 24, 28, 32]) line(x, [px, 64, px + (px - 24) * 0.4, end], shade(pants, -0.3), 0.6);
+    x.globalAlpha = 1;
   }
 }
 
@@ -356,36 +467,55 @@ function drawArms(x, look, step) {
   const O = LOOK_OPTIONS;
   const top = O.color[look.color];
   const skin = O.skin[look.skin];
-  const sleeveColor = look.top === "cepken" ? "#fbfaf4" : look.top === "blazer" || look.top === "suit" ? shade(top, -0.06) : shade(top, -0.1);
-  const long = LONG_SLEEVE.includes(look.top);
+  const T = look.top;
+  const sleeveColor = T === "cepken" || T === "vest" ? "#fbfaf4" : T === "leather" ? "#1f1b1b" : T === "denim" ? "#4a6d9c" : shade(top, 0.02);
+  const long = LONG_SLEEVE.includes(T);
   for (const side of [-1, 1]) {
     const swing = -step * side * 5;
-    const sx = 24 + side * 14.5;
-    const hx = sx + side * 2 + swing, hy = 64;
-    const elbowY = long ? 61 : 44;
-    const ex = sx + side * 1.5 + swing * ((elbowY - 32) / 32);
-    line(x, [sx, 31, ex, elbowY], sleeveColor, 7.8);
-    if (!long) line(x, [ex - 3.6, elbowY - 0.5, ex + 3.6, elbowY - 0.5], shade(top, -0.3), 1.1);
-    line(x, [ex, elbowY, hx, hy - 1], skin, 5.6);
+    const sh = [24 + side * 12.3, 32.4];
+    const el = [24 + side * 15 + swing * 0.45, 46];
+    const wr = [24 + side * 15.4 + swing, 61];
+    // bare arm: shoulder, elbow, wrist
+    limb(x, sh, el, wr, 7, 5.4, 4, shade(skin, -0.03));
+    // sleeve over it
     if (long) {
-      const cuff = look.top === "sweater" || look.top === "bomber" ? shade(sleeveColor === "#fbfaf4" ? top : top, -0.28) : look.top === "suit" || look.top === "blazer" ? "#fbfaf4" : shade(top, -0.25);
-      line(x, [ex - 3.4, elbowY + 0.8, ex + 3.4, elbowY + 0.8], cuff, 2);
+      limb(x, [sh[0], sh[1] - 0.6], el, [wr[0], wr[1] - 2.4], 8.4, 7, 6, sleeveColor);
+      const cuff = T === "sweater" || T === "bomber" || T === "turtleneck" ? shade(sleeveColor, -0.25) : T === "suit" || T === "blazer" || T === "coat" ? "#fbfaf4" : shade(sleeveColor, -0.2);
+      x.globalAlpha = 0.6;
+      line(x, [wr[0] - 2.8, wr[1] - 2.6, wr[0] + 2.8, wr[1] - 2.6], cuff, 1.3);
+      x.globalAlpha = 1;
+      x.globalAlpha = 0.25;
+      line(x, [el[0] - side * 1.6, el[1] - 1.4, el[0] + side * 0.6, el[1] + 1.4], shade(sleeveColor, -0.4), 0.6);
+      x.globalAlpha = 1;
+    } else {
+      const mid = [(sh[0] + el[0]) / 2, 38];
+      limb(x, [sh[0], sh[1] - 0.6], mid, [sh[0] + (el[0] - sh[0]) * 0.75, 42.4], 8.6, 8.2, 7.8, sleeveColor);
+      x.globalAlpha = 0.4;
+      line(x, [sh[0] + (el[0] - sh[0]) * 0.75 - 3.4, 42.4, sh[0] + (el[0] - sh[0]) * 0.75 + 3.4, 42.4], shade(sleeveColor, -0.3), 0.7);
+      x.globalAlpha = 1;
     }
-    // hand: palm, thumb and a hint of fingers
+    if (look.extra === "watch" && side === -1) {
+      x.fillStyle = "#2a2a2c";
+      x.fillRect(wr[0] - 2.4, wr[1] - 1.6, 4.8, 1.8);
+      dot(x, wr[0], wr[1] - 0.7, 1.5, GOLD);
+      dot(x, wr[0], wr[1] - 0.7, 1, "#fbfaf4");
+    }
+    // hand: palm, thumb and fingers
+    const [hx, hy] = [wr[0], wr[1] + 2.6];
     x.fillStyle = shade(skin, -0.04);
     x.beginPath();
-    x.ellipse(hx, hy + 0.6, 2.7, 3.7, side * 0.12, 0, TAU);
+    x.ellipse(hx, hy, 2.5, 3.5, side * 0.1, 0, TAU);
     x.fill();
     x.beginPath();
-    x.ellipse(hx - side * 2.1, hy - 0.4, 1.1, 2.1, -side * 0.5, 0, TAU);
+    x.ellipse(hx - side * 2, hy - 1, 1, 2, -side * 0.5, 0, TAU);
     x.fill();
-    x.strokeStyle = shade(skin, -0.24);
-    x.lineWidth = 0.5;
+    x.strokeStyle = shade(skin, -0.26);
+    x.lineWidth = 0.45;
     x.beginPath();
-    x.moveTo(hx - 1, hy + 2.2);
-    x.lineTo(hx - 1, hy + 3.8);
-    x.moveTo(hx + 0.6, hy + 2.4);
-    x.lineTo(hx + 0.6, hy + 4);
+    for (const fx of [-1, 0.2, 1.3]) {
+      x.moveTo(hx + fx, hy + 1.4);
+      x.lineTo(hx + fx, hy + 3.2);
+    }
     x.stroke();
   }
 }
@@ -393,10 +523,11 @@ function drawArms(x, look, step) {
 // ---- torso ----------------------------------------------------------------
 function torsoPath(x, look) {
   x.beginPath();
-  x.moveTo(10, 34);
-  x.quadraticCurveTo(10, 27, 18, 27);
-  x.lineTo(30, 27);
-  x.quadraticCurveTo(38, 27, 38, 34);
+  // sloping shoulders from the neck
+  x.moveTo(10.2, 35);
+  x.bezierCurveTo(10.2, 30, 13, 28.4, 19, 27.2);
+  x.lineTo(29, 27.2);
+  x.bezierCurveTo(35, 28.4, 37.8, 30, 37.8, 35);
   if (look.top === "dress") {
     x.lineTo(35, 54);
     x.lineTo(42, 89);
@@ -405,14 +536,20 @@ function torsoPath(x, look) {
   } else if (look.top === "kaftan") {
     x.lineTo(39.5, 100);
     x.lineTo(8.5, 100);
+  } else if (look.top === "coat") {
+    x.bezierCurveTo(38.6, 46, 37, 56, 37.6, 66);
+    x.lineTo(39, 88);
+    x.lineTo(9, 88);
+    x.lineTo(10.4, 66);
+    x.bezierCurveTo(11, 56, 9.4, 46, 10, 34);
   } else if (look.top === "blazer" || look.top === "suit") {
     x.lineTo(37.5, 70);
     x.lineTo(10.5, 70);
   } else {
     // chest, a slightly narrower waist, then the hips
     x.bezierCurveTo(38.4, 44, 35.8, 52, 36.2, 60);
-    x.lineTo(37, 68);
-    x.lineTo(11, 68);
+    x.lineTo(37, 67.4);
+    x.quadraticCurveTo(24, 69.2, 11, 67.4);
     x.lineTo(11.8, 60);
     x.bezierCurveTo(12.2, 52, 9.6, 44, 10, 34);
   }
@@ -424,9 +561,11 @@ function drawTorso(x, look, front, badge) {
   const top = O.color[look.color];
   const T = look.top;
   const ink = light(top) ? "rgba(12,12,12,0.55)" : "rgba(251,250,244,0.88)";
-  const g = x.createLinearGradient(0, 27, 0, T === "kaftan" ? 100 : 70);
-  g.addColorStop(0, shade(top, 0.1));
-  g.addColorStop(1, shade(top, -0.24));
+  // jackets keep their own colour; the picked colour goes on what's under them
+  const base = T === "denim" ? "#4a6d9c" : T === "leather" ? "#1f1b1b" : top;
+  const g = x.createLinearGradient(0, 27, 0, T === "kaftan" ? 100 : T === "coat" ? 88 : 70);
+  g.addColorStop(0, shade(base, 0.1));
+  g.addColorStop(1, shade(base, -0.24));
   x.fillStyle = g;
   torsoPath(x, look);
   x.fill();
@@ -455,10 +594,29 @@ function drawTorso(x, look, front, badge) {
   x.quadraticCurveTo(31.5, 38, 33, 42);
   x.stroke();
 
-  if (T === "cepken" || T === "blazer") {
+  if (["cepken", "blazer", "vest", "coat"].includes(T)) {
     // shirt / tee underneath
-    x.fillStyle = T === "cepken" ? "#fbfaf4" : close(top, "#fbfaf4") ? "#1c1c1e" : "#fbfaf4";
-    if (front) x.fillRect(19, 26, 10, 46);
+    x.fillStyle = T === "cepken" || T === "vest" ? "#fbfaf4" : close(top, "#fbfaf4") ? "#1c1c1e" : "#fbfaf4";
+    if (front) x.fillRect(19, 26, 10, T === "coat" ? 22 : 46);
+  }
+  if ((T === "denim" || T === "leather") && front) {
+    // the tee under an open jacket, in the picked colour
+    const tg = x.createLinearGradient(0, 27, 0, 68);
+    tg.addColorStop(0, shade(top, 0.08));
+    tg.addColorStop(1, shade(top, -0.2));
+    x.fillStyle = tg;
+    x.beginPath();
+    x.moveTo(18, 26);
+    x.lineTo(30, 26);
+    x.lineTo(28.4, 68);
+    x.lineTo(19.6, 68);
+    x.closePath();
+    x.fill();
+  }
+  if (T === "stripes") {
+    const st = light(top) ? "#1f3a5f" : "#f7e5d0";
+    x.fillStyle = st;
+    for (let yy = 33; yy < 68; yy += 4.2) x.fillRect(0, yy, 48, 1.7);
   }
   if (T === "suit" && front) {
     x.fillStyle = "#fbfaf4";
@@ -471,10 +629,12 @@ function drawTorso(x, look, front, badge) {
   }
   x.restore();
 
-  x.strokeStyle = OUTLINE;
-  x.lineWidth = 1.1;
+  x.strokeStyle = shade(base, -0.45);
+  x.globalAlpha = 0.45;
+  x.lineWidth = 0.7;
   torsoPath(x, look);
   x.stroke();
+  x.globalAlpha = 1;
 
   if (T === "suit" || T === "blazer") {
     if (front) {
@@ -712,6 +872,128 @@ function drawTorso(x, look, front, badge) {
     }
     line(x, [11, 67, 37, 67], GOLD, 1.3);
   }
+  if (T === "stripes") line(x, [16.5, 27.4, 31.5, 27.4], shade(top, -0.3), 1.4);
+  if (T === "turtleneck") {
+    const cg = x.createLinearGradient(19, 0, 29, 0);
+    cg.addColorStop(0, shade(top, 0.06));
+    cg.addColorStop(1, shade(top, -0.26));
+    x.fillStyle = cg;
+    rr(x, 19.2, 20.6, 9.6, 8.4, 3);
+    x.fill();
+    x.globalAlpha = 0.35;
+    for (let px = 20.4; px < 28.4; px += 1.6) line(x, [px, 21.4, px, 28.4], shade(top, -0.4), 0.5);
+    for (let px = 12; px < 36.5; px += 1.8) line(x, [px, 64.6, px, 67.6], shade(top, -0.4), 0.5);
+    x.globalAlpha = 1;
+  }
+  if (T === "denim") {
+    const dk = "#34527a";
+    if (front) {
+      for (const sd of [-1, 1]) {
+        // open front edge, chest pocket with flap and a button
+        line(x, [24 + sd * 6, 27, 24 + sd * 4.6, 68], dk, 1.1);
+        x.fillStyle = dk;
+        rr(x, 24 + sd * 9.4 - 3, 36, 6, 2.4, 0.8);
+        x.fill();
+        line(x, [24 + sd * 9.4 - 3, 40.6, 24 + sd * 9.4 + 3, 40.6], "rgba(233,190,110,0.7)", 0.5);
+        dot(x, 24 + sd * 9.4, 37.4, 0.7, "#c9a35c");
+        line(x, [24 + sd * 4.6, 31, 24 + sd * 10.6, 27.6], dk, 1.4);
+      }
+    } else {
+      line(x, [11, 44, 37, 44], "rgba(233,190,110,0.6)", 0.5);
+      line(x, [18, 44, 17, 68], "rgba(233,190,110,0.5)", 0.5);
+      line(x, [30, 44, 31, 68], "rgba(233,190,110,0.5)", 0.5);
+    }
+    x.fillStyle = dk;
+    x.fillRect(11, 63.6, 26, 4.2);
+    line(x, [11.4, 64, 36.6, 64], "rgba(233,190,110,0.6)", 0.5);
+  }
+  if (T === "leather") {
+    if (front) {
+      // asymmetric zip and wide lapels
+      line(x, [27.6, 28, 21.6, 46, 22.4, 68], "#9a9a9a", 0.9);
+      x.fillStyle = "#2c2626";
+      x.beginPath();
+      x.moveTo(18.6, 27);
+      x.lineTo(13, 31);
+      x.lineTo(17.4, 41);
+      x.lineTo(21.6, 46);
+      x.closePath();
+      x.fill();
+      x.beginPath();
+      x.moveTo(29.4, 27);
+      x.lineTo(35, 31);
+      x.lineTo(31.6, 37);
+      x.lineTo(27.6, 31);
+      x.closePath();
+      x.fill();
+      line(x, [30, 48, 34, 47], "#9a9a9a", 0.7);
+    }
+    x.globalAlpha = 0.25;
+    line(x, [14, 34, 15.4, 56], "#ffffff", 1.2);
+    line(x, [33, 36, 32.4, 52], "#ffffff", 0.8);
+    x.globalAlpha = 1;
+    x.fillStyle = "#151212";
+    x.fillRect(11, 64, 26, 4);
+    dot(x, 13, 66, 0.7, "#9a9a9a");
+  }
+  if (T === "vest") {
+    if (front) {
+      x.fillStyle = shade(top, -0.04);
+      for (const sd of [-1, 1]) {
+        x.beginPath();
+        x.moveTo(24 + sd * 3.6, 27);
+        x.lineTo(24 + sd * 0.4, 46);
+        x.lineTo(24 + sd * 0.4, 69);
+        x.lineTo(24 + sd * 12.6, 66);
+        x.lineTo(24 + sd * 12.6, 31);
+        x.closePath();
+        x.fill();
+      }
+      for (let yy = 49; yy < 66; yy += 5) dot(x, 25.2, yy, 0.8, shade(top, -0.45));
+      line(x, [15, 52, 19, 51.6], shade(top, -0.4), 0.8);
+      line(x, [29, 51.6, 33, 52], shade(top, -0.4), 0.8);
+      // shirt collar
+      x.fillStyle = "#fbfaf4";
+      for (const sd of [-1, 1]) {
+        x.beginPath();
+        x.moveTo(24, 30);
+        x.lineTo(24 + sd * 6, 26.4);
+        x.lineTo(24 + sd * 5, 32);
+        x.closePath();
+        x.fill();
+      }
+    }
+  }
+  if (T === "coat") {
+    if (front) {
+      x.fillStyle = shade(top, -0.16);
+      for (const sd of [-1, 1]) {
+        x.beginPath();
+        x.moveTo(24 + sd * 5, 27);
+        x.lineTo(24 + sd * 11, 30.6);
+        x.lineTo(24 + sd * 8, 38);
+        x.lineTo(24 + sd * 9.6, 40.6);
+        x.lineTo(24 + sd * 4.4, 48);
+        x.lineTo(24 + sd * 4, 27);
+        x.closePath();
+        x.fill();
+      }
+      for (const yy of [52, 60]) for (const px of [20.4, 27.6]) dot(x, px, yy, 1, shade(top, -0.45));
+      line(x, [24, 48, 24 + 1, 88], shade(top, -0.3), 0.7);
+      line(x, [13.6, 66, 17.6, 65.6], shade(top, -0.35), 0.8);
+      line(x, [30.4, 65.6, 34.4, 66], shade(top, -0.35), 0.8);
+    } else {
+      line(x, [24, 66, 24, 88], shade(top, -0.3), 0.7);
+    }
+    // belt
+    x.fillStyle = shade(top, -0.22);
+    x.fillRect(10.6, 58.4, 26.8, 3.2);
+    if (front) {
+      x.strokeStyle = GOLD;
+      x.lineWidth = 0.6;
+      x.strokeRect(22.6, 58.2, 2.8, 3.6);
+    }
+  }
 }
 
 // ---- extras worn on the body --------------------------------------------
@@ -802,6 +1084,49 @@ function drawExtra(x, look, front, top) {
     dot(x, 16.5, 38, 1.6, "#5fb2e6");
     dot(x, 16.5, 38, 0.8, "#0c0c0c");
   }
+  if (E === "backpack") {
+    const c = close(top, "#1f3a5f") ? "#720000" : "#1f3a5f";
+    if (front) {
+      // just the straps over both shoulders
+      for (const sx of [16.4, 31.6]) {
+        x.fillStyle = shade(c, -0.1);
+        rr(x, sx - 1.4, 27.4, 2.8, 22, 1.2);
+        x.fill();
+        x.fillStyle = "#9a9a9a";
+        x.fillRect(sx - 1.2, 42, 2.4, 1);
+      }
+    } else {
+      const g = x.createLinearGradient(13, 0, 35, 0);
+      g.addColorStop(0, shade(c, 0.12));
+      g.addColorStop(1, shade(c, -0.2));
+      x.fillStyle = g;
+      rr(x, 13.6, 31, 20.8, 25, 5);
+      x.fill();
+      x.fillStyle = shade(c, -0.15);
+      rr(x, 16, 44, 16, 10, 3);
+      x.fill();
+      line(x, [17, 44.6, 31, 44.6], "#9a9a9a", 0.6);
+      x.fillStyle = shade(c, -0.3);
+      rr(x, 20, 28.6, 8, 3, 1.4);
+      x.fill();
+    }
+  }
+  if (E === "camera") {
+    if (front) {
+      line(x, [17.4, 27.6, 21.4, 42, 26.6, 42, 30.6, 27.6], "#1c1c1e", 1.1);
+      x.fillStyle = "#2a2a2c";
+      rr(x, 18.4, 41, 11.2, 7.4, 1.6);
+      x.fill();
+      x.fillStyle = "#4a4a4c";
+      x.fillRect(18.4, 41, 11.2, 1.6);
+      dot(x, 24, 45, 2.8, "#1c1c1e");
+      dot(x, 24, 45, 1.9, "#3d5a78");
+      dot(x, 23.3, 44.3, 0.6, "rgba(255,255,255,0.6)");
+      dot(x, 27.8, 42.6, 0.6, "#b01c1c");
+    } else {
+      line(x, [17, 27.5, 24, 30, 31, 27.5], "#1c1c1e", 1.1);
+    }
+  }
   if (E === "bag") {
     const strap = "#6b4226";
     if (front) {
@@ -847,7 +1172,7 @@ function drawFace(x, look) {
     }
   }
   // eyes: white, iris, pupil, lid and a catch light
-  const iris = lum(hair) > 170 && !dark ? "#4d6f8a" : dark ? "#2a170d" : "#4a2e1c";
+  const iris = O.eye[look.eye] || "#4a2e1c";
   const eye = (cx, wink) => {
     if (wink || F === "calm") {
       x.strokeStyle = "#2a1a14";
@@ -948,6 +1273,46 @@ function drawFace(x, look) {
     x.quadraticCurveTo(17, 24, 14, 18);
     x.fill();
     x.globalAlpha = 1;
+  } else if (B === "short") {
+    // close-trimmed boxed beard
+    x.fillStyle = hair;
+    x.globalAlpha = 0.85;
+    x.beginPath();
+    x.moveTo(13.6, 17);
+    x.quadraticCurveTo(14, 28.4, 24, 28.6);
+    x.quadraticCurveTo(34, 28.4, 34.4, 17);
+    x.lineTo(33, 17);
+    x.quadraticCurveTo(32, 22.6, 28.4, 23.4);
+    x.quadraticCurveTo(24, 22.2, 19.6, 23.4);
+    x.quadraticCurveTo(16, 22.6, 15, 17);
+    x.closePath();
+    x.fill();
+    x.globalAlpha = 1;
+  } else if (B === "long") {
+    x.fillStyle = hair;
+    x.beginPath();
+    x.moveTo(13.4, 16);
+    x.quadraticCurveTo(13, 28, 18, 31.6);
+    x.quadraticCurveTo(24, 37, 30, 31.6);
+    x.quadraticCurveTo(35, 28, 34.6, 16);
+    x.lineTo(32.6, 16);
+    x.quadraticCurveTo(31.6, 21, 28.6, 21.6);
+    x.quadraticCurveTo(24, 20, 19.4, 21.6);
+    x.quadraticCurveTo(16.4, 21, 15.4, 16);
+    x.closePath();
+    x.fill();
+    x.strokeStyle = shade(hair, -0.35);
+    x.lineWidth = 0.45;
+    x.beginPath();
+    for (const bx of [20, 24, 28]) {
+      x.moveTo(bx, 26);
+      x.quadraticCurveTo(bx + (bx - 24) * 0.1, 30, bx + (24 - bx) * 0.2, 33);
+    }
+    x.stroke();
+    x.fillStyle = "#5a1a1a";
+    x.beginPath();
+    x.ellipse(24, 23, 2.2, 1, 0, 0, TAU);
+    x.fill();
   } else if (B === "full") {
     x.fillStyle = hair;
     x.beginPath();
@@ -965,7 +1330,7 @@ function drawFace(x, look) {
     x.ellipse(24, 23, 2.2, 1, 0, 0, TAU);
     x.fill();
   }
-  if (B === "mustache" || B === "goatee") {
+  if (B === "mustache" || B === "goatee" || B === "long") {
     x.fillStyle = hair;
     x.beginPath();
     x.moveTo(24, 20.6);
@@ -1018,6 +1383,27 @@ function hairBack(x, look, front) {
     x.lineTo(32.6, 22.4);
     x.quadraticCurveTo(34.8, 24.6, 37.2, 23.4);
     x.quadraticCurveTo(37.2, 18, 35.6, 11);
+    x.closePath();
+    x.fill();
+  }
+  if (H === "bob") {
+    // chin-length, rounded and full at the ends
+    x.beginPath();
+    x.moveTo(13, 11);
+    x.bezierCurveTo(9.6, 16, 9.6, 24, 11.2, 28.4);
+    x.quadraticCurveTo(13.4, 30.6, 17, 29.4);
+    x.lineTo(31, 29.4);
+    x.quadraticCurveTo(34.6, 30.6, 36.8, 28.4);
+    x.bezierCurveTo(38.4, 24, 38.4, 16, 35, 11);
+    x.closePath();
+    x.fill();
+  }
+  if (H === "locs") {
+    x.beginPath();
+    x.moveTo(13, 10);
+    x.quadraticCurveTo(9.4, 24, 11.4, 37);
+    x.lineTo(36.6, 37);
+    x.quadraticCurveTo(38.6, 24, 35, 10);
     x.closePath();
     x.fill();
   }
@@ -1079,40 +1465,41 @@ function hairFront(x, look, front) {
     hairFlowCurtain(x, look, front, hair);
     return;
   }
+  if (["slick", "pixie", "bob", "locs", "manbun"].includes(H)) {
+    hairExtra(x, look, front, hair, paint);
+    return;
+  }
   x.beginPath();
   if (front) {
     x.arc(24, 15, 11.5, Math.PI * 1.02, Math.PI * 1.98);
     if (H === "quiff") {
-      x.quadraticCurveTo(30, 6, 21, 8.5);
-      x.quadraticCurveTo(15, 9, 12.6, 15);
+      x.quadraticCurveTo(33.4, 9.6, 28.4, 9.2);
+      x.bezierCurveTo(24, 8.8, 19.6, 9.8, 16.8, 11);
+      x.quadraticCurveTo(13.6, 12.4, 12.6, 15);
     } else {
-      // side-swept fringe ending in soft points
-      x.quadraticCurveTo(34.6, 11.4, 32.4, 12.4);
-      x.quadraticCurveTo(31.2, 10, 28.6, 9.6);
-      x.quadraticCurveTo(27.4, 11.6, 25.4, 11.8);
-      x.quadraticCurveTo(24.6, 9.4, 21.6, 9.2);
-      x.quadraticCurveTo(20.4, 11.2, 18.2, 11.8);
-      x.quadraticCurveTo(17.6, 10, 15.6, 10.6);
-      x.quadraticCurveTo(13.2, 12, 12.6, 15);
+      // side-swept fringe: one soft wave, a little longer on one side
+      x.quadraticCurveTo(35, 12.2, 33.4, 12.6);
+      x.bezierCurveTo(30.6, 9.6, 26, 9.4, 22.6, 11.6);
+      x.bezierCurveTo(20, 13.2, 16.4, 13.4, 14.4, 12.6);
+      x.quadraticCurveTo(12.8, 13.4, 12.6, 15);
     }
   } else {
-    // nape with a few soft points
+    // tapered nape
     x.arc(24, 16, 11.6, Math.PI * 0.92, Math.PI * 2.08);
-    x.quadraticCurveTo(34.4, 21, 32.4, 22.4);
-    x.quadraticCurveTo(31, 21, 29.4, 22.6);
-    x.quadraticCurveTo(27.6, 23.6, 26.4, 22.6);
-    x.quadraticCurveTo(25, 24.4, 23, 22.8);
-    x.quadraticCurveTo(21.4, 23.8, 19.8, 22.6);
-    x.quadraticCurveTo(17.6, 23.2, 16, 21.8);
-    x.quadraticCurveTo(13.4, 21, 12.6, 18);
+    x.bezierCurveTo(34.6, 21.4, 30, 22.6, 27, 23);
+    x.quadraticCurveTo(24, 23.8, 21, 23);
+    x.bezierCurveTo(18, 22.6, 13.4, 21.4, 12.6, 18);
   }
   x.closePath();
   x.fill();
   if (H === "quiff" && front) {
+    // the lifted front, rounded, swept up and back
     x.beginPath();
-    x.moveTo(15, 9);
-    x.quadraticCurveTo(20, -1.5, 31, 3.5);
-    x.quadraticCurveTo(26, 4.5, 24, 9);
+    x.moveTo(14.2, 10);
+    x.bezierCurveTo(13.4, 2, 21, -1.6, 28.6, 0.4);
+    x.quadraticCurveTo(33.6, 1.8, 34.8, 7.4);
+    x.quadraticCurveTo(29, 4.4, 23, 6.2);
+    x.quadraticCurveTo(17.6, 7.8, 14.2, 10);
     x.closePath();
     x.fill();
   }
@@ -1165,18 +1552,306 @@ function hairFront(x, look, front) {
   hairShine(x, front);
 }
 
+// One loc: a tapered rope with a few twist marks.
+function locRope(x, a, b, c, color) {
+  limb(x, a, b, c, 2.7, 2.5, 1.9, color);
+  x.save();
+  x.strokeStyle = shade(color, -0.4);
+  x.globalAlpha = 0.45;
+  x.lineWidth = 0.35;
+  x.beginPath();
+  for (let t = 0.12; t < 0.95; t += 0.13) {
+    const u = 1 - t;
+    const px = u * u * a[0] + 2 * u * t * b[0] + t * t * c[0];
+    const py = u * u * a[1] + 2 * u * t * b[1] + t * t * c[1];
+    x.moveTo(px - 1, py - 0.5);
+    x.lineTo(px + 1, py + 0.5);
+  }
+  x.stroke();
+  x.restore();
+}
+
+// Slicked back, pixie, bob, locs and man bun.
+function hairExtra(x, look, front, hair, paint) {
+  const H = look.hair;
+  const dk = shade(hair, -0.38);
+  const lt = shade(hair, 0.3);
+  const strands = (list, color, w, alpha) => {
+    x.save();
+    x.globalAlpha = alpha;
+    x.strokeStyle = color;
+    x.lineWidth = w;
+    x.lineCap = "round";
+    x.beginPath();
+    for (const q of list) {
+      x.moveTo(q[0], q[1]);
+      x.quadraticCurveTo(q[2], q[3], q[4], q[5]);
+    }
+    x.stroke();
+    x.restore();
+  };
+  x.fillStyle = paint;
+  x.beginPath();
+  if (!front) {
+    // back of the head: smooth cap down to the nape
+    x.arc(24, 16, 11.6, Math.PI * 0.92, Math.PI * 2.08);
+    x.quadraticCurveTo(33, 22.4, 24, 23);
+    x.quadraticCurveTo(15, 22.4, 12.6, 18);
+    x.closePath();
+    x.fill();
+    if (H === "manbun") {
+      x.fillStyle = paint;
+      x.beginPath();
+      x.arc(24, 6.4, 4.6, 0, TAU);
+      x.fill();
+      x.fillStyle = "#3a2a20";
+      x.fillRect(21.4, 9.6, 5.2, 1.2);
+      strands([[24, 1.8, 20.6, 6, 22, 10], [24, 1.8, 27.4, 6, 26, 10]], dk, 0.34, 0.38);
+    }
+    if (H === "slick" || H === "manbun") strands([[17, 6, 16, 14, 15.4, 21], [24, 5, 24, 14, 24, 22.4], [31, 6, 32, 14, 32.6, 21]], dk, 0.34, 0.38);
+    if (H === "bob") {
+      x.fillStyle = paint;
+      x.beginPath();
+      x.moveTo(12.4, 16);
+      x.bezierCurveTo(10.6, 22, 11, 27, 12.6, 29);
+      x.quadraticCurveTo(24, 31.4, 35.4, 29);
+      x.bezierCurveTo(37, 27, 37.4, 22, 35.6, 16);
+      x.closePath();
+      x.fill();
+      strands([[18, 8, 16, 18, 16, 29], [24, 7, 24, 18, 24, 30], [30, 8, 32, 18, 32, 29]], dk, 0.5, 0.35);
+    }
+    if (H === "locs") {
+      for (let i = 0; i < 9; i++) {
+        const lx = 13 + i * 2.75;
+        const end = 35 + (i % 3) * 1.6;
+        locRope(x, [lx, 12], [lx + Math.sin(i * 1.7) * 0.9, 24], [lx + (lx - 24) * 0.08, end], shade(hair, i % 2 ? -0.06 : 0.05));
+      }
+    }
+    hairShine(x, false);
+    return;
+  }
+  // front views
+  x.arc(24, 15, 11.5, Math.PI * 1.02, Math.PI * 1.98);
+  if (H === "slick" || H === "manbun") {
+    // hairline high and smooth, combed straight back
+    x.quadraticCurveTo(31, 8.4, 24, 8.2);
+    x.quadraticCurveTo(17, 8.4, 12.6, 15);
+  } else if (H === "pixie") {
+    // short with a long side fringe over the brow
+    x.quadraticCurveTo(34, 11, 30, 10.4);
+    x.quadraticCurveTo(24, 10.6, 20, 14.6);
+    x.quadraticCurveTo(16.6, 16.6, 14.2, 18.4);
+    x.quadraticCurveTo(12.6, 17, 12.6, 15);
+  } else if (H === "bob") {
+    // straight fringe just above the brows
+    x.lineTo(34.6, 13.2);
+    x.quadraticCurveTo(24, 12, 13.4, 13.2);
+  } else {
+    // locs: hairline with a soft middle part
+    x.quadraticCurveTo(29, 9.4, 24, 10.4);
+    x.quadraticCurveTo(19, 9.4, 12.6, 15);
+  }
+  x.closePath();
+  x.fill();
+  if (H === "slick" || H === "manbun") {
+    strands([[14.6, 12, 18, 6, 24, 5.2], [18, 9.4, 22, 5.6, 28, 5.2], [24, 8.6, 28, 5.6, 33, 9]], dk, 0.34, 0.38);
+    strands([[16, 10, 19, 6.2, 24, 5.6]], lt, 0.4, 0.35);
+    if (H === "manbun") {
+      x.fillStyle = paint;
+      x.beginPath();
+      x.arc(24, 2.2, 4, 0, TAU);
+      x.fill();
+      strands([[21, 2, 24, -1, 27, 2]], dk, 0.34, 0.38);
+    }
+  }
+  if (H === "pixie") {
+    strands([[31, 7, 25, 9, 19.6, 14.4], [28, 5.4, 22, 8, 16.6, 16], [33, 10, 28, 10.6, 24, 12.6]], dk, 0.34, 0.38);
+    strands([[30, 6.4, 24, 8, 19, 12.4]], lt, 0.4, 0.35);
+  }
+  if (H === "bob" || H === "locs") {
+    // side panels framing the face
+    for (const side of [-1, 1]) {
+      const ox = 24 + side * 10.6;
+      if (H === "locs") {
+        for (const [dx, end] of [[9.6, 31], [11.4, 34], [13, 32]]) {
+          locRope(x, [24 + side * (dx - 1), 10.5], [24 + side * (dx + 1.2), 20], [24 + side * dx, end], shade(hair, dx > 11 ? -0.1 : 0.04));
+        }
+        continue;
+      }
+      x.fillStyle = paint;
+      x.beginPath();
+      x.moveTo(24 + side * 9.6, 10);
+      x.quadraticCurveTo(24 + side * 13.6, 14, 24 + side * 13.2, H === "bob" ? 25 : 30);
+      x.quadraticCurveTo(24 + side * 12, H === "bob" ? 29.6 : 33, 24 + side * 9.6, H === "bob" ? 28.6 : 33);
+      x.quadraticCurveTo(24 + side * 11, 20, ox - side * 0.4, 13);
+      x.closePath();
+      x.fill();
+      if (H === "locs") {
+        for (const dx of [0.8, 2.6]) {
+          x.fillStyle = shade(hair, dx > 1 ? -0.12 : 0.02);
+          rr(x, 24 + side * (10 + dx) - 1.1, 14, 2.2, 21 - dx * 2, 1.1);
+          x.fill();
+        }
+      } else {
+        strands([[24 + side * 10.4, 12, 24 + side * 12.4, 20, 24 + side * 11, 28]], dk, 0.34, 0.38);
+      }
+    }
+    if (H === "bob") strands([[15, 13, 16, 9, 20, 7], [20, 12.6, 21, 8, 26, 6.4], [26, 12.4, 28, 8.6, 32, 9]], dk, 0.34, 0.38);
+    else strands([[24, 10.4, 20, 7, 15, 11], [24, 10.4, 28, 7, 33, 11]], dk, 0.34, 0.38);
+  }
+  hairShine(x, true);
+}
+
+// Hair is painted on its own layer, then lit as one piece: fine strands
+// combed from the crown, a soft glow where light hits and deeper ends.
+// Drawing "source-atop" keeps all of it inside the hair.
+let hairCanvas = null;
+function hairLayer(x, look, front, isFront) {
+  const H = look.hair;
+  if (H === "none") return;
+  const cv = x.canvas;
+  if (!cv || typeof document === "undefined") {
+    if (isFront) hairFront(x, look, front);
+    else hairBack(x, look, front);
+    return;
+  }
+  if (!hairCanvas) hairCanvas = document.createElement("canvas");
+  if (hairCanvas.width < cv.width || hairCanvas.height < cv.height) {
+    hairCanvas.width = Math.max(hairCanvas.width, cv.width);
+    hairCanvas.height = Math.max(hairCanvas.height, cv.height);
+  }
+  const y = hairCanvas.getContext("2d");
+  y.setTransform(1, 0, 0, 1, 0, 0);
+  y.globalCompositeOperation = "source-over";
+  y.globalAlpha = 1;
+  y.clearRect(0, 0, cv.width, cv.height);
+  y.setTransform(x.getTransform());
+  y.lineJoin = "round";
+  y.lineCap = "round";
+  if (isFront) hairFront(y, look, front);
+  else hairBack(y, look, front);
+  hairFinish(y, look, front, isFront);
+  x.save();
+  const m = x.getTransform();
+  const k = Math.hypot(m.a, m.b);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.globalAlpha = 1;
+  if (isFront && front) {
+    x.shadowColor = "rgba(60,25,10,0.32)";
+    x.shadowBlur = 1.4 * k;
+    x.shadowOffsetY = 0.7 * k;
+  }
+  x.drawImage(hairCanvas, 0, 0, cv.width, cv.height, 0, 0, cv.width, cv.height);
+  x.restore();
+}
+
+function hairFinish(y, look, front, isFront) {
+  const H = look.hair;
+  const hair = LOOK_OPTIONS.hc[look.hc];
+  const lum0 = lum(hair);
+  y.save();
+  y.globalCompositeOperation = "source-atop";
+  // deeper colour towards the ends and the nape
+  const dg = y.createLinearGradient(0, 8, 0, 42);
+  dg.addColorStop(0, "rgba(0,0,0,0)");
+  dg.addColorStop(0.45, "rgba(0,0,0,0.06)");
+  dg.addColorStop(1, "rgba(0,0,0,0.3)");
+  y.fillStyle = dg;
+  y.fillRect(-10, -10, 70, 70);
+  const combed = !["curly", "afro", "buzz", "locs", "braids"].includes(H);
+  if (H === "curly" || H === "afro") {
+    // tight coils: many small shaded bumps, light on the upper left
+    const dk = shade(hair, -0.4), lt = shade(hair, 0.3);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < 140; i++) {
+      const cx = 6 + rnd() * 36, cy = -4 + rnd() * 34, r = 1.1 + rnd() * 0.9;
+      y.globalAlpha = 0.3;
+      y.fillStyle = dk;
+      y.beginPath();
+      y.arc(cx + 0.45, cy + 0.5, r, 0, TAU);
+      y.fill();
+      y.globalAlpha = 0.22;
+      y.fillStyle = lt;
+      y.beginPath();
+      y.arc(cx - 0.35, cy - 0.4, r * 0.55, 0, TAU);
+      y.fill();
+    }
+  }
+  if (H === "buzz") {
+    // short regrowth: a fine even grain, denser at the hairline
+    let seed = 3;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    y.fillStyle = shade(hair, -0.35);
+    for (let i = 0; i < 260; i++) {
+      y.globalAlpha = 0.18 + rnd() * 0.12;
+      y.fillRect(11 + rnd() * 26, 2 + rnd() * 22, 0.32, 0.32);
+    }
+  }
+  if (combed) {
+    // fine strands fanning from the crown (or the part)
+    const ox = front ? (H === "curtain" ? 24 : 27) : 24, oy = front ? 1.5 : 3;
+    const len = ["long", "wavy", "bob", "flow", "ponytail"].includes(H) ? 42 : 26;
+    const dk = shade(hair, -0.45), lt = hairLight(hair, lum0 > 150 ? 0.2 : 0.16);
+    for (let i = 0; i < 34; i++) {
+      const a = Math.PI * (0.04 + (0.92 * i) / 33);
+      const ex = ox + Math.cos(Math.PI - a) * 15, ey = oy + Math.sin(a) * len;
+      const bend = Math.sin(i * 2.3) * 1.6;
+      y.globalAlpha = i % 3 === 0 ? 0.3 : 0.16;
+      y.strokeStyle = i % 3 === 0 ? lt : dk;
+      y.lineWidth = i % 3 === 0 ? 0.32 : 0.28;
+      y.beginPath();
+      y.moveTo(ox + (i - 16) * 0.3, oy + Math.abs(i - 16) * 0.12);
+      if (H === "wavy") {
+        y.bezierCurveTo((ox + ex) / 2 + 2.4, oy + (ey - oy) * 0.35, (ox + ex) / 2 - 2.4, oy + (ey - oy) * 0.7, ex, ey);
+      } else {
+        y.quadraticCurveTo((ox + ex) / 2 + bend + (ex - ox) * 0.25, (oy + ey) / 2 - 2, ex, ey);
+      }
+      y.stroke();
+    }
+  }
+  // soft glow on the crown, upper left
+  y.globalAlpha = 1;
+  const gl = y.createRadialGradient(19.5, 6.5, 0, 19.5, 6.5, 8);
+  const glc = rgbOf(hairLight(hair, 0.5)).join(",");
+  gl.addColorStop(0, `rgba(${glc},${lum0 > 150 ? 0.18 : 0.22})`);
+  gl.addColorStop(0.5, `rgba(${glc},0.07)`);
+  gl.addColorStop(1, `rgba(${glc},0)`);
+  y.fillStyle = gl;
+  y.fillRect(-10, -10, 70, 70);
+  // a faint sheen band across the crown, wide and soft
+  if (combed || H === "locs") {
+    const sb = y.createLinearGradient(0, 3.5, 0, 9.5);
+    sb.addColorStop(0, "rgba(255,255,255,0)");
+    sb.addColorStop(0.5, `rgba(${glc},0.12)`);
+    sb.addColorStop(1, "rgba(255,255,255,0)");
+    y.fillStyle = sb;
+    y.fillRect(13, 3.5, 22, 6);
+  }
+  y.restore();
+}
+
+// Light on hair keeps its warmth: mix towards a warm tan, not white, so
+// black hair shines brown-black instead of turning grey.
+function hairLight(hex, t) {
+  const [r, g, b] = rgbOf(hex);
+  const [wr, wg, wb] = [214, 176, 136];
+  return `rgb(${Math.round(r + (wr - r) * t)},${Math.round(g + (wg - g) * t)},${Math.round(b + (wb - b) * t)})`;
+}
+
 // Round light from the upper left: bright crown, rich middle, deep ends.
 function hairPaint(x, hex, y0 = 0, y1 = 40) {
   const g = x.createRadialGradient(20, y0 + 4, 0, 20, y0 + 4, (y1 - y0) * 1.05);
-  g.addColorStop(0, shade(hex, 0.3));
-  g.addColorStop(0.22, shade(hex, 0.08));
+  g.addColorStop(0, hairLight(hex, 0.22));
+  g.addColorStop(0.22, hairLight(hex, 0.08));
   g.addColorStop(0.5, hex);
   g.addColorStop(1, shade(hex, -0.38));
   return g;
 }
 
 // A soft sheen across the crown, like light from above.
-function hairShine(x, front) {
+function hairShine() {}
+function hairShineOld(x, front) {
   x.save();
   x.lineCap = "round";
   x.strokeStyle = "rgba(255,255,255,0.14)";
@@ -1208,7 +1883,7 @@ function hairTexture(x, look, front, hair) {
     x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
     x.stroke();
   };
-  const capStrands = ["short", "long", "wavy", "bun", "ponytail", "braids", "quiff"].includes(H);
+  const capStrands = false;
   if (capStrands) {
     if (front) {
       for (const i of [-2, -1, 0, 1, 2]) {
@@ -1223,30 +1898,30 @@ function hairTexture(x, look, front, hair) {
     }
   }
   if (H === "quiff" && front) {
-    curve([17, 8.6, 21, 1.6, 29.6, 3.6], dk, 0.6, 0.55);
-    curve([19, 8.8, 23, 3, 28, 4.4], lt, 0.5, 0.55);
+    curve([16, 8.6, 19, 1.6, 28.6, 1.6], dk, 0.35, 0.4);
+    curve([18.4, 7.6, 22, 2.6, 30, 3.2], lt, 0.35, 0.4);
   }
   if (H === "long" || H === "wavy") {
     const wav = H === "wavy" ? 1.6 : 0.2;
     if (front) {
       for (const sx of [-1, 1]) {
-        curve([24 + sx * 10.6, 15, 24 + sx * (11.6 + wav), 25, 24 + sx * 10.2, 33.6], dk, 0.6, 0.5);
-        curve([24 + sx * 9, 15.6, 24 + sx * (9.4 - wav), 24, 24 + sx * 9.6, 31], lt, 0.5, 0.45);
+        curve([24 + sx * 10.6, 15, 24 + sx * (11.6 + wav), 25, 24 + sx * 10.2, 33.6], dk, 0.45, 0.3);
+        curve([24 + sx * 9, 15.6, 24 + sx * (9.4 - wav), 24, 24 + sx * 9.6, 31], lt, 0.4, 0.3);
       }
     } else {
       for (let px = 15.5; px <= 32.5; px += 2.8) {
-        curve([px, 18, px + (H === "wavy" ? 1.4 : 0.2) * (px < 24 ? -1 : 1), 28, px + (px - 24) * 0.12, 37.6], dk, 0.6, 0.45);
+        curve([px, 18, px + (H === "wavy" ? 1.4 : 0.2) * (px < 24 ? -1 : 1), 28, px + (px - 24) * 0.12, 37.6], dk, 0.45, 0.28);
       }
-      for (let px = 17; px <= 31; px += 4.2) curve([px, 19, px, 27, px + (px - 24) * 0.1, 35], lt, 0.5, 0.4);
+      for (let px = 17; px <= 31; px += 4.2) curve([px, 19, px, 27, px + (px - 24) * 0.1, 35], lt, 0.4, 0.25);
     }
   }
   if (H === "ponytail" && !front) {
     for (const o of [-1.4, 0, 1.4]) curve([24 + o, 11, 24 + o * 1.6, 24, 24 + o * 0.4, 34.6], o === 0 ? lt : dk, 0.55, 0.5);
   }
   if (H === "bun") {
-    x.globalAlpha = 0.55;
+    x.globalAlpha = 0.3;
     x.strokeStyle = dk;
-    x.lineWidth = 0.6;
+    x.lineWidth = 0.4;
     x.beginPath();
     x.arc(24, 3.4, 3.4, 0.4, Math.PI * 1.6);
     x.stroke();
@@ -1254,25 +1929,25 @@ function hairTexture(x, look, front, hair) {
     x.arc(24.4, 3.6, 1.6, Math.PI * 0.8, Math.PI * 2.2);
     x.stroke();
   }
-  if (H === "curly" || H === "afro") {
+  if (false) {
     const pts = H === "afro"
       ? (front ? [[12, 6], [17, 2], [24, 0.4], [31, 2], [36, 6], [10, 12], [38, 12], [9.6, 18], [38.4, 18]] : [[14, 5], [20, 1.6], [28, 1.6], [34, 5], [11, 12], [37, 12], [16, 10], [24, 6], [32, 10], [18, 18], [30, 18], [24, 14], [12, 20], [36, 20], [24, 22]])
       : (front ? [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]] : [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4], [19.6, 4.6], [25.6, 3.8]]);
     x.lineWidth = 0.6;
     for (const [cx, cy] of pts) {
-      x.globalAlpha = 0.6;
+      x.globalAlpha = 0.35;
       x.strokeStyle = dk;
       x.beginPath();
       x.arc(cx, cy + 0.4, 2.2, Math.PI * 0.1, Math.PI * 1.2);
       x.stroke();
-      x.globalAlpha = 0.5;
+      x.globalAlpha = 0.35;
       x.strokeStyle = lt;
       x.beginPath();
       x.arc(cx - 0.4, cy - 0.6, 1.4, Math.PI * 1.1, Math.PI * 1.8);
       x.stroke();
     }
   }
-  if (H === "buzz") {
+  if (false) {
     x.globalAlpha = 0.5;
     x.fillStyle = dk;
     for (let i = 0; i < 46; i++) {
@@ -1316,7 +1991,7 @@ function hairFlowCurtain(x, look, front, hair) {
     x.closePath();
     x.fill();
     x.strokeStyle = dark;
-    x.lineWidth = 0.7;
+    x.lineWidth = 0.42;
     for (const s of [-1, 1]) {
       x.beginPath();
       x.moveTo(24 + s * 2, 6);
@@ -1366,23 +2041,23 @@ function hairFlowCurtain(x, look, front, hair) {
       x.closePath();
       x.fill();
       x.strokeStyle = dark;
-      x.lineWidth = 0.7;
+      x.lineWidth = 0.42;
       x.beginPath();
       x.moveTo(24 + s * 1.6, 7);
       x.quadraticCurveTo(24 + s * 7.6, 9, 24 + s * 9, 15.4);
       x.stroke();
-      x.lineWidth = 0.9;
+      x.lineWidth = 0.5;
       x.beginPath();
       x.moveTo(24 + s * 0.6, 6.4);
       x.quadraticCurveTo(24 + s * 2.2, 11, 24 + s * 5.4, 12.4);
       x.quadraticCurveTo(24 + s * 8.6, 13.6, 24 + s * 10.6, 18.2);
       x.stroke();
     }
-    line(x, [24, 4.6, 24, 8.4], dark, 0.9);
+    line(x, [24, 4.6, 24, 8.4], dark, 0.5);
   } else {
     // strands combed back
     x.strokeStyle = dark;
-    x.lineWidth = 0.7;
+    x.lineWidth = 0.42;
     for (const px of [17.5, 21.5, 26.5, 30.5]) {
       x.beginPath();
       x.moveTo(px, 9.6);
@@ -1395,7 +2070,7 @@ function hairFlowCurtain(x, look, front, hair) {
 
 // ---- headwear and glasses -------------------------------------------------
 // Hats (drawn over a photo face too) vs. things only on a drawn face.
-const HATS = ["cap", "fez", "beanie", "headphones", "beret", "headband", "hijab", "flowers"];
+const HATS = ["cap", "bucket", "fez", "beanie", "headphones", "beret", "headband", "hijab", "flowers"];
 
 function drawAcc(x, look, front, overPhoto) {
   const top = LOOK_OPTIONS.color[look.color];
@@ -1427,6 +2102,38 @@ function drawAcc(x, look, front, overPhoto) {
         line(x, [26.6, 4.6, 21.4, 9.4], "#f7e5d0", 1.3);
       }
       break;
+    case "bucket": {
+      const c = close(top, "#b8a47c") ? "#5f6b4a" : "#b8a47c";
+      const g = x.createLinearGradient(0, 0, 0, 14);
+      g.addColorStop(0, shade(c, 0.08));
+      g.addColorStop(1, shade(c, -0.12));
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(14.4, 10.6);
+      x.quadraticCurveTo(15, 0.6, 24, 0.4);
+      x.quadraticCurveTo(33, 0.6, 33.6, 10.6);
+      x.closePath();
+      x.fill();
+      // soft brim all round
+      x.fillStyle = shade(c, -0.06);
+      x.beginPath();
+      x.moveTo(10, 13.6);
+      x.quadraticCurveTo(12, 9.4, 15, 9.6);
+      x.lineTo(33, 9.6);
+      x.quadraticCurveTo(36, 9.4, 38, 13.6);
+      x.quadraticCurveTo(24, 11.6, 10, 13.6);
+      x.closePath();
+      x.fill();
+      x.fillStyle = shade(c, -0.3);
+      x.fillRect(14.6, 8.4, 18.8, 1.4);
+      x.strokeStyle = shade(c, -0.2);
+      x.lineWidth = 0.4;
+      x.beginPath();
+      x.moveTo(15.4, 6);
+      x.quadraticCurveTo(24, 4.6, 32.6, 6);
+      x.stroke();
+      break;
+    }
     case "fez":
       x.fillStyle = "#b01c1c";
       x.beginPath();
@@ -1550,6 +2257,33 @@ function drawAcc(x, look, front, overPhoto) {
         x.fillRect(26.2, 15, 2.2, 1);
       } else {
         x.fillRect(12.5, 15, 23, 1.6);
+      }
+      break;
+    case "aviator":
+      if (overPhoto) break;
+      if (front) {
+        for (const cx of [19.6, 28.4]) {
+          const lg = x.createLinearGradient(0, 14, 0, 20.4);
+          lg.addColorStop(0, "#3a2f2a");
+          lg.addColorStop(1, "#8a6a4a");
+          x.fillStyle = lg;
+          x.beginPath();
+          x.moveTo(cx - 3.8, 14.6);
+          x.lineTo(cx + 3.8, 14.6);
+          x.quadraticCurveTo(cx + 4, 20.6, cx, 20.6);
+          x.quadraticCurveTo(cx - 4, 20.6, cx - 3.8, 14.6);
+          x.closePath();
+          x.fill();
+          x.strokeStyle = GOLD;
+          x.lineWidth = 0.6;
+          x.stroke();
+          line(x, [cx - 2.4, 15.6, cx - 0.8, 15.6], "rgba(255,255,255,0.45)", 0.6);
+        }
+        line(x, [23.4, 15, 24.6, 15], GOLD, 0.7);
+        line(x, [15.8, 15, 13.2, 15.6], GOLD, 0.7);
+        line(x, [32.2, 15, 34.8, 15.6], GOLD, 0.7);
+      } else {
+        line(x, [12.8, 15.6, 35.2, 15.6], GOLD, 0.8);
       }
       break;
     case "specs":
@@ -1690,7 +2424,7 @@ export function drawPreview(canvas, look, view = "front", pose = "stand") {
 
 // Small option tile: the current look wearing one option, cropped to where
 // that option shows (head, upper body, legs or the whole figure).
-const CROPS = { head: [10, -1.5, 28, 28], upper: [4, 12, 40, 48], legs: [5, 58, 38, 54], full: [-4, -6, 56, 118] };
+const CROPS = { head: [8.5, -4, 31, 31], upper: [4, 12, 40, 48], legs: [5, 58, 38, 54], full: [-4, -6, 56, 118] };
 export function drawThumb(canvas, look, crop = "full", view = "front") {
   const { x, w, h } = fitCanvas(canvas, 56, 56);
   const [cx, cy, cw, ch] = CROPS[crop] || CROPS.full;
