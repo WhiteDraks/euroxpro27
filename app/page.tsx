@@ -10,6 +10,7 @@ import { EventStructuredData } from "@/components/common/EventStructuredData";
 import { PenCircle, PenUnderline } from "@/components/brand/Marks";
 import { TearablePass } from "@/components/home/TearablePass";
 import { TileHero } from "@/components/brand/TileHero";
+import { CoffeeFortune } from "@/components/home/CoffeeFortune";
 
 export const metadata: Metadata = {
   title: {
@@ -174,7 +175,12 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {/* ── 5. NEWS: a plain dated list ── */}
+      {/* ── 5. COFFEE FORTUNE: stir the cup, turn it over, read the grounds ── */}
+      <div className="mt-10 sm:mt-16">
+        <CoffeeFortune />
+      </div>
+
+      {/* ── 6. NEWS: a plain dated list ── */}
       {latest.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28 grid lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="reveal lg:col-span-4">
