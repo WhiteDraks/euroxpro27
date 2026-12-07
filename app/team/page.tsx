@@ -27,7 +27,19 @@ export default function TeamPage() {
 
   return (
     <div>
-      <PageHero eyebrow={hero.eyebrow} title={hero.title} intro={hero.intro} decor={<LokumHero />} />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} intro={hero.intro} decor={<LokumHero />}
+        titleArt={
+          <Image
+            src="/images/cc-delight-logo.webp"
+            alt=""
+            width={1412}
+            height={798}
+            preload
+            sizes="(max-width: 640px) 86vw, 560px"
+            className="cc-logo block w-[min(86vw,360px)] sm:w-[440px] lg:w-[560px] h-auto"
+          />
+        }
+      />
 
       <section className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-12 sm:py-20">
         {hasPlaceholders && notice && <p className="mb-8 px-1 text-base text-[#BCAF9F]">{notice}</p>}
