@@ -2152,11 +2152,18 @@ function viewPlenary(screen) {
       });
       return h("div", { class: "wardrobe-group" }, h("p", { class: "wardrobe-label" }, title), row);
     };
+    // The colour goes in through CSSOM: the CSP (style-src 'self') blocks
+    // style="" attributes, which left the swatches blank on the live app.
+    const swatchDot = (c) => {
+      const el = h("span", { class: "wardrobe-swatch" });
+      el.style.background = c;
+      return el;
+    };
     const swatches = (title, key) => {
       const row = h("div", { class: "wardrobe-row", role: "radiogroup", "aria-label": title });
       const order = SWATCH_ORDER[key] || LOOK_OPTIONS[key].map((_, i) => i);
       const btns = order.map((i, n) => h("button", { type: "button", role: "radio", class: "wardrobe-opt", "aria-checked": String(look[key] === i), "aria-label": title + " " + (n + 1), onclick: () => set(key, i) },
-        h("span", { class: "wardrobe-swatch", style: "background:" + LOOK_OPTIONS[key][i] })));
+        swatchDot(LOOK_OPTIONS[key][i])));
       row.append(...btns);
       refreshers.push(() => btns.forEach((b, n) => b.setAttribute("aria-checked", String(look[key] === order[n]))));
       return h("div", { class: "wardrobe-group" }, h("p", { class: "wardrobe-label" }, title), row);
