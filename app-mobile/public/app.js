@@ -3,7 +3,7 @@ import { t, setLang, getLang, detectLang, LANGS, locale, dataText } from "./i18n
 import { PLACES, CENTER } from "./places.js";
 import { COUNTRIES, countryOf, flag } from "./countries.js";
 import { createHall3D, SEATS } from "./plenary3d.js";
-import { LOOK_OPTIONS, lookFor, drawPreview } from "./avatar.js";
+import { LOOK_OPTIONS, SWATCH_ORDER, lookFor, normalize, randomLook, drawPreview, drawThumb } from "./avatar.js";
 import { makeAdmin, at as adminText, SHIELD_ICON } from "./admin.js";
 import { KVKK_VERSION, kvkkText } from "./kvkk.js";
 import { makeSecurity, st } from "./secure.js";
@@ -2126,40 +2126,80 @@ function viewPlenary(screen) {
   // ---- dressing room ----
   function openWardrobe() {
     let look = lookFor(state.user);
+    const saved = JSON.stringify(look);
     let view = "front";
-    const preview = h("canvas", { class: "wardrobe-preview", width: "160", height: "240", "aria-hidden": "true" });
-    const draw = () => drawPreview(preview, look, view);
+    let walkTimer = 0, walkFrame = 0;
+    const preview = h("canvas", { class: "wardrobe-preview", width: "180", height: "250", "aria-hidden": "true" });
+    const draw = () => drawPreview(preview, look, view, walkTimer ? (walkFrame % 2 ? "walk1" : "walk2") : "stand");
     const body = h("div", { class: "wardrobe-opts" });
-    const group = (title, key, values, render) =>
-      h("div", { class: "wardrobe-group" }, h("p", { class: "wardrobe-label" }, title),
-        h("div", { class: "wardrobe-row", role: "radiogroup", "aria-label": title }, values.map((v, i) => {
-          const val = typeof v === "string" && !v.startsWith("#") ? v : i;
-          const btn = h("button", { type: "button", role: "radio", class: "wardrobe-opt", "aria-checked": String(look[key] === val), "aria-label": render.label?.(v, i) || String(v), onclick: () => {
-            look = { ...look, [key]: val };
-            for (const b of btn.parentNode.children) b.setAttribute("aria-checked", String(b === btn));
-            draw();
-          } }, render(v, i));
-          return btn;
-        })));
-    const sw = (c) => h("span", { class: "wardrobe-swatch", style: "background:" + c });
-    const named = (prefix) => {
-      const f = (v) => h("span", {}, t(prefix + v));
-      f.label = (v) => t(prefix + v);
-      return f;
+    const refreshers = [];
+    // A row of picture tiles: the avatar wearing each option.
+    const tiles = (title, key, crop, strip = null) => {
+      const row = h("div", { class: "wardrobe-row wardrobe-tiles", role: "radiogroup", "aria-label": title });
+      const cells = LOOK_OPTIONS[key].map((v) => {
+        const c = h("canvas", { class: "wardrobe-thumb", width: "60", height: "60", "aria-hidden": "true" });
+        const btn = h("button", { type: "button", role: "radio", class: "wardrobe-tile", "aria-checked": String(look[key] === v), "aria-label": t("look_" + key + "_" + v), onclick: () => set(key, v) },
+          c, h("span", {}, t("look_" + key + "_" + v)));
+        return { v, c, btn };
+      });
+      row.append(...cells.map((e) => e.btn));
+      refreshers.push(() => {
+        if (!row.isConnected || row.closest("[hidden]")) return;
+        for (const e of cells) {
+          e.btn.setAttribute("aria-checked", String(look[key] === e.v));
+          drawThumb(e.c, { ...look, ...strip, [key]: e.v }, crop);
+        }
+      });
+      return h("div", { class: "wardrobe-group" }, h("p", { class: "wardrobe-label" }, title), row);
     };
-    const swatch = (c) => sw(c);
-    swatch.label = (c, i) => String(i + 1);
-    body.append(
-      group(t("lookTop"), "top", LOOK_OPTIONS.top, named("lookTop_")),
-      group(t("lookColor"), "color", LOOK_OPTIONS.color, swatch),
-      group(t("lookPants"), "pants", LOOK_OPTIONS.pants, swatch),
-      group(t("lookAcc"), "acc", LOOK_OPTIONS.acc, named("lookAcc_")),
-      group(t("lookHair"), "hair", LOOK_OPTIONS.hair, named("lookHair_")),
-      group(t("lookHairColor"), "hc", LOOK_OPTIONS.hc, swatch),
-      group(t("lookSkin"), "skin", LOOK_OPTIONS.skin, swatch)
-    );
+    const swatches = (title, key) => {
+      const row = h("div", { class: "wardrobe-row", role: "radiogroup", "aria-label": title });
+      const order = SWATCH_ORDER[key] || LOOK_OPTIONS[key].map((_, i) => i);
+      const btns = order.map((i, n) => h("button", { type: "button", role: "radio", class: "wardrobe-opt", "aria-checked": String(look[key] === i), "aria-label": title + " " + (n + 1), onclick: () => set(key, i) },
+        h("span", { class: "wardrobe-swatch", style: "background:" + LOOK_OPTIONS[key][i] })));
+      row.append(...btns);
+      refreshers.push(() => btns.forEach((b, n) => b.setAttribute("aria-checked", String(look[key] === order[n]))));
+      return h("div", { class: "wardrobe-group" }, h("p", { class: "wardrobe-label" }, title), row);
+    };
+    const update = () => {
+      draw();
+      refreshers.forEach((f) => f());
+    };
+    const set = (key, v) => {
+      look = { ...look, [key]: v };
+      update();
+    };
+    const panes = {
+      outfit: h("div", { class: "wardrobe-pane" },
+        tiles(t("lookTop"), "top", "upper"),
+        swatches(t("lookColor"), "color"),
+        tiles(t("lookBottom"), "bottom", "legs"),
+        swatches(t("lookPants"), "pants"),
+        swatches(t("lookShoes"), "shoes")),
+      face: h("div", { class: "wardrobe-pane" },
+        tiles(t("lookHair"), "hair", "head", { acc: "none", beard: "none" }),
+        swatches(t("lookHairColor"), "hc"),
+        tiles(t("lookFace"), "face", "head"),
+        tiles(t("lookBeard"), "beard", "head"),
+        swatches(t("lookSkin"), "skin")),
+      acc: h("div", { class: "wardrobe-pane" },
+        tiles(t("lookAcc"), "acc", "head"),
+        tiles(t("lookExtra"), "extra", "upper", { acc: "none" })),
+    };
+    const tabKeys = [["outfit", t("lookTabOutfit")], ["face", t("lookTabFace")], ["acc", t("lookTabAcc")]];
+    const tabBtns = tabKeys.map(([k, label]) => h("button", { type: "button", role: "tab", "aria-selected": String(k === "outfit"), onclick: () => tab(k) }, label));
+    const tab = (k) => {
+      tabKeys.forEach(([kk], i) => {
+        tabBtns[i].setAttribute("aria-selected", String(kk === k));
+        tabBtns[i].classList.toggle("on", kk === k);
+        panes[kk].hidden = kk !== k;
+      });
+      update();
+    };
+    body.append(h("div", { class: "segmented wardrobe-tabs", role: "tablist" }, ...tabBtns), ...Object.values(panes));
     const back = h("div", { class: "sheet-backdrop", onclick: (e) => e.target === back && close() });
     const close = () => {
+      clearInterval(walkTimer);
       back.classList.remove("show");
       setTimeout(() => back.remove(), 250);
     };
@@ -2177,17 +2217,31 @@ function viewPlenary(screen) {
         save.disabled = false;
       }
     } }, t("save"));
+    const walkBtn = h("button", { type: "button", class: "wardrobe-tool", "aria-pressed": "false", onclick: () => {
+      if (walkTimer) {
+        clearInterval(walkTimer);
+        walkTimer = 0;
+      } else {
+        walkTimer = setInterval(() => { walkFrame++; draw(); }, 260);
+      }
+      walkBtn.setAttribute("aria-pressed", String(!!walkTimer));
+      draw();
+    } }, h("span", { "aria-hidden": "true" }, "🚶"), t("lookWalk"));
+    const tools = h("div", { class: "wardrobe-tools" },
+      h("button", { type: "button", class: "wardrobe-tool", onclick: () => { view = view === "front" ? "back" : "front"; draw(); } }, h("span", { "aria-hidden": "true" }, "↻"), t("lookTurn")),
+      walkBtn,
+      h("button", { type: "button", class: "wardrobe-tool", onclick: () => { look = normalize(randomLook()); update(); } }, h("span", { "aria-hidden": "true" }, "🎲"), t("lookRandom")),
+      h("button", { type: "button", class: "wardrobe-tool", onclick: () => { look = normalize(JSON.parse(saved)); update(); } }, h("span", { "aria-hidden": "true" }, "⟲"), t("lookUndo")));
     back.append(h("div", { class: "sheet wardrobe", role: "dialog", "aria-modal": "true", "aria-label": t("hallDress") },
       h("div", { class: "sheet-grab", "aria-hidden": "true" }),
       h("h2", { class: "sheet-name" }, t("hallDress")),
-      h("div", { class: "wardrobe-stage" }, preview,
-        h("button", { type: "button", class: "btn btn-tinted btn-small wardrobe-turn", onclick: () => { view = view === "front" ? "back" : "front"; draw(); } }, "↻ " + t("lookTurn"))),
+      h("div", { class: "wardrobe-stage" }, preview, tools),
       body,
-      h("div", { class: "sheet-actions" }, save, h("button", { type: "button", class: "btn", onclick: close }, t("cancel")))));
+      h("div", { class: "sheet-actions wardrobe-actions" }, save, h("button", { type: "button", class: "btn", onclick: close }, t("cancel")))));
     document.body.append(back);
     requestAnimationFrame(() => {
       back.classList.add("show");
-      draw();
+      tab("outfit");
     });
   }
 
