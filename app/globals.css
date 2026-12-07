@@ -903,3 +903,49 @@ html.lenis, html.lenis body { height: auto; }
   .cf-cup.is-flipped { transform: none; opacity: 0.2; }
   .cf-back { display: none; }
 }
+
+/* ============================================================
+   DELIGHT Code (team page): the CC Delight deck's look, a grainy
+   bordeaux-to-teal gradient with words on black label tape.
+   Markup in components/team/DelightCode.tsx.
+   ============================================================ */
+.dc-band {
+  background:
+    radial-gradient(120% 90% at 100% 100%, rgba(115, 243, 246, 0.55) 0%, rgba(31, 132, 144, 0.55) 30%, rgba(31, 132, 144, 0) 62%),
+    linear-gradient(118deg, #4a0606 0%, #760909 34%, #5a1d2a 58%, #1f6f7a 86%, #2aa9b3 100%);
+  border-top: 2px solid #0c0c0c;
+  border-bottom: 2px solid #0c0c0c;
+}
+.dc-band em { color: #9ff4f6; }
+.dc-tape {
+  background: #0c0c0c;
+  color: #fbfaf4;
+  padding: 0.06em 0.35em;
+  line-height: 1.55;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.dc-tape-cream { background: #f7e5d0; color: #720000; }
+.dc-chip {
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid rgba(247, 229, 208, 0.55);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: rgba(12, 12, 12, 0.25);
+}
+.dc-card {
+  padding: 1.5rem;
+  border-radius: 6px 22px 6px 22px;
+  background: rgba(12, 12, 12, 0.42);
+  border: 1px solid rgba(247, 229, 208, 0.2);
+  backdrop-filter: blur(6px);
+}
+@media (min-width: 640px) { .dc-card { padding: 2rem; } }
+/* The team hero picks up the same teal corner, faintly. */
+.lk-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 120% at 100% 100%, rgba(42, 169, 179, 0.38) 0%, rgba(31, 111, 122, 0.2) 35%, transparent 65%);
+}
