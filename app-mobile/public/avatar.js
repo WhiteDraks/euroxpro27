@@ -971,7 +971,8 @@ function drawFace(x, look) {
 function hairBack(x, look, front) {
   const hair = LOOK_OPTIONS.hc[look.hc];
   const H = look.hair;
-  x.fillStyle = shade(hair, -0.06);
+  const paint = hairPaint(x, shade(hair, -0.1), 2, 42);
+  x.fillStyle = paint;
   if (H === "long" || H === "wavy") {
     x.beginPath();
     x.moveTo(12.6, 14);
@@ -993,11 +994,11 @@ function hairBack(x, look, front) {
     // swept-back medium length: ends flick out at the nape
     x.beginPath();
     x.moveTo(12.4, 11);
-    x.quadraticCurveTo(10.6, 19, 9.4, 24.6);
-    x.quadraticCurveTo(12.8, 24.4, 15, 22.6);
-    x.lineTo(33, 22.6);
-    x.quadraticCurveTo(35.2, 24.4, 38.6, 24.6);
-    x.quadraticCurveTo(37.4, 19, 35.6, 11);
+    x.quadraticCurveTo(10.8, 18, 10.8, 23.4);
+    x.quadraticCurveTo(13.2, 24.6, 15.4, 22.4);
+    x.lineTo(32.6, 22.4);
+    x.quadraticCurveTo(34.8, 24.6, 37.2, 23.4);
+    x.quadraticCurveTo(37.2, 18, 35.6, 11);
     x.closePath();
     x.fill();
   }
@@ -1005,7 +1006,7 @@ function hairBack(x, look, front) {
     x.beginPath();
     x.arc(24, 13, 15.5, 0, TAU);
     x.fill();
-    for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, shade(hair, -0.06));
+    for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, paint);
   }
   if (H === "ponytail" && front) {
     x.beginPath();
@@ -1021,7 +1022,8 @@ function hairFront(x, look, front) {
   const hair = LOOK_OPTIONS.hc[look.hc];
   const H = look.hair;
   if (H === "none") return;
-  x.fillStyle = hair;
+  const paint = hairPaint(x, hair);
+  x.fillStyle = paint;
   if (H === "buzz") {
     x.globalAlpha = 0.82;
     x.beginPath();
@@ -1035,6 +1037,7 @@ function hairFront(x, look, front) {
     x.closePath();
     x.fill();
     x.globalAlpha = 1;
+    hairTexture(x, look, front, hair);
     return;
   }
   if (H === "afro") {
@@ -1043,11 +1046,13 @@ function hairFront(x, look, front) {
       x.arc(24, 15, 11.6, Math.PI * 1.02, Math.PI * 1.98);
       x.quadraticCurveTo(24, 9.5, 12.4, 15);
       x.fill();
+      hairTexture(x, look, front, hair);
     } else {
       x.beginPath();
       x.arc(24, 13, 15.5, 0, TAU);
       x.fill();
-      for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, hair);
+      for (let a = 0; a < TAU; a += TAU / 12) dot(x, 24 + Math.cos(a) * 15, 13 + Math.sin(a) * 15, 2.6, paint);
+      hairTexture(x, look, front, hair);
     }
     return;
   }
@@ -1062,12 +1067,25 @@ function hairFront(x, look, front) {
       x.quadraticCurveTo(30, 6, 21, 8.5);
       x.quadraticCurveTo(15, 9, 12.6, 15);
     } else {
-      x.quadraticCurveTo(28, 9, 18, 11);
-      x.quadraticCurveTo(14, 12, 12.6, 15);
+      // side-swept fringe ending in soft points
+      x.quadraticCurveTo(34.6, 11.4, 32.4, 12.4);
+      x.quadraticCurveTo(31.2, 10, 28.6, 9.6);
+      x.quadraticCurveTo(27.4, 11.6, 25.4, 11.8);
+      x.quadraticCurveTo(24.6, 9.4, 21.6, 9.2);
+      x.quadraticCurveTo(20.4, 11.2, 18.2, 11.8);
+      x.quadraticCurveTo(17.6, 10, 15.6, 10.6);
+      x.quadraticCurveTo(13.2, 12, 12.6, 15);
     }
   } else {
+    // nape with a few soft points
     x.arc(24, 16, 11.6, Math.PI * 0.92, Math.PI * 2.08);
-    x.quadraticCurveTo(24, 24, 12.6, 18);
+    x.quadraticCurveTo(34.4, 21, 32.4, 22.4);
+    x.quadraticCurveTo(31, 21, 29.4, 22.6);
+    x.quadraticCurveTo(27.6, 23.6, 26.4, 22.6);
+    x.quadraticCurveTo(25, 24.4, 23, 22.8);
+    x.quadraticCurveTo(21.4, 23.8, 19.8, 22.6);
+    x.quadraticCurveTo(17.6, 23.2, 16, 21.8);
+    x.quadraticCurveTo(13.4, 21, 12.6, 18);
   }
   x.closePath();
   x.fill();
@@ -1100,17 +1118,17 @@ function hairFront(x, look, front) {
       x.fill();
     }
   }
-  if (H === "bun") dot(x, 24, 3.4, 5.2, hair);
+  if (H === "bun") dot(x, 24, 3.4, 5.2, paint);
   if (H === "curly") {
-    for (const [cx, cy] of [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]]) dot(x, cx, cy, 4.1, hair);
-    if (!front) for (const [cx, cy] of [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4]]) dot(x, cx, cy, 3.6, hair);
+    for (const [cx, cy] of [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]]) dot(x, cx, cy, 4.1, paint);
+    if (!front) for (const [cx, cy] of [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4]]) dot(x, cx, cy, 3.6, paint);
   }
   if (H === "ponytail") {
     if (front) {
       dot(x, 35.4, 13.2, 2.2, "#720000");
     } else {
       dot(x, 24, 9.4, 2.4, "#720000");
-      x.fillStyle = hair;
+      x.fillStyle = paint;
       x.beginPath();
       x.moveTo(21.4, 10);
       x.quadraticCurveTo(19.6, 26, 24, 36);
@@ -1122,14 +1140,137 @@ function hairFront(x, look, front) {
   if (H === "braids" && !front) {
     for (const bx of [20, 28]) for (let yy = 22; yy <= 44; yy += 4.4) dot(x, bx, yy, 2.6, shade(hair, (yy / 4.4) % 2 ? -0.12 : 0));
   }
-  // shine
-  if (front) {
-    x.strokeStyle = "rgba(255,255,255,0.22)";
-    x.lineWidth = 1.4;
+  hairTexture(x, look, front, hair);
+  hairShine(x, front);
+}
+
+function hairPaint(x, hex, y0 = 0, y1 = 40) {
+  const g = x.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, shade(hex, 0.22));
+  g.addColorStop(0.28, hex);
+  g.addColorStop(1, shade(hex, -0.3));
+  return g;
+}
+
+// A soft sheen across the crown, like light from above.
+function hairShine(x, front) {
+  x.save();
+  x.lineCap = "round";
+  x.strokeStyle = "rgba(255,255,255,0.14)";
+  x.lineWidth = 2.6;
+  x.beginPath();
+  x.arc(24, front ? 15 : 16, 8.6, Math.PI * 1.18, Math.PI * 1.55);
+  x.stroke();
+  x.strokeStyle = "rgba(255,255,255,0.3)";
+  x.lineWidth = 0.8;
+  x.beginPath();
+  x.arc(24, front ? 15 : 16, 8.6, Math.PI * 1.24, Math.PI * 1.45);
+  x.stroke();
+  x.restore();
+}
+
+// Strands, curls and stubble drawn over the hair shapes.
+function hairTexture(x, look, front, hair) {
+  const H = look.hair;
+  const dk = shade(hair, -0.38);
+  const lt = shade(hair, 0.32);
+  x.save();
+  x.lineCap = "round";
+  const curve = (pts, color, w, alpha) => {
+    x.globalAlpha = alpha;
+    x.strokeStyle = color;
+    x.lineWidth = w;
     x.beginPath();
-    x.arc(24, 15, 9, Math.PI * 1.2, Math.PI * 1.45);
+    x.moveTo(pts[0], pts[1]);
+    x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
+    x.stroke();
+  };
+  const capStrands = ["short", "long", "wavy", "bun", "ponytail", "braids", "quiff"].includes(H);
+  if (capStrands) {
+    if (front) {
+      for (const i of [-2, -1, 0, 1, 2]) {
+        curve([24 + i * 2.6, 10.6 + Math.abs(i) * 0.6, 24 + i * 2.2, 7.4, 24 + i * 3, 5.2 + Math.abs(i) * 0.9], dk, 0.6, 0.5);
+        if (i < 2) curve([25.3 + i * 2.6, 10.4 + Math.abs(i) * 0.5, 25 + i * 2.2, 7.6, 25.6 + i * 3, 5.6 + Math.abs(i) * 0.8], lt, 0.45, 0.45);
+      }
+    } else {
+      for (const i of [-3, -2, -1, 0, 1, 2, 3]) {
+        curve([24 + i * 1.2, 6, 24 + i * 3.2, 13, 24 + i * 3.4, 22 - Math.abs(i) * 0.9], dk, 0.6, 0.45);
+        if (i % 2 === 0) curve([24.8 + i * 1.2, 6.4, 24.8 + i * 3.1, 12, 25 + i * 3.2, 19], lt, 0.45, 0.4);
+      }
+    }
+  }
+  if (H === "quiff" && front) {
+    curve([17, 8.6, 21, 1.6, 29.6, 3.6], dk, 0.6, 0.55);
+    curve([19, 8.8, 23, 3, 28, 4.4], lt, 0.5, 0.55);
+  }
+  if (H === "long" || H === "wavy") {
+    const wav = H === "wavy" ? 1.6 : 0.2;
+    if (front) {
+      for (const sx of [-1, 1]) {
+        curve([24 + sx * 10.6, 15, 24 + sx * (11.6 + wav), 25, 24 + sx * 10.2, 33.6], dk, 0.6, 0.5);
+        curve([24 + sx * 9, 15.6, 24 + sx * (9.4 - wav), 24, 24 + sx * 9.6, 31], lt, 0.5, 0.45);
+      }
+    } else {
+      for (let px = 15.5; px <= 32.5; px += 2.8) {
+        curve([px, 18, px + (H === "wavy" ? 1.4 : 0.2) * (px < 24 ? -1 : 1), 28, px + (px - 24) * 0.12, 37.6], dk, 0.6, 0.45);
+      }
+      for (let px = 17; px <= 31; px += 4.2) curve([px, 19, px, 27, px + (px - 24) * 0.1, 35], lt, 0.5, 0.4);
+    }
+  }
+  if (H === "ponytail" && !front) {
+    for (const o of [-1.4, 0, 1.4]) curve([24 + o, 11, 24 + o * 1.6, 24, 24 + o * 0.4, 34.6], o === 0 ? lt : dk, 0.55, 0.5);
+  }
+  if (H === "bun") {
+    x.globalAlpha = 0.55;
+    x.strokeStyle = dk;
+    x.lineWidth = 0.6;
+    x.beginPath();
+    x.arc(24, 3.4, 3.4, 0.4, Math.PI * 1.6);
+    x.stroke();
+    x.beginPath();
+    x.arc(24.4, 3.6, 1.6, Math.PI * 0.8, Math.PI * 2.2);
     x.stroke();
   }
+  if (H === "curly" || H === "afro") {
+    const pts = H === "afro"
+      ? (front ? [[12, 6], [17, 2], [24, 0.4], [31, 2], [36, 6], [10, 12], [38, 12], [9.6, 18], [38.4, 18]] : [[14, 5], [20, 1.6], [28, 1.6], [34, 5], [11, 12], [37, 12], [16, 10], [24, 6], [32, 10], [18, 18], [30, 18], [24, 14], [12, 20], [36, 20], [24, 22]])
+      : (front ? [[14.6, 8.4], [19.6, 4.6], [25.6, 3.8], [31.6, 7], [35, 12.8], [13, 13.4]] : [[15, 19], [33, 19], [19, 22.5], [29, 22.5], [24, 23.4], [19.6, 4.6], [25.6, 3.8]]);
+    x.lineWidth = 0.6;
+    for (const [cx, cy] of pts) {
+      x.globalAlpha = 0.6;
+      x.strokeStyle = dk;
+      x.beginPath();
+      x.arc(cx, cy + 0.4, 2.2, Math.PI * 0.1, Math.PI * 1.2);
+      x.stroke();
+      x.globalAlpha = 0.5;
+      x.strokeStyle = lt;
+      x.beginPath();
+      x.arc(cx - 0.4, cy - 0.6, 1.4, Math.PI * 1.1, Math.PI * 1.8);
+      x.stroke();
+    }
+  }
+  if (H === "buzz") {
+    x.globalAlpha = 0.5;
+    x.fillStyle = dk;
+    for (let i = 0; i < 46; i++) {
+      const a = Math.PI * (1.08 + (i % 23) * 0.037);
+      const r = 8.6 + (i < 23 ? 0 : 1.6);
+      x.fillRect(24 + Math.cos(a) * r, (front ? 16 : 16.4) + Math.sin(a) * r, 0.5, 0.5);
+    }
+  }
+  if (H === "braids") {
+    x.globalAlpha = 0.55;
+    x.strokeStyle = dk;
+    x.lineWidth = 0.5;
+    const beads = front ? [13.2, 34.8].flatMap((bx) => [20, 24.4, 28.8, 33.2, 37.6, 42].map((yy) => [bx + (bx < 24 ? 0.6 : -0.6) * ((yy - 20) / 10), yy])) : [20, 28].flatMap((bx) => [22, 26.4, 30.8, 35.2, 39.6, 44].map((yy) => [bx, yy]));
+    for (const [bx, by] of beads) {
+      x.beginPath();
+      x.moveTo(bx - 1.6, by - 1);
+      x.quadraticCurveTo(bx, by + 0.6, bx + 1.6, by - 1);
+      x.stroke();
+    }
+  }
+  x.restore();
 }
 
 // "The flow" (swept back, over the ears, flicks at the nape) and "curtain"
@@ -1137,7 +1278,7 @@ function hairFront(x, look, front) {
 function hairFlowCurtain(x, look, front, hair) {
   const H = look.hair;
   const dark = shade(hair, -0.28);
-  x.fillStyle = hair;
+  x.fillStyle = hairPaint(x, hair);
   if (!front) {
     x.beginPath();
     x.arc(24, 15.6, 11.8, Math.PI * 0.9, Math.PI * 2.1);
@@ -1180,7 +1321,7 @@ function hairFlowCurtain(x, look, front, hair) {
     x.beginPath();
     x.moveTo(H === "flow" ? ex : ex - s * 0.4, H === "flow" ? 12 : 14);
     if (H === "flow") {
-      x.quadraticCurveTo(ex - s * 0.4, 19, ex + s * 1.2, 22.6);
+      x.quadraticCurveTo(ex - s * 0.6, 19, ex + s * 0.5, 22.6);
       x.quadraticCurveTo(ex - s * 2.2, 21.6, ex - s * 3.2, 18);
       x.quadraticCurveTo(ex - s * 3.8, 14, ex - s * 3.6, 12);
     } else {
@@ -1226,11 +1367,7 @@ function hairFlowCurtain(x, look, front, hair) {
       x.stroke();
     }
   }
-  x.strokeStyle = "rgba(255,255,255,0.22)";
-  x.lineWidth = 1.4;
-  x.beginPath();
-  x.arc(24, 15, 9.4, Math.PI * 1.2, Math.PI * 1.42);
-  x.stroke();
+  hairShine(x, true);
 }
 
 // ---- headwear and glasses -------------------------------------------------
