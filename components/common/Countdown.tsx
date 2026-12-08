@@ -44,15 +44,20 @@ export function Countdown({ start, end, labels, tone = "light" }: { start: strin
   return (
     <div role="timer" aria-label={labels.label} className="w-full">
       <p className={ink ? "text-sm text-[#0C0C0C]/60 mb-2" : "text-sm text-[#F7E5D0]/65 mb-2"}>{labels.label}</p>
-      <div className={`flex flex-wrap items-end gap-y-2 divide-x ${ink ? "divide-[#0C0C0C]/20" : "divide-[#F7E5D0]/20"}`}>
+      {/* One row on every width: the timer is a size container and the
+          digits scale with its width (cqi), so nothing wraps or gets cut. */}
+      <div className={`@container grid grid-cols-[1.5fr_1fr_1fr_1fr] items-end divide-x ${ink ? "divide-[#0C0C0C]/20" : "divide-[#F7E5D0]/20"}`}>
         {units.map(({ label, value }, i) => {
           const shown = value === null ? "--" : i === 0 ? String(value) : String(value).padStart(2, "0");
           return (
-            <div key={i} className={`flex items-baseline gap-1 px-2.5 sm:px-3 lg:px-4 first:pl-0 ${ink ? "text-[#0C0C0C]" : "text-[#FBFAF4]"}`}>
-              <span key={shown} className={`tick font-serif-title leading-none tabular-nums ${i === 0 ? "text-[2.6rem] sm:text-6xl" : "text-2xl sm:text-3xl"}`}>
+            <div key={i} className={`min-w-0 flex flex-col px-[2.5cqi] first:pl-0 last:pr-0 ${ink ? "text-[#0C0C0C]" : "text-[#FBFAF4]"}`}>
+              <span
+                key={shown}
+                className={`tick font-serif-title leading-none tabular-nums whitespace-nowrap ${i === 0 ? "text-[clamp(2rem,15cqi,3.75rem)]" : "text-[clamp(1.25rem,9cqi,1.875rem)]"}`}
+              >
                 {shown}
               </span>
-              <span className={`text-[11px] sm:text-xs lg:text-sm ${ink ? "text-[#0C0C0C]/55" : "text-[#F7E5D0]/60"}`}>{label}</span>
+              <span className={`mt-1 truncate text-[clamp(10px,3.6cqi,0.875rem)] ${ink ? "text-[#0C0C0C]/55" : "text-[#F7E5D0]/60"}`}>{label}</span>
             </div>
           );
         })}
