@@ -1,9 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)app-mobile' ':(exclude).github'",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)app-mobile' ':(exclude)pr-site' ':(exclude).github'",
   "git": {
     "deploymentEnabled": {
-      "claude/project-thread-r7fklk": true,
       "claude/**": false
     }
   }
