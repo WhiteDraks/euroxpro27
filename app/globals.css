@@ -949,3 +949,13 @@ html.lenis, html.lenis body { height: auto; }
   inset: 0;
   background: radial-gradient(90% 120% at 100% 100%, rgba(42, 169, 179, 0.38) 0%, rgba(31, 111, 122, 0.2) 35%, transparent 65%);
 }
+
+/* Merch 3D store: product panel slides in */
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.panel-in { animation: panel-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .panel-in { animation: none; }
+}
