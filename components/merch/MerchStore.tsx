@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Check, Trash2, Send, X, Minus, Plus, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MerchMockup } from "@/components/merch/MerchMockup";
@@ -10,6 +11,12 @@ import { formatPrice, cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/config";
 
 const MAX_QTY = 10;
+
+// The 3D store loads only in the browser (WebGL), after the page shows.
+const MerchShowroom = dynamic(() => import("@/components/merch/MerchShowroom"), {
+  ssr: false,
+  loading: () => <div className="h-[calc(100svh-64px)] min-h-[540px] lg:h-[min(100svh,980px)] lg:min-h-[640px] bg-[#2a1f1a]" />,
+});
 
 type Status =
   | { kind: "idle" }
@@ -147,20 +154,24 @@ export function MerchStore({
     setQuantity(1);
   };
 
-  const addToCart = () => {
-    if (!active) return;
+  const addItem = (p: Product, size: ProductSize | undefined, color: ProductColor | undefined, qty: number) => {
     setCart((prev) => {
       const i = prev.findIndex(
-        (x) => x.product.id === active.id && x.selectedSize === selectedSize && x.selectedColor?.name === selectedColor?.name
+        (x) => x.product.id === p.id && x.selectedSize === size && x.selectedColor?.name === color?.name
       );
       if (i > -1) {
         const next = [...prev];
-        next[i] = { ...next[i], quantity: Math.min(MAX_QTY, next[i].quantity + quantity) };
+        next[i] = { ...next[i], quantity: Math.min(MAX_QTY, next[i].quantity + qty) };
         return next;
       }
-      return [...prev, { product: active, quantity, selectedSize, selectedColor }];
+      return [...prev, { product: p, quantity: qty, selectedSize: size, selectedColor: color }];
     });
     if (status.kind === "done") setStatus({ kind: "idle" });
+  };
+
+  const addToCart = () => {
+    if (!active) return;
+    addItem(active, selectedSize, selectedColor, quantity);
     setActive(null);
     // On phones the list sits under the products: bring it into view.
     if (window.matchMedia("(max-width: 1023px)").matches) {
@@ -239,8 +250,11 @@ export function MerchStore({
   const labelCls = "block text-sm font-medium text-[#FBFAF4] mb-1.5";
 
   return (
-    <div className="pt-10 sm:pt-14 pb-20 sm:pb-28 bg-black">
+    <>
+    <MerchShowroom products={catalogue} count={count} onAdd={addItem} />
+    <div id="all-items" className="pt-12 sm:pt-16 pb-20 sm:pb-28 bg-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="font-serif-title text-4xl sm:text-5xl text-[#FBFAF4] mb-6">The whole collection</h2>
         <div className="mb-10 rounded-[20px] bg-[#1C1A1A] border border-white/10 px-5 py-4 max-w-3xl text-base text-[#D4C4B3]">
           <p>
             <strong className="font-semibold text-[#FBFAF4]">Pre-order, no payment.</strong> Pick what you want and send
@@ -534,5 +548,6 @@ export function MerchStore({
         )}
       </div>
     </div>
+    </>
   );
 }
