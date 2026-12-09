@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { MerchBand, MerchNudge } from "@/components/merch/MerchPromo";
 import { MotionLayer } from "@/components/common/MotionLayer";
 import { OfflineSupport } from "@/components/common/OfflineSupport";
 import { siteConfig } from "@/lib/config";
@@ -70,7 +71,9 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col antialiased">
         <Navbar />
         <main className="flex-1">{children}</main>
+        <MerchBand />
         <Footer />
+        <MerchNudge />
         <OfflineSupport />
         <MotionLayer />
         <Analytics />

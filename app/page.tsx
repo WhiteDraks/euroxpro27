@@ -11,6 +11,8 @@ import { PenCircle, PenUnderline } from "@/components/brand/Marks";
 import { TearablePass } from "@/components/home/TearablePass";
 import { TileHero } from "@/components/brand/TileHero";
 import { CoffeeFortune } from "@/components/home/CoffeeFortune";
+import { MerchMockup, type MockupKind } from "@/components/merch/MerchMockup";
+import { products } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: {
@@ -25,6 +27,17 @@ const tilts = ["-rotate-[4deg]", "rotate-[3deg] lg:mt-16", "-rotate-[2deg] lg:mt
 
 // Luggage tags swing a little, each its own way.
 const tagTilts = ["-rotate-[3deg]", "rotate-[2deg] mt-6", "rotate-[1.5deg]", "-rotate-[2deg] mt-6", "-rotate-[1deg]", "rotate-[3deg] mt-6"];
+
+// Three pieces shown on the home merch shelf (prices from the catalogue).
+const pick = (id: string) => products.find((p) => p.id === id);
+const merchPicks = [
+  { id: "hoodie-navy", kind: "hoodie", color: "#720000", name: "Hoodie" },
+  { id: "tshirt-white", kind: "tee", color: "#0C0C0C", name: "Tee" },
+  { id: "tote-bag", kind: "tote", color: "#F2DCC2", name: "Tote" },
+].flatMap((m) => {
+  const p = pick(m.id);
+  return p ? [{ ...m, kind: m.kind as MockupKind, price: p.price }] : [];
+});
 
 const dayMonth = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -175,12 +188,55 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {/* ── 5. COFFEE FORTUNE: stir the cup, turn it over, read the grounds ── */}
+      {/* ── 5. MERCH: three pieces on a cream shelf, one button to the store ── */}
+      <section className="paper mt-10 sm:mt-16 border-y-2 border-[#0C0C0C] overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-x-10 gap-y-10 items-center">
+          <div className="reveal lg:col-span-5">
+            <h2 className="text-[clamp(3rem,10vw,6rem)] leading-[0.88] tracking-[-0.03em] text-[#0C0C0C]">
+              Wear the{" "}
+              <span className="relative inline-block whitespace-nowrap">
+                congress
+                <PenUnderline className="absolute left-0 -bottom-2 w-full h-4 text-[#720000]" />
+              </span>
+            </h2>
+            <p className="mt-6 text-lg text-[#0C0C0C]/75 max-w-sm leading-relaxed">
+              Hoodies, tees and totes in bordeaux and cream. Pre-order now, pay when you pick them up in Antalya.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <Link
+                href="/merch"
+                className="inline-flex items-center rounded-full bg-[#720000] text-[#FBFAF4] font-semibold text-[17px] px-7 h-[54px] border-2 border-[#0C0C0C] shadow-[4px_4px_0_#0C0C0C] hover:bg-[#8a0f0f] transition-colors"
+              >
+                Shop merch
+              </Link>
+              <Link href="/merch#all-items" className="pen-hover relative font-semibold text-[17px] text-[#0C0C0C] py-2">
+                See all pieces
+                <PenUnderline className="absolute left-0 -bottom-0.5 w-full h-3 text-[#720000]" />
+              </Link>
+            </div>
+          </div>
+          <ul className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-6">
+            {merchPicks.map((m, i) => (
+              <li key={m.kind} className={`reveal tilt ${tilts[i % tilts.length]}`}>
+                <Link href="/merch" className="group block rounded-[18px] bg-[#FBFAF4] border-2 border-[#0C0C0C] p-2 sm:p-4">
+                  <MerchMockup kind={m.kind} color={m.color} label={m.name} className="w-full h-auto transition-transform duration-300 group-hover:scale-105" />
+                  <span className="mt-1 flex items-baseline justify-between gap-2 text-[#0C0C0C]">
+                    <span className="font-serif-title text-base sm:text-xl leading-tight">{m.name}</span>
+                    <span className="text-[13px] sm:text-[15px] font-semibold text-[#720000]">€{m.price}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── 6. COFFEE FORTUNE: stir the cup, turn it over, read the grounds ── */}
       <div className="mt-10 sm:mt-16">
         <CoffeeFortune />
       </div>
 
-      {/* ── 6. NEWS: a plain dated list ── */}
+      {/* ── 7. NEWS: a plain dated list ── */}
       {latest.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28 grid lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="reveal lg:col-span-4">
