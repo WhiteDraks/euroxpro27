@@ -63,10 +63,6 @@ const nextConfig: NextConfig = {
     // Old address from an earlier draft; keep it working for shared links.
     return [{ source: "/explore-istanbul", destination: "/explore-antalya", permanent: true }];
   },
-  async rewrites() {
-    // PR / partner booklet: a self-contained page in public/pr, served at /pr.
-    return [{ source: "/pr", destination: "/pr/index.html" }];
-  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
