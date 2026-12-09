@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X, ShoppingBag, Check, Move3d } from "lucide-react";
 import type { Product, ProductColor, ProductSize } from "@/lib/types";
 import { formatPrice, cn } from "@/lib/utils";
 import type { ShowroomEngine, ShowroomInstance } from "./showroom3d";
+import { PRODUCT_ZONE } from "./showroom3d-zones";
 
 // ============================================================
 // The walk-in 3D store at the top of /merch. The scene lives in
@@ -18,6 +19,17 @@ import type { ShowroomEngine, ShowroomInstance } from "./showroom3d";
 const ZONE_LABELS = ["Whole store", "Hoodies & tees", "Caps & journals", "Bags & keepsakes"];
 
 type Focus = { key: string; product: Product; color?: ProductColor };
+
+const SHORT: Record<string, string> = {
+  "hoodie-navy": "Hoodie",
+  "tshirt-white": "Tee",
+  "cap-navy": "Cap",
+  notebook: "Journal",
+  "tote-bag": "Tote",
+  "pin-set": "Pin set",
+  "sticker-pack": "Stickers",
+  keychain: "Keychain",
+};
 
 export default function MerchShowroom({
   products,
@@ -44,17 +56,47 @@ export default function MerchShowroom({
   // The full catalogue is used for the scene (built once); items an
   // organizer switched off are hidden with setAvailable.
   const productsRef = useRef(products);
-  productsRef.current = products;
-  const instances = useMemo<ShowroomInstance[]>(() => {
+  useEffect(() => {
+    productsRef.current = products;
+  }, [products]);
+  const [instances] = useState<ShowroomInstance[]>(() => {
     const out: ShowroomInstance[] = [];
-    for (const p of productsRef.current) {
+    for (const p of products) {
       if (p.colors?.length) for (const c of p.colors) out.push({ key: `${p.id}:${c.name}`, productId: p.id, colorName: c.name, colorHex: c.hex });
       else out.push({ key: p.id, productId: p.id });
     }
     return out;
-  }, []);
+  });
 
+  // for event handlers (always the newest list) and for drawing
   const productById = (id: string) => productsRef.current.find((p) => p.id === id);
+  const productOf = (id: string) => products.find((p) => p.id === id);
+
+  /** Opens one shelf item; walks to its corner first if it is elsewhere. */
+  const openItem = (inst: ShowroomInstance) => {
+    const p = productById(inst.productId);
+    const engine = engineRef.current;
+    if (!p || !engine) return;
+    const color = p.colors?.find((c) => c.name === inst.colorName) ?? p.colors?.[0];
+    setFocus({ key: inst.key, product: p, color });
+    setSize(p.sizes?.length ? (p.sizes.includes("M") ? "M" : p.sizes[0]) : undefined);
+    setAdded(null);
+    setHint(false);
+    setHover(null);
+    const z = PRODUCT_ZONE[inst.productId];
+    if (z !== undefined && zone !== 0 && zone !== z) engine.goZone(z);
+    engine.focus(inst.key);
+  };
+
+  const openItemRef = useRef(openItem);
+  useEffect(() => {
+    openItemRef.current = openItem;
+  });
+
+  function close() {
+    engineRef.current?.unfocus();
+    setFocus(null);
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -83,14 +125,7 @@ export default function MerchShowroom({
           {
             onPick: (key) => {
               const inst = instances.find((i) => i.key === key);
-              const p = inst && productById(inst.productId);
-              if (!inst || !p) return;
-              const color = p.colors?.find((c) => c.name === inst.colorName) ?? p.colors?.[0];
-              setFocus({ key, product: p, color });
-              setSize(p.sizes?.length ? (p.sizes.includes("M") ? "M" : p.sizes[0]) : undefined);
-              setAdded(null);
-              setHint(false);
-              engine?.focus(key);
+              if (inst) openItemRef.current(inst);
             },
             onHover: (key, x, y) => {
               if (!key) return setHover(null);
@@ -148,11 +183,6 @@ export default function MerchShowroom({
     return () => ro.disconnect();
   }, [focus, status]);
 
-  function close() {
-    engineRef.current?.unfocus();
-    setFocus(null);
-  }
-
   useEffect(() => {
     if (!focus) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -181,6 +211,16 @@ export default function MerchShowroom({
   };
 
   const failed = status === "failed";
+  const onShelf = instances.filter((i) => products.some((p) => p.id === i.productId));
+  const inCorner = zone === 0 ? onShelf : onShelf.filter((i) => PRODUCT_ZONE[i.productId] === zone);
+  // prev/next in the panel walks through the focused item's corner
+  const focusZone = focus ? PRODUCT_ZONE[instances.find((i) => i.key === focus.key)?.productId ?? ""] : undefined;
+  const siblings = focus ? onShelf.filter((i) => PRODUCT_ZONE[i.productId] === focusZone) : [];
+  const step = (d: number) => {
+    if (!focus || siblings.length < 2) return;
+    const i = siblings.findIndex((x) => x.key === focus.key);
+    openItem(siblings[(i + d + siblings.length) % siblings.length]);
+  };
 
   return (
     <section
@@ -194,7 +234,7 @@ export default function MerchShowroom({
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className={cn("block w-full h-full transition-opacity duration-700 touch-pan-y", status === "ready" ? "opacity-100" : "opacity-0")}
+          className={cn("block w-full h-full transition-opacity duration-700 touch-pan-y cursor-grab", status === "ready" ? "opacity-100" : "opacity-0")}
           style={focus ? { touchAction: "none" } : undefined}
         />
       </div>
@@ -265,10 +305,39 @@ export default function MerchShowroom({
         >
           {hint && (
             <p className="inline-flex items-center gap-2 text-sm text-[#F7E5D0]/85">
-              <Move3d size={16} /> <span className="sm:hidden">Swipe to move, tap a product</span>
-              <span className="hidden sm:inline">Tap a product to look closer</span>
+              <Move3d size={16} /> <span className="sm:hidden">Drag to walk, tap a product</span>
+              <span className="hidden sm:inline">Drag to walk around, click a product to look closer</span>
             </p>
           )}
+          {/* what is in this corner, as big tap targets (phones) */}
+          <div
+            data-lenis-prevent
+            className="md:hidden w-[calc(100%+2rem)] -mx-4 px-4 flex gap-2 overflow-x-auto snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Products here"
+          >
+            {inCorner.map((i) => {
+              const p = productOf(i.productId);
+              if (!p) return null;
+              const hex = p.colors?.find((c) => c.name === i.colorName)?.hex;
+              return (
+                <button
+                  key={i.key}
+                  type="button"
+                  onClick={() => openItem(i)}
+                  className="snap-start shrink-0 inline-flex items-center gap-2 min-h-11 pl-2.5 pr-3.5 rounded-full bg-[#0C0C0C]/75 border border-white/15 text-sm whitespace-nowrap active:bg-[#720000]"
+                >
+                  <span
+                    className="w-5 h-5 rounded-full border border-white/40 shrink-0"
+                    style={{ background: hex ?? "linear-gradient(135deg,#d4ae5f,#720000)" }}
+                    aria-hidden="true"
+                  />
+                  {i.colorName ? `${i.colorName} ` : ""}
+                  {SHORT[i.productId] ?? p.name}
+                  <span className="text-[#BCAF9F] tabular-nums">{formatPrice(p.price).replace(".00", "")}</span>
+                </button>
+              );
+            })}
+          </div>
           <div className="flex items-center gap-2 rounded-full bg-[#0C0C0C]/75 border border-white/10 p-1.5 max-w-full">
             <button type="button" onClick={() => goZone(zone - 1)} aria-label="Previous corner" className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10">
               <ChevronLeft size={20} />
@@ -305,20 +374,11 @@ export default function MerchShowroom({
       {status === "ready" && (
         <ul className="sr-only">
           {instances.map((i) => {
-            const p = productById(i.productId);
+            const p = productOf(i.productId);
             if (!p || !products.some((x) => x.id === p.id)) return null;
             return (
               <li key={i.key}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const color = p.colors?.find((c) => c.name === i.colorName) ?? p.colors?.[0];
-                    setFocus({ key: i.key, product: p, color });
-                    setSize(p.sizes?.length ? (p.sizes.includes("M") ? "M" : p.sizes[0]) : undefined);
-                    setAdded(null);
-                    engineRef.current?.focus(i.key);
-                  }}
-                >
+                <button type="button" onClick={() => openItem(i)}>
                   View {i.colorName ? `${i.colorName} ` : ""}
                   {p.name}
                 </button>
@@ -348,8 +408,20 @@ export default function MerchShowroom({
           >
             <X size={20} />
           </button>
-          <p className="text-xs text-[#E8938C] pr-10">Sample design · drag to turn it</p>
-          <h2 className="font-serif-title text-2xl min-[900px]:text-[1.9rem] leading-tight mt-1 pr-10">{live.name.replace(/^EUROXPRO'27\s*/i, "")}</h2>
+          {siblings.length > 1 && (
+            <div className="absolute top-3 right-14 flex">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous product" className="w-11 h-11 rounded-full flex items-center justify-center text-[#F7E5D0] hover:bg-white/10">
+                <ChevronLeft size={20} />
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next product" className="w-11 h-11 rounded-full flex items-center justify-center text-[#F7E5D0] hover:bg-white/10">
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          )}
+          <p className="text-xs text-[#E8938C] pr-36">
+            {siblings.length > 1 ? `${siblings.findIndex((x) => x.key === focus.key) + 1} of ${siblings.length} · ` : ""}drag to turn it
+          </p>
+          <h2 className="font-serif-title text-2xl min-[900px]:text-[1.9rem] leading-tight mt-1">{live.name.replace(/^EUROXPRO'27\s*/i, "")}</h2>
           <p className="text-xl font-semibold tabular-nums mt-1.5">{formatPrice(live.price)}</p>
           <p className="text-sm text-[#BCAF9F] mt-1 line-clamp-2">{live.description}</p>
 
