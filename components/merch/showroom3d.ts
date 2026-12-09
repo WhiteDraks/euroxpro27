@@ -1029,7 +1029,10 @@ export async function createShowroom(
   ];
   let zone = 0;
   const camLook = new THREE.Vector3();
-  const camState = { px: 0, py: 0, pz: 0, lx: 0, ly: 0, lz: 0 };
+  // The camera rides a path through the corners: 0 = whole store,
+  // 1..3 = the corners from left to right. Dragging moves along it.
+  const path = { u: 0 };
+  const LAST = zoneDefs.length - 1;
   let width = 1;
   let height = 1;
 
@@ -1043,32 +1046,50 @@ export async function createShowroom(
     const dist = Math.max(w / 2 / Math.tan(hfov / 2), aspect < 1 ? 0 : z.h / 2 / Math.tan(THREE.MathUtils.degToRad(vfov) / 2));
     return { vfov, pos: z.look.clone().addScaledVector(z.dir, dist), look: z.look.clone() };
   }
+  const tmpA = new THREE.Vector3();
   function applyCam() {
-    camera.position.set(camState.px, camState.py, camState.pz);
-    camLook.set(camState.lx, camState.ly, camState.lz);
+    const u = THREE.MathUtils.clamp(path.u, 0, LAST);
+    const i = Math.min(Math.floor(u), LAST - 1);
+    const f = u - i;
+    const a = zoneCamera(i);
+    const b = zoneCamera(i + 1);
+    // overshoot past the ends (rubber band) keeps moving the same way
+    const over = path.u - u;
+    camera.position.lerpVectors(a.pos, b.pos, f);
+    camLook.lerpVectors(a.look, b.look, f);
+    if (over) {
+      const end = over < 0 ? zoneCamera(0) : zoneCamera(LAST);
+      const prev = over < 0 ? zoneCamera(1) : zoneCamera(LAST - 1);
+      tmpA.subVectors(end.pos, prev.pos).multiplyScalar(Math.abs(over));
+      camera.position.add(tmpA);
+      camLook.add(tmpA);
+    }
+    const fov = a.vfov + (b.vfov - a.vfov) * f;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
     camera.position.x += smoothParallax.x * 0.12;
     camera.position.y += smoothParallax.y * 0.06;
     camera.lookAt(camLook);
   }
-  function snapZone(i: number) {
-    const c = zoneCamera(i);
-    camera.fov = c.vfov;
-    camera.updateProjectionMatrix();
-    Object.assign(camState, { px: c.pos.x, py: c.pos.y, pz: c.pos.z, lx: c.look.x, ly: c.look.y, lz: c.look.z });
-  }
   const dur = (d: number) => (opts.reducedMotion ? 0.001 : d);
   let camTween: gsap.core.Tween | null = null;
-  function goZone(i: number) {
-    zone = (i + zoneDefs.length) % zoneDefs.length;
-    cb.onZone(zone);
-    const c = zoneCamera(zone);
-    camera.fov = c.vfov;
-    camera.updateProjectionMatrix();
+  function setZone(i: number) {
+    if (i !== zone) {
+      zone = i;
+      cb.onZone(zone);
+    }
+  }
+  function goZone(i: number, speed = 1) {
+    const target = (i + zoneDefs.length) % zoneDefs.length;
+    setZone(target);
     camTween?.kill();
-    camTween = gsap.to(camState, {
-      px: c.pos.x, py: c.pos.y, pz: c.pos.z, lx: c.look.x, ly: c.look.y, lz: c.look.z,
-      duration: dur(1.5),
-      ease: "power3.inOut",
+    const dist = Math.abs(target - path.u);
+    camTween = gsap.to(path, {
+      u: target,
+      duration: dur(Math.min(1.6, 0.55 + dist * 0.45) * speed),
+      ease: "power3.out",
     });
   }
 
@@ -1175,13 +1196,32 @@ export async function createShowroom(
   let down: { x: number; y: number; t: number; id: number } | null = null;
   let lastX = 0;
   let lastY = 0;
+  let walk: { startU: number; walking: boolean; lastX: number; lastT: number; v: number } | null = null;
 
   function pick(clientX: number, clientY: number): string | null {
     const r = canvas.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObjects(pickables.filter((p) => p.visible && p.parent === scene), true)[0];
-    return (hit?.object.userData.key as string) ?? null;
+    if (hit) return hit.object.userData.key as string;
+    // fingers are wide: take the nearest product within a thumb's reach
+    const reach = opts.mobile ? 44 : 0;
+    if (!reach) return null;
+    let best: string | null = null;
+    let bestD = reach;
+    const px = clientX - r.left;
+    const py = clientY - r.top;
+    for (const it of items) {
+      if (!it.obj.visible || it.obj.parent !== scene) continue;
+      const v = it.center.clone().applyMatrix4(it.obj.matrixWorld).project(camera);
+      if (v.z > 1) continue;
+      const d = Math.hypot(((v.x + 1) / 2) * width - px, ((1 - v.y) / 2) * height - py);
+      if (d < bestD) {
+        bestD = d;
+        best = it.inst.key;
+      }
+    }
+    return best;
   }
   function screenOf(it: Item) {
     const v = it.top.clone().applyMatrix4(it.obj.matrixWorld).project(camera);
@@ -1200,7 +1240,39 @@ export async function createShowroom(
       lastY = e.clientY;
       return;
     }
-    if (focused || e.pointerType !== "mouse") return;
+    if (walk && down && !focused) {
+      const dx = e.clientX - down.x;
+      const dy = e.clientY - down.y;
+      if (!walk.walking && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        walk.walking = true;
+        camTween?.kill();
+        walk.startU = path.u;
+        walk.lastX = e.clientX;
+        walk.lastT = performance.now();
+        canvas.style.cursor = "grabbing";
+        if (hoverKey) {
+          hoverKey = null;
+          cb.onHover(null, 0, 0);
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+      }
+      if (walk.walking) {
+        // a full swipe across the screen walks about 1.6 corners
+        let u = walk.startU - dx / (width * 0.6);
+        if (u < 0) u = -Math.min(0.25, -u * 0.35);
+        if (u > LAST) u = LAST + Math.min(0.25, (u - LAST) * 0.35);
+        path.u = u;
+        const now = performance.now();
+        const dt = Math.max(1, now - walk.lastT);
+        const inst = (-(e.clientX - walk.lastX) / (width * 0.6)) / (dt / 1000);
+        walk.v = walk.v * 0.6 + inst * 0.4;
+        walk.lastX = e.clientX;
+        walk.lastT = now;
+        setZone(Math.round(THREE.MathUtils.clamp(u, 0, LAST)));
+        return;
+      }
+    }
+    if (focused || e.pointerType !== "mouse" || walk?.walking) return;
     const k = pick(e.clientX, e.clientY);
     if (k !== hoverKey) {
       hoverKey = k;
@@ -1219,6 +1291,8 @@ export async function createShowroom(
     if (focused) {
       dragging = true;
       canvas.setPointerCapture(e.pointerId);
+    } else {
+      walk = { startU: path.u, walking: false, lastX: e.clientX, lastT: performance.now(), v: 0 };
     }
   };
   const onUp = (e: PointerEvent) => {
@@ -1240,12 +1314,23 @@ export async function createShowroom(
       }
       return;
     }
-    if (moved < 8) {
-      const k = pick(e.clientX, e.clientY);
-      if (k) cb.onPick(k);
+    const w = walk;
+    walk = null;
+    if (w?.walking) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
+      canvas.style.cursor = "";
+      // keep the swipe's momentum, then settle on the nearest corner
+      const v = performance.now() - w.lastT > 120 ? 0 : w.v;
+      const target = THREE.MathUtils.clamp(Math.round(path.u + THREE.MathUtils.clamp(v * 0.28, -1.2, 1.2)), 0, LAST);
+      goZone(target, 0.8);
       return;
     }
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) goZone(zone + (dx < 0 ? 1 : -1));
+    if (moved < 10) {
+      const k = pick(e.clientX, e.clientY);
+      if (k) cb.onPick(k);
+    }
+    void dx;
+    void dy;
   };
   function pickFocused(clientX: number, clientY: number) {
     if (!focused) return null;
@@ -1265,7 +1350,13 @@ export async function createShowroom(
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointerup", onUp);
-  canvas.addEventListener("pointercancel", () => { down = null; dragging = false; });
+  const onCancel = () => {
+    down = null;
+    dragging = false;
+    if (walk?.walking) goZone(Math.round(THREE.MathUtils.clamp(path.u, 0, LAST)), 0.8);
+    walk = null;
+  };
+  canvas.addEventListener("pointercancel", onCancel);
   canvas.addEventListener("pointerleave", onLeave);
 
   // --- size ---
@@ -1275,15 +1366,11 @@ export async function createShowroom(
     height = Math.max(1, parent.clientHeight);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const c = zoneCamera(zone);
-    camera.fov = c.vfov;
     camera.updateProjectionMatrix();
-    if (!camTween?.isActive()) snapZone(zone);
   }
   const ro = new ResizeObserver(resize);
   ro.observe(parent);
   resize();
-  snapZone(0);
 
   // --- loop ---
   let visible = true;
@@ -1360,6 +1447,7 @@ export async function createShowroom(
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("pointercancel", onCancel);
       for (const d of disposables) d.dispose();
       markCream?.dispose();
       markInk?.dispose();
