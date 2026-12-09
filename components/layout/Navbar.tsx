@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
 const desktopLinks: NavItem[] = [
+  { href: "/", label: "Home", icon: Home },
   { href: "/congress", label: "Congress", icon: CalendarDays },
   { href: "/explore-antalya", label: "Antalya", icon: Landmark },
   { href: "/delegate-guide", label: "Travel guide", icon: Plane },
@@ -77,7 +78,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
+                    "px-2.5 xl:px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
                     pathname === link.href ? "text-white underline decoration-[#E8938C] decoration-2 underline-offset-[6px]" : "text-[#F2DCC2]/80 hover:text-white"
                   )}
                 >
@@ -88,9 +89,21 @@ export function Navbar() {
 
             <div className="flex items-center gap-2">
               <Link
+                href="/"
+                onClick={close}
+                aria-label="Home"
+                aria-current={pathname === "/" ? "page" : undefined}
+                className={cn(
+                  "lg:hidden w-9 h-9 flex items-center justify-center rounded-full border border-[#F7E5D0]/25 transition-colors",
+                  pathname === "/" ? "text-[#E8938C]" : "text-[#F7E5D0] hover:text-white"
+                )}
+              >
+                <Home size={18} aria-hidden="true" />
+              </Link>
+              <Link
                 href="/contact"
                 onClick={close}
-                className="hidden lg:inline-flex items-center px-4 h-10 rounded-full text-sm font-medium text-[#F2DCC2]/80 hover:text-white transition-colors"
+                className="hidden lg:inline-flex items-center px-2.5 xl:px-4 h-10 rounded-full text-sm font-medium text-[#F2DCC2]/80 hover:text-white transition-colors"
               >
                 Contact
               </Link>
@@ -98,10 +111,10 @@ export function Navbar() {
                 href="/merch"
                 onClick={close}
                 aria-current={pathname === "/merch" ? "page" : undefined}
-                className="inline-flex items-center gap-2 px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#720000] text-[#FBFAF4] text-sm font-semibold border border-[#F7E5D0]/25 hover:bg-[#8a0f0f] transition-colors"
+                className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-2 px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#720000] text-[#FBFAF4] text-sm font-semibold border border-[#F7E5D0]/25 hover:bg-[#8a0f0f] transition-colors"
               >
                 <ShoppingBag size={16} aria-hidden="true" />
-                <span>Shop merch</span>
+                <span className="max-[359px]:hidden">Shop merch</span><span className="min-[360px]:hidden">Merch</span>
               </Link>
             </div>
           </div>
