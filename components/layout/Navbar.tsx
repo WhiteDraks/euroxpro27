@@ -27,18 +27,19 @@ const desktopLinks: NavItem[] = [
   { href: "/team", label: "Team", icon: Users },
 ];
 
+// Merch sits in the middle of the tab bar: we want people to find it.
 const tabs: NavItem[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/congress", label: "Congress", icon: CalendarDays },
-  { href: "/explore-antalya", label: "Antalya", icon: Landmark },
+  { href: "/merch", label: "Merch", icon: ShoppingBag },
   { href: "/delegate-guide", label: "Travel", icon: Plane },
 ];
 
 const moreLinks: NavItem[] = [
+  { href: "/explore-antalya", label: "Antalya", icon: Landmark },
   { href: "/faq", label: "Questions", icon: MessageCircleQuestion },
   { href: "/announcements", label: "News", icon: Megaphone },
   { href: "/team", label: "Team", icon: Users },
-  { href: "/merch", label: "Merch", icon: ShoppingBag },
   { href: "/contact", label: "Contact us", icon: Mail },
 ];
 
@@ -87,19 +88,20 @@ export function Navbar() {
 
             <div className="flex items-center gap-2">
               <Link
-                href="/merch"
-                className="hidden lg:flex w-10 h-10 items-center justify-center rounded-full text-[#F2DCC2]/80 hover:text-white hover:bg-white/10"
-                aria-label="Merch"
-                title="Merch"
-              >
-                <ShoppingBag size={18} />
-              </Link>
-              <Link
                 href="/contact"
                 onClick={close}
-                className="inline-flex items-center px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#F7E5D0] text-[#0C0C0C] text-sm font-semibold hover:bg-[#FBFAF4] transition-colors"
+                className="hidden lg:inline-flex items-center px-4 h-10 rounded-full text-sm font-medium text-[#F2DCC2]/80 hover:text-white transition-colors"
               >
                 Contact
+              </Link>
+              <Link
+                href="/merch"
+                onClick={close}
+                aria-current={pathname === "/merch" ? "page" : undefined}
+                className="inline-flex items-center gap-2 px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#720000] text-[#FBFAF4] text-sm font-semibold border border-[#F7E5D0]/25 hover:bg-[#8a0f0f] transition-colors"
+              >
+                <ShoppingBag size={16} aria-hidden="true" />
+                <span>Shop merch</span>
               </Link>
             </div>
           </div>
@@ -118,6 +120,7 @@ export function Navbar() {
         <ul className="grid grid-cols-5 h-[64px]">
           {tabs.map(({ href, label, icon: Icon }) => {
             const active = pathname === href && !moreOpen;
+            const shop = href === "/merch";
             return (
               <li key={href}>
                 <Link
@@ -129,8 +132,14 @@ export function Navbar() {
                     active ? "text-[#E8938C]" : "text-[#BCAF9F]"
                   )}
                 >
-                  <Icon size={24} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
-                  {label}
+                  {shop ? (
+                    <span className={cn("w-11 h-7 -my-0.5 rounded-full flex items-center justify-center", active ? "bg-[#E8938C] text-[#0C0C0C]" : "bg-[#720000] text-[#FBFAF4]")}>
+                      <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <Icon size={24} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
+                  )}
+                  <span className={cn(shop && !active && "text-[#F7E5D0]")}>{label}</span>
                 </Link>
               </li>
             );
