@@ -1,0 +1,8 @@
+# XPRO'27 PR / media and partnership booklet site
+
+Static site (no build step), deployed as its own Vercel project
+`euroxpro27sponsorship` with Root Directory `pr-site`.
+
+- `index.html`: the whole page. Content comes from `XPRO27-PR-Booklet-TR.pdf`.
+- `hero3d.js`: built from `src/hero3d.js` with `scripts/build-pr-hero.sh`.
+- Contact: euroxpro27@gmail.com plus the contact person in the booklet.
