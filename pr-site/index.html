@@ -133,6 +133,33 @@ h2.t{font-size:clamp(36px,5.2vw,72px);line-height:1.04;color:var(--bordeaux);max
 .also a{font-weight:700;color:var(--bordeaux)}
 @media(max-width:760px){.ways li{grid-template-columns:1fr;gap:8px}}
 
+/* past congresses */
+.vids{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,56px) clamp(20px,3vw,40px);margin-top:clamp(36px,5vw,64px)}
+.vid{position:relative;display:block;aspect-ratio:16/9;background:#1c1816;overflow:hidden;border-radius:4px;color:var(--cream);text-decoration:none}
+.vid img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease,opacity .3s}
+.vid.on::after,.vid.on .play{display:none}
+.vid::after{content:"";position:absolute;inset:0;background:rgba(12,12,12,.28);transition:background .3s}
+.vid .play{position:absolute;left:50%;top:50%;z-index:2;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--cream);display:grid;place-items:center;transition:transform .3s,background .3s}
+.vid .play::before{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent var(--bordeaux)}
+@media(hover:hover){.vid:hover img{transform:scale(1.04)}.vid:hover::after{background:rgba(12,12,12,.1)}.vid:hover .play{transform:scale(1.08);background:#fff}}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3}
+.vcap{margin-top:14px}
+.vcap b{display:block;font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(22px,2.4vw,30px);line-height:1.15;color:var(--cream)}
+.vcap span{display:block;margin-top:4px;font-size:15px;color:#b3a698}
+.more{margin-top:clamp(28px,4vw,44px);font-size:17px;color:var(--cream)}
+.more a{font-weight:700}
+@media(max-width:760px){.vids{grid-template-columns:1fr}.vid .play{width:60px;height:60px;margin:-30px 0 0 -30px}}
+
+/* partners */
+.pgroup{display:grid;grid-template-columns:3fr 9fr;gap:clamp(12px,4vw,64px);padding:clamp(22px,3vw,34px) 0;border-bottom:1px solid rgba(12,12,12,.28)}
+.plist{margin-top:clamp(36px,5vw,64px);border-top:2px solid var(--ink)}
+.pgroup h3{font-size:17px;font-weight:700;color:var(--ink);line-height:1.4}
+.names{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;font-family:var(--head);font-style:italic;font-weight:700;font-variation-settings:var(--vs);font-size:clamp(20px,2.3vw,30px);line-height:1.25;color:var(--ink)}
+.names li::after{content:"·";margin:0 .55em;color:var(--bordeaux)}
+.names li:last-child::after{content:""}
+.psrc{margin-top:18px;font-size:14px;color:var(--body)}
+@media(max-width:760px){.pgroup{grid-template-columns:1fr;gap:10px}}
+
 /* process */
 .steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(40px,5vw,72px);position:relative}
 .steps li{position:relative;padding:0 clamp(14px,2vw,30px) 0 0}
@@ -212,8 +239,9 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     <a href="#top" aria-label="XPRO’27 başa dön"><img src="/img/euroxpro-logo-dark.png" alt="euroXpro 2027 Türkiye" width="140" height="43"></a>
     <nav aria-label="Bölümler">
       <a class="link" href="#neden">Neden</a>
+      <a class="link" href="#kongreler">Kongreler</a>
       <a class="link" href="#bicimler">Nasıl</a>
-      <a class="link" href="#surec">Süreç</a>
+      <a class="link" href="#partnerler">Partnerler</a>
       <a class="link" href="#sss">Sorular</a>
       <a class="link" href="#iletisim">İletişim</a>
     </nav>
@@ -263,6 +291,20 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     </div>
   </section>
 
+  <section class="sec dark" id="kongreler" aria-labelledby="h-vid">
+    <div class="wrap">
+      <h2 class="t hd rv" id="h-vid">Önceki kongrelerden.</h2>
+      <p class="intro rv">AIESEC in Türkiye’nin daha önce düzenlediği kongrelerden birkaç video.</p>
+      <ul class="vids">
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=W7DuPLGXAfg" data-id="W7DuPLGXAfg" data-title="ATCOM’26 Açılış videosu" aria-label="Videoyu oynat: ATCOM’26 Açılış videosu"><img src="https://i.ytimg.com/vi/W7DuPLGXAfg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>ATCOM’26</b><span>Açılış videosu · AIESEC in Türkiye</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=7yw_jFRMU4Y" data-id="7yw_jFRMU4Y" data-title="WINCO’26 Açılış videosu" aria-label="Videoyu oynat: WINCO’26 Açılış videosu"><img src="https://i.ytimg.com/vi/7yw_jFRMU4Y/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>WINCO’26</b><span>Açılış videosu · AIESEC in Türkiye</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=AJtI24p1up8" data-id="AJtI24p1up8" data-title="NATCO’26 Genel video" aria-label="Videoyu oynat: NATCO’26 Genel video"><img src="https://i.ytimg.com/vi/AJtI24p1up8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>NATCO’26</b><span>Genel video · AIESEC in Türkiye</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=mgP-x0BvpP8" data-id="mgP-x0BvpP8" data-title="ATEMCO’25 Genel video" aria-label="Videoyu oynat: ATEMCO’25 Genel video"><img src="https://i.ytimg.com/vi/mgP-x0BvpP8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>ATEMCO’25</b><span>Genel video · AIESEC in Türkiye</span></p></li>
+      </ul>
+      <p class="more rv"><a class="link" href="https://www.youtube.com/@mcturkiye1" target="_blank" rel="noopener" style="color:var(--cream)">Tüm videolar YouTube’da</a></p>
+    </div>
+  </section>
+
   <section class="sec cream" id="bicimler" aria-labelledby="h-bic">
     <div class="wrap">
       <h2 class="t hd rv" id="h-bic">Birlikte neler yapabiliriz?</h2>
@@ -278,7 +320,19 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     </div>
   </section>
 
-  <section class="sec" id="surec" aria-labelledby="h-sur">
+  <section class="sec" id="partnerler" aria-labelledby="h-par">
+    <div class="wrap">
+      <h2 class="t hd rv" id="h-par">AIESEC Türkiye’nin partnerleri.</h2>
+      <p class="intro rv">Gençlik ve liderlik alanında AIESEC Türkiye ile çalışan kurumlar.</p>
+      <div class="plist">
+        <div class="pgroup rv"><h3>Ulusal partnerler</h3><ul class="names"><li>Siemens</li><li>Teqpay</li><li>CCI</li><li>TEMA</li><li>Şişecam</li><li>Tekfen</li><li>Allianz</li><li>ThinkHouse</li><li>Koton</li><li>Evyap</li><li>L’Oréal</li><li>Yapı Kredi</li><li>Pernod Ricard</li><li>Unilever</li><li>DeFacto</li><li>Türk Telekom</li><li>Metro</li><li>Papara</li><li>Mavi</li><li>LC Waikiki</li><li>Abdi İbrahim</li><li>Anadolu Efes</li><li>Henkel</li><li>Alarko</li><li>Eti</li><li>Yıldız Holding</li><li>Domino’s</li><li>Marsus</li></ul></div>
+        <div class="pgroup rv"><h3>Uluslararası partnerler</h3><ul class="names"><li>DHL</li><li>IBM</li><li>DP World</li><li>Tata</li><li>JCI</li><li>Deutsche Post DHL</li><li>UCB</li><li>International SOS</li><li>Codognotto</li><li>OECD</li><li>Project Everyone</li><li>Plan International</li><li>Yidan Prize</li><li>Teach For All</li><li>Electrolux</li><li>LHH</li><li>Eaton</li><li>ING</li><li>Schneider</li><li>PVBLIC</li><li>WorldMerit</li><li>Amplifon</li><li>Nexans</li><li>Accenture</li><li>Nokia</li><li>Husqvarna</li><li>PwC</li><li>ADB</li><li>Apple</li><li>Microsoft</li><li>IE University</li></ul></div>
+      </div>
+      <p class="psrc rv">Kaynak: aiesec.org.tr/our-partners. Bu liste AIESEC Türkiye’nin genel partnerlerini gösterir, XPRO’27’ye özel değildir.</p>
+    </div>
+  </section>
+
+  <section class="sec cream" id="surec" aria-labelledby="h-sur">
     <div class="wrap">
       <h2 class="t hd rv" id="h-sur">Nasıl ilerliyoruz?</h2>
       <ol class="steps">
@@ -367,6 +421,18 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
     rv.forEach(function(e){io.observe(e)});
   }
+  [].slice.call(document.querySelectorAll('a.vid')).forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+a.getAttribute('data-id')+'?autoplay=1&rel=0&playsinline=1';
+      f.title=a.getAttribute('data-title');
+      f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen=true;
+      f.referrerPolicy='strict-origin-when-cross-origin';
+      a.innerHTML='';a.appendChild(f);a.classList.add('on');
+    });
+  });
   var links=[].slice.call(document.querySelectorAll('.bar nav a'));
   var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
   function spy(){var y=window.scrollY+120,cur=-1;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur)})}
