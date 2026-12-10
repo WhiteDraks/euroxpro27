@@ -95,7 +95,7 @@ button,summary{font:inherit;color:inherit}
 .strip li:first-child{padding-left:0}
 .strip li+li{border-left:2px dashed #55493f}
 .strip li+li::after{content:"";position:absolute;left:-10px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--white)}
-.strip b{display:block;font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(30px,4.2vw,54px);line-height:1;white-space:nowrap}
+.strip b{display:block;font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(34px,5.3vw,72px);line-height:1;white-space:nowrap}
 .strip span{display:block;margin-top:10px;font-size:15px;color:#c4b6a6;line-height:1.35}
 @media(max-width:760px){
   .strip ul{grid-template-columns:1fr 1fr}
@@ -106,7 +106,7 @@ button,summary{font:inherit;color:inherit}
 }
 
 /* sections */
-.sec{padding:clamp(72px,10vw,136px) 0}
+.sec{padding:clamp(56px,8vw,108px) 0}
 .sec.cream{background:var(--cream);color:var(--ink)}
 .sec.red{background:var(--bordeaux);color:var(--cream)}
 .sec.dark{background:var(--black);color:var(--cream)}
@@ -120,14 +120,14 @@ h2.t{font-size:clamp(36px,5.2vw,72px);line-height:1.04;color:var(--bordeaux);max
 .rows{list-style:none;margin-top:clamp(36px,5vw,64px);border-top:2px solid var(--ink)}
 .rows>li{display:grid;grid-template-columns:5fr 7fr;gap:clamp(12px,4vw,64px);padding:clamp(22px,3vw,36px) 0;border-bottom:1px solid rgba(12,12,12,.28);align-items:baseline}
 .rows h3{font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(28px,3.4vw,46px);line-height:1.08;color:var(--ink)}
-.rows p{max-width:32em;color:var(--body)}
+.rows p{max-width:32em;font-size:clamp(17px,1.5vw,20px);color:var(--body)}
 @media(max-width:760px){.rows>li{grid-template-columns:1fr;gap:8px}}
 
 /* ways to partner */
 .ways{list-style:none;margin-top:clamp(36px,5vw,64px);border-top:2px solid var(--ink)}
 .ways li{display:grid;grid-template-columns:7fr 5fr;gap:clamp(12px,4vw,64px);padding:clamp(22px,3vw,34px) 0;border-bottom:1px solid rgba(12,12,12,.28);align-items:baseline;position:relative;transition:padding-left .3s ease}
 .ways h3{font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(30px,4.4vw,60px);line-height:1.04;color:var(--ink);transition:color .25s}
-.ways p{max-width:26em;font-size:16px;color:var(--body)}
+.ways p{max-width:26em;font-size:clamp(16px,1.4vw,19px);color:var(--body)}
 @media(hover:hover){.ways li:hover{padding-left:18px}.ways li:hover h3{color:var(--bordeaux)}}
 .also{margin-top:clamp(28px,4vw,44px);max-width:36em;font-size:18px;color:var(--ink)}
 .also a{font-weight:700;color:var(--bordeaux)}
@@ -148,17 +148,22 @@ h2.t{font-size:clamp(36px,5.2vw,72px);line-height:1.04;color:var(--bordeaux);max
 .vcap span{display:block;margin-top:4px;font-size:15px;color:#b3a698}
 .more{margin-top:clamp(28px,4vw,44px);font-size:17px;color:var(--cream)}
 .more a{font-weight:700}
-@media(max-width:760px){.vids{grid-template-columns:1fr}.vid .play{width:60px;height:60px;margin:-30px 0 0 -30px}}
+@media(max-width:760px){.vids{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));padding:0 var(--pad) 8px;scrollbar-width:none}.vids::-webkit-scrollbar{display:none}.vids li{flex:0 0 82%;scroll-snap-align:start}.vid .play{width:60px;height:60px;margin:-30px 0 0 -30px}}
 
 /* partners */
-.pgroup{display:grid;grid-template-columns:3fr 9fr;gap:clamp(12px,4vw,64px);padding:clamp(22px,3vw,34px) 0;border-bottom:1px solid rgba(12,12,12,.28)}
-.plist{margin-top:clamp(36px,5vw,64px);border-top:2px solid var(--ink)}
-.pgroup h3{font-size:17px;font-weight:700;color:var(--ink);line-height:1.4}
-.names{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;font-family:var(--head);font-style:italic;font-weight:700;font-variation-settings:var(--vs);font-size:clamp(20px,2.3vw,30px);line-height:1.25;color:var(--ink)}
-.names li::after{content:"·";margin:0 .55em;color:var(--bordeaux)}
-.names li:last-child::after{content:""}
-.psrc{margin-top:18px;font-size:14px;color:var(--body)}
-@media(max-width:760px){.pgroup{grid-template-columns:1fr;gap:10px}}
+.part{padding-bottom:clamp(56px,8vw,100px);overflow:hidden}
+.marq{overflow:hidden;margin-top:clamp(28px,4vw,52px);border-top:2px solid var(--ink);border-bottom:1px solid rgba(12,12,12,.28);padding:clamp(14px,2vw,24px) 0}
+.marq+.marq{margin-top:0;border-top:0}
+.marq ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 0;padding:0 var(--pad);font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(30px,4.6vw,64px);line-height:1.2;color:var(--ink)}
+.marq li{white-space:nowrap;padding-right:clamp(28px,3.4vw,52px);position:relative}
+.marq li::after{content:"";position:absolute;right:clamp(10px,1.4vw,20px);top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--bordeaux)}
+.marq li:last-child::after{display:block}
+.js .marq ul{flex-wrap:nowrap;width:max-content;padding:0;animation:mq 75s linear infinite}
+.js .marq.rev ul{animation-direction:reverse;animation-duration:90s}
+@media(hover:hover){.js .marq:hover ul{animation-play-state:paused}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.js .marq ul{animation:none;flex-wrap:wrap;width:auto;padding:0 var(--pad)}.js .marq li[aria-hidden]{display:none}}
+.psrc{margin-top:22px;font-size:14px;color:var(--body)}
 
 /* process */
 .steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(40px,5vw,72px);position:relative}
@@ -166,7 +171,7 @@ h2.t{font-size:clamp(36px,5.2vw,72px);line-height:1.04;color:var(--bordeaux);max
 .steps li::before{counter-increment:s;content:counter(s);display:block;font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(64px,8vw,116px);line-height:.9;color:var(--bordeaux)}
 .steps li::after{content:"";position:absolute;left:0;right:0;top:calc(clamp(64px,8vw,116px)*.9 + 14px);height:0;border-top:2px dashed rgba(12,12,12,.45)}
 .steps li:last-child::after{right:30%}
-.steps h3{margin-top:30px;font-size:21px;font-weight:700;color:var(--ink);line-height:1.25}
+.steps h3{margin-top:30px;font-size:clamp(22px,2.2vw,28px);font-weight:700;color:var(--ink);line-height:1.25}
 .steps p{margin-top:8px;font-size:16px;color:var(--body)}
 @media(max-width:860px){
   .steps{grid-template-columns:1fr;gap:0}
@@ -176,22 +181,6 @@ h2.t{font-size:clamp(36px,5.2vw,72px);line-height:1.04;color:var(--bordeaux);max
   .steps li:last-child::after{display:none}
   .steps h3{margin-top:0}
 }
-
-/* press */
-.press{list-style:none;margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,5vw,80px);border-top:1px solid rgba(247,229,208,.55)}
-.press li{padding:clamp(16px,2vw,24px) 0;border-bottom:1px solid rgba(247,229,208,.35);font-family:var(--head);font-style:italic;font-weight:700;font-variation-settings:var(--vs);font-size:clamp(22px,2.4vw,32px);line-height:1.15;color:var(--cream)}
-.pnote{margin-top:24px;font-size:15px;color:#e6d2c6}
-@media(max-width:760px){.press{grid-template-columns:1fr}}
-
-/* faq */
-.faq{margin-top:clamp(32px,5vw,56px);border-top:2px solid var(--ink)}
-.faq details{border-bottom:1px solid rgba(12,12,12,.28)}
-.faq summary{list-style:none;cursor:pointer;display:flex;gap:20px;justify-content:space-between;align-items:center;padding:clamp(18px,2.4vw,26px) 0;font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(21px,2.5vw,30px);line-height:1.2;color:var(--ink)}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--bordeaux),var(--bordeaux)) 50% 50%/100% 2px no-repeat,linear-gradient(var(--bordeaux),var(--bordeaux)) 50% 50%/2px 100% no-repeat;transition:transform .3s ease}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq summary:hover{color:var(--bordeaux)}
-.faq .a{padding:0 0 clamp(20px,2.6vw,30px);max-width:38em;color:var(--body)}
 
 /* contact */
 .hello{font-size:clamp(64px,13vw,200px);line-height:.92;color:var(--cream)}
@@ -240,9 +229,8 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     <nav aria-label="Bölümler">
       <a class="link" href="#neden">Neden</a>
       <a class="link" href="#kongreler">Kongreler</a>
-      <a class="link" href="#bicimler">Nasıl</a>
+      <a class="link" href="#bicimler">Alanlar</a>
       <a class="link" href="#partnerler">Partnerler</a>
-      <a class="link" href="#sss">Sorular</a>
       <a class="link" href="#iletisim">İletişim</a>
     </nav>
     <a class="btn" href="#iletisim">Konuşalım</a>
@@ -254,7 +242,7 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     <div class="wrap hero-in">
       <div class="hero-text">
         <h1 class="hd" id="h-hero"><span>Avrupa’nın genç liderlerine</span><span>Antalya’da <em class="pen" style="font-style:inherit">ulaşın.<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M18 58C4 28 70 8 150 8c82 0 144 20 138 48-6 28-86 38-158 34C60 86 6 74 16 46c6-16 28-26 52-32"/></svg></em></span></h1>
-        <p class="lead">AIESEC European Change Congress (XPRO’27), 31 Mart – 4 Nisan 2027’de Antalya’da. 15 ülkeden 500–700 genç lider beş gün boyunca aynı yerde. Sponsor, medya ortağı ya da destekçi olarak sizinle çalışmak istiyoruz.</p>
+        <p class="lead">AIESEC’in Avrupa kongresi XPRO’27, 31 Mart – 4 Nisan 2027’de Antalya’da. Sponsor ve medya ortakları arıyoruz.</p>
         <div class="cta">
           <a class="btn" href="#iletisim">Sponsor olmak istiyorum</a>
           <a class="btn out" href="/XPRO27-PR-Booklet-TR.pdf">Kitapçığı indir (PDF)</a>
@@ -270,9 +258,9 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
   <section class="strip" aria-label="Kongre bir bakışta">
     <div class="wrap">
       <ul>
-        <li><b>500–700</b><span>genç lider bekleniyor</span></li>
+        <li><b>500–700</b><span>genç lider (tahmini)</span></li>
         <li><b>15</b><span>Avrupa ülkesi</span></li>
-        <li><b>5 gün</b><span>31 Mart – 4 Nisan 2027</span></li>
+        <li><b>5 gün</b><span>31 Mart – 4 Nisan</span></li>
         <li><b>Antalya</b><span>Türkiye’de 5. kez</span></li>
       </ul>
     </div>
@@ -280,13 +268,12 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
 
   <section class="sec" id="neden" aria-labelledby="h-neden">
     <div class="wrap">
-      <h2 class="t hd rv" id="h-neden">Neden bu kongreye sponsor olunur?</h2>
-      <p class="intro rv">Rakamlar planlama tahminidir ve organizasyon ilerledikçe güncellenecektir.</p>
+      <h2 class="t hd rv" id="h-neden">Neden sponsor olmalı?</h2>
       <ul class="rows">
-        <li class="rv"><h3>Doğru kitle</h3><p>Avrupa’nın dört bir yanındaki AIESEC topluluklarından gelen genç liderler, beş gün boyunca aynı yerde. Tek bir kongreyle 15 ülkeye birden ulaşırsınız.</p></li>
-        <li class="rv"><h3>Beş gün görünürlük</h3><p>Logonuz kongre materyallerinde, dijital kanallarda ve kongre alanında. Açılıştan kapanışa programın içinde yer alırsınız.</p></li>
-        <li class="rv"><h3>Anlatılacak bir hikâye</h3><p>Birlikte üretilen içerik, röportajlar, foto ve video. Markanız kongrenin hikâyesinin bir parçası olur.</p></li>
-        <li class="rv"><h3>Antalya’da, Türkiye’de</h3><p>Türkiye bu kongreye 5. kez ev sahipliği yapıyor. Ülkenin uluslararası görünürlüğüne katkı veren bir projede yer alırsınız.</p></li>
+        <li class="rv"><h3>Doğru kitle</h3><p>15 ülkeden genç liderler, tek mekânda.</p></li>
+        <li class="rv"><h3>Beş gün görünürlük</h3><p>Logonuz programın her gününde.</p></li>
+        <li class="rv"><h3>Anlatılacak bir hikâye</h3><p>Birlikte içerik, röportaj, foto ve video.</p></li>
+        <li class="rv"><h3>Antalya’da, Türkiye’de</h3><p>Türkiye bu kongreye 5. kez ev sahipliği yapıyor.</p></li>
       </ul>
     </div>
   </section>
@@ -294,12 +281,11 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
   <section class="sec dark" id="kongreler" aria-labelledby="h-vid">
     <div class="wrap">
       <h2 class="t hd rv" id="h-vid">Önceki kongrelerden.</h2>
-      <p class="intro rv">AIESEC in Türkiye’nin daha önce düzenlediği kongrelerden birkaç video.</p>
       <ul class="vids">
-        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=W7DuPLGXAfg" data-id="W7DuPLGXAfg" data-title="ATCOM’26 Açılış videosu" aria-label="Videoyu oynat: ATCOM’26 Açılış videosu"><img src="https://i.ytimg.com/vi/W7DuPLGXAfg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>ATCOM’26</b><span>Açılış videosu · AIESEC in Türkiye</span></p></li>
-        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=7yw_jFRMU4Y" data-id="7yw_jFRMU4Y" data-title="WINCO’26 Açılış videosu" aria-label="Videoyu oynat: WINCO’26 Açılış videosu"><img src="https://i.ytimg.com/vi/7yw_jFRMU4Y/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>WINCO’26</b><span>Açılış videosu · AIESEC in Türkiye</span></p></li>
-        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=AJtI24p1up8" data-id="AJtI24p1up8" data-title="NATCO’26 Genel video" aria-label="Videoyu oynat: NATCO’26 Genel video"><img src="https://i.ytimg.com/vi/AJtI24p1up8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>NATCO’26</b><span>Genel video · AIESEC in Türkiye</span></p></li>
-        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=mgP-x0BvpP8" data-id="mgP-x0BvpP8" data-title="ATEMCO’25 Genel video" aria-label="Videoyu oynat: ATEMCO’25 Genel video"><img src="https://i.ytimg.com/vi/mgP-x0BvpP8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>ATEMCO’25</b><span>Genel video · AIESEC in Türkiye</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=W7DuPLGXAfg" data-id="W7DuPLGXAfg" data-title="ATCOM’26 Açılış videosu" aria-label="Videoyu oynat: ATCOM’26 Açılış videosu"><img src="https://i.ytimg.com/vi/W7DuPLGXAfg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>ATCOM’26</b><span>Açılış videosu</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=7yw_jFRMU4Y" data-id="7yw_jFRMU4Y" data-title="WINCO’26 Açılış videosu" aria-label="Videoyu oynat: WINCO’26 Açılış videosu"><img src="https://i.ytimg.com/vi/7yw_jFRMU4Y/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>WINCO’26</b><span>Açılış videosu</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=AJtI24p1up8" data-id="AJtI24p1up8" data-title="NATCO’26 Genel video" aria-label="Videoyu oynat: NATCO’26 Genel video"><img src="https://i.ytimg.com/vi/AJtI24p1up8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>NATCO’26</b><span>Genel video</span></p></li>
+        <li class="rv"><a class="vid" href="https://www.youtube.com/watch?v=mgP-x0BvpP8" data-id="mgP-x0BvpP8" data-title="ATEMCO’25 Genel video" aria-label="Videoyu oynat: ATEMCO’25 Genel video"><img src="https://i.ytimg.com/vi/mgP-x0BvpP8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true"></span></a><p class="vcap"><b>ATEMCO’25</b><span>Genel video</span></p></li>
       </ul>
       <p class="more rv"><a class="link" href="https://www.youtube.com/@mcturkiye1" target="_blank" rel="noopener" style="color:var(--cream)">Tüm videolar YouTube’da</a></p>
     </div>
@@ -307,70 +293,36 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
 
   <section class="sec cream" id="bicimler" aria-labelledby="h-bic">
     <div class="wrap">
-      <h2 class="t hd rv" id="h-bic">Birlikte neler yapabiliriz?</h2>
-      <p class="intro rv">Hazır bir paket listesi yok. Aşağıdaki alanlardan birini ya da birkaçını, kuruluşunuzun hedeflerine ve kaynaklarına göre birlikte kurarız.</p>
+      <h2 class="t hd rv" id="h-bic">Nerede yer alabilirsiniz?</h2>
+      <p class="intro rv">Hazır paket yok. Birlikte kurarız.</p>
       <ul class="ways">
-        <li class="rv"><h3>Medya ortaklığı</h3><p>Editoryal içerik, haber dağıtımı ve medya görünürlüğü.</p></li>
-        <li class="rv"><h3>Yayın desteği</h3><p>Televizyon, radyo ve dijital yayın fırsatları.</p></li>
-        <li class="rv"><h3>Açık hava</h3><p>Billboard, dijital ekran, toplu taşıma ve havalimanı reklam desteği.</p></li>
-        <li class="rv"><h3>Dijital iletişim</h3><p>Çevrimiçi yayınlar, sosyal medyada yaygınlaştırma ve dijital kampanyalar.</p></li>
-        <li class="rv"><h3>Kurumsal iş birliği</h3><p>Türkiye’nin uluslararası görünürlüğünü güçlendiren iletişim desteği ve girişimler.</p></li>
+        <li class="rv"><h3>Medya ortaklığı</h3><p>Basın, haber, görünürlük</p></li>
+        <li class="rv"><h3>Yayın desteği</h3><p>TV, radyo, dijital</p></li>
+        <li class="rv"><h3>Açık hava</h3><p>Billboard, ekran, havalimanı</p></li>
+        <li class="rv"><h3>Dijital iletişim</h3><p>Yayın ve kampanya</p></li>
+        <li class="rv"><h3>Kurumsal iş birliği</h3><p>Ortak girişimler</p></li>
       </ul>
-      <p class="also rv">Aklınızda başka bir fikir mi var? <a class="link" href="#iletisim">Bize yazın</a>, birlikte bakalım.</p>
     </div>
   </section>
 
-  <section class="sec" id="partnerler" aria-labelledby="h-par">
+  <section class="sec part" id="partnerler" aria-labelledby="h-par">
     <div class="wrap">
       <h2 class="t hd rv" id="h-par">AIESEC Türkiye’nin partnerleri.</h2>
-      <p class="intro rv">Gençlik ve liderlik alanında AIESEC Türkiye ile çalışan kurumlar.</p>
-      <div class="plist">
-        <div class="pgroup rv"><h3>Ulusal partnerler</h3><ul class="names"><li>Siemens</li><li>Teqpay</li><li>CCI</li><li>TEMA</li><li>Şişecam</li><li>Tekfen</li><li>Allianz</li><li>ThinkHouse</li><li>Koton</li><li>Evyap</li><li>L’Oréal</li><li>Yapı Kredi</li><li>Pernod Ricard</li><li>Unilever</li><li>DeFacto</li><li>Türk Telekom</li><li>Metro</li><li>Papara</li><li>Mavi</li><li>LC Waikiki</li><li>Abdi İbrahim</li><li>Anadolu Efes</li><li>Henkel</li><li>Alarko</li><li>Eti</li><li>Yıldız Holding</li><li>Domino’s</li><li>Marsus</li></ul></div>
-        <div class="pgroup rv"><h3>Uluslararası partnerler</h3><ul class="names"><li>DHL</li><li>IBM</li><li>DP World</li><li>Tata</li><li>JCI</li><li>Deutsche Post DHL</li><li>UCB</li><li>International SOS</li><li>Codognotto</li><li>OECD</li><li>Project Everyone</li><li>Plan International</li><li>Yidan Prize</li><li>Teach For All</li><li>Electrolux</li><li>LHH</li><li>Eaton</li><li>ING</li><li>Schneider</li><li>PVBLIC</li><li>WorldMerit</li><li>Amplifon</li><li>Nexans</li><li>Accenture</li><li>Nokia</li><li>Husqvarna</li><li>PwC</li><li>ADB</li><li>Apple</li><li>Microsoft</li><li>IE University</li></ul></div>
-      </div>
-      <p class="psrc rv">Kaynak: aiesec.org.tr/our-partners. Bu liste AIESEC Türkiye’nin genel partnerlerini gösterir, XPRO’27’ye özel değildir.</p>
     </div>
+    <div class="marq" aria-label="Ulusal partnerler"><ul><li>Siemens</li><li>Teqpay</li><li>CCI</li><li>TEMA</li><li>Şişecam</li><li>Tekfen</li><li>Allianz</li><li>ThinkHouse</li><li>Koton</li><li>Evyap</li><li>L’Oréal</li><li>Yapı Kredi</li><li>Pernod Ricard</li><li>Unilever</li><li>DeFacto</li><li>Türk Telekom</li><li>Metro</li><li>Papara</li><li>Mavi</li><li>LC Waikiki</li><li>Abdi İbrahim</li><li>Anadolu Efes</li><li>Henkel</li><li>Alarko</li><li>Eti</li><li>Yıldız Holding</li><li>Domino’s</li><li>Marsus</li></ul></div>
+    <div class="marq rev" aria-label="Uluslararası partnerler"><ul><li>DHL</li><li>IBM</li><li>DP World</li><li>Tata</li><li>JCI</li><li>Deutsche Post DHL</li><li>UCB</li><li>International SOS</li><li>Codognotto</li><li>OECD</li><li>Project Everyone</li><li>Plan International</li><li>Yidan Prize</li><li>Teach For All</li><li>Electrolux</li><li>LHH</li><li>Eaton</li><li>ING</li><li>Schneider</li><li>PVBLIC</li><li>WorldMerit</li><li>Amplifon</li><li>Nexans</li><li>Accenture</li><li>Nokia</li><li>Husqvarna</li><li>PwC</li><li>ADB</li><li>Apple</li><li>Microsoft</li><li>IE University</li></ul></div>
+    <div class="wrap"><p class="psrc">Kaynak: aiesec.org.tr/our-partners. Genel AIESEC Türkiye partnerleridir, XPRO’27’ye özel değildir.</p></div>
   </section>
 
   <section class="sec cream" id="surec" aria-labelledby="h-sur">
     <div class="wrap">
       <h2 class="t hd rv" id="h-sur">Nasıl ilerliyoruz?</h2>
       <ol class="steps">
-        <li class="rv"><h3>Bize yazın</h3><p>E-posta ya da telefonla ulaşın, kuruluşunuzu ve hedefinizi kısaca anlatın.</p></li>
-        <li class="rv"><h3>Birlikte kuralım</h3><p>Alanları ve kapsamı hedeflerinize göre netleştiririz.</p></li>
-        <li class="rv"><h3>Anlaşalım</h3><p>Kapsamı yazıya dökeriz, iki taraf da ne olacağını bilir.</p></li>
-        <li class="rv"><h3>Antalya’da buluşalım</h3><p>31 Mart – 4 Nisan 2027, kongrede yerinizi alın.</p></li>
+        <li class="rv"><h3>Bize yazın</h3></li>
+        <li class="rv"><h3>Birlikte kuralım</h3></li>
+        <li class="rv"><h3>Anlaşalım</h3></li>
+        <li class="rv"><h3>Antalya’da buluşalım</h3></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sec red" id="medya" aria-labelledby="h-med">
-    <div class="wrap">
-      <h2 class="t hd rv" id="h-med">Basın için neler var?</h2>
-      <p class="intro rv">Kongreyi haberleştirmek isteyen basın ve medya ekipleri için erişim ve içerik fırsatları.</p>
-      <ul class="press">
-        <li class="rv">Delege ve organizatör röportajları</li>
-        <li class="rv">Açılış ve kapanış törenleri</li>
-        <li class="rv">Gençlik liderliği özel haberleri</li>
-        <li class="rv">Yerinde foto ve video çekimi</li>
-        <li class="rv">Global AIESEC röportajları</li>
-        <li class="rv">Antalya’yı öne çıkaran haberler</li>
-      </ul>
-      <p class="pnote rv">Medya düzenlemeleri resmi PR ekibi ile koordine edilecektir.</p>
-    </div>
-  </section>
-
-  <section class="sec" id="sss" aria-labelledby="h-sss">
-    <div class="wrap">
-      <h2 class="t hd rv" id="h-sss">Sık sorulanlar</h2>
-      <div class="faq rv">
-        <details><summary>Kongreyi kim düzenliyor?</summary><div class="a">AIESEC in Türkiye. AIESEC, gençler tarafından yönetilen küresel bir organizasyon.</div></details>
-        <details><summary>Kimler katılıyor?</summary><div class="a">15 Avrupa ülkesinden 500–700 genç liderin katılması bekleniyor. Rakamlar mevcut planlama tahminleridir.</div></details>
-        <details><summary>Ne zaman, nerede?</summary><div class="a">31 Mart – 4 Nisan 2027, Antalya, Türkiye.</div></details>
-        <details><summary>Hazır sponsorluk paketleri var mı?</summary><div class="a">Hayır. Her kuruluşun iletişim hedeflerine ve mevcut kaynaklarına göre özelleştirilebilir bir iş birliği kuruyoruz.</div></details>
-        <details><summary>Hangi alanlarda destek verebilirim?</summary><div class="a">Medya, yayın, açık hava, dijital iletişim ya da kurumsal iş birliği. Bir ya da birkaçını birlikte seçebiliriz.</div></details>
-        <details><summary>Medya olarak nasıl yer alırım?</summary><div class="a">Bize yazın. Medya düzenlemeleri resmi PR ekibi ile koordine edilir.</div></details>
-      </div>
     </div>
   </section>
 
@@ -379,7 +331,7 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
       <h2 class="hello hd rv" id="h-il">Konuşalım.</h2>
       <div class="contact-grid">
         <div class="say rv">
-          <p>Kuruluşunuzu ve hedefinizi birkaç cümleyle yazın, size dönelim. Tüm ayrıntılar kitapçıkta.</p>
+          <p>Birkaç cümleyle yazın, size dönelim.</p>
           <div class="cta">
             <a class="btn cr" href="mailto:euroxpro27@gmail.com?subject=XPRO%E2%80%9927%20Sponsorluk">E-posta gönderin</a>
             <a class="btn ghost" href="/XPRO27-PR-Booklet-TR.pdf">Kitapçığı indir (PDF)</a>
@@ -421,6 +373,9 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
     rv.forEach(function(e){io.observe(e)});
   }
+  [].slice.call(document.querySelectorAll('.marq ul')).forEach(function(u){
+    [].slice.call(u.children).forEach(function(li){var c=li.cloneNode(true);c.setAttribute('aria-hidden','true');u.appendChild(c)});
+  });
   [].slice.call(document.querySelectorAll('a.vid')).forEach(function(a){
     a.addEventListener('click',function(e){
       e.preventDefault();
@@ -428,7 +383,6 @@ footer{background:var(--black);color:#a69a8d;padding:0 0 40px;font-size:15px}
       f.src='https://www.youtube-nocookie.com/embed/'+a.getAttribute('data-id')+'?autoplay=1&rel=0&playsinline=1';
       f.title=a.getAttribute('data-title');
       f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen=true;
       f.referrerPolicy='strict-origin-when-cross-origin';
       a.innerHTML='';a.appendChild(f);a.classList.add('on');
     });
