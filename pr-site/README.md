@@ -6,3 +6,10 @@ Static site (no build step), deployed as its own Vercel project
 - `index.html`: the whole page. Content comes from `XPRO27-PR-Booklet-TR.pdf`.
 - `hero3d.js`: built from `src/hero3d.js` with `scripts/build-pr-hero.sh`.
 - Contact: euroxpro27@gmail.com plus the contact person in the booklet.
+
+## Deploy
+
+Project settings in Vercel: Root Directory `pr-site`, Framework Preset `Other`,
+no build command and no output directory. A push to `main` that touches
+`pr-site/` deploys this project. The main site (`euroxpro27`) ignores
+`pr-site/` changes (see the root `vercel.json` `ignoreCommand`).
