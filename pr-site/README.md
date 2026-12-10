@@ -3,7 +3,7 @@
 Static site (no build step, no JavaScript dependencies), deployed as its own
 Vercel project `euroxpro27sponsorship` with Root Directory `pr-site`.
 
-- `index.html`: the whole page. Content comes from `XPRO27-PR-Booklet-TR.pdf`.
+- `index.html`: the whole page. Content is based on `XPRO27-PR-Booklet-TR.pdf` plus general sponsorship information (why sponsor, process, FAQ). No prices or tiers are published.
 - `img/og.png`: link preview image (1200x630) used by `og:image`.
 - Contact: euroxpro27@gmail.com plus the contact person in the booklet.
 
