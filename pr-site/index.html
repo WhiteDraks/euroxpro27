@@ -3,13 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>XPRO’27 Medya ve İş Birliği Kitapçığı | AIESEC in Türkiye</title>
-<meta name="description" content="AIESEC European Change Congress, Antalya, Türkiye. XPRO’27 için medya ve iş birliği fırsatları.">
+<title>XPRO’27 Medya ve İş Birliği | AIESEC in Türkiye</title>
+<meta name="description" content="AIESEC European Change Congress, Antalya 31 Mart – 4 Nisan 2027. 15 Avrupa ülkesinden 500–700 genç lider. Medya ve iş birliği fırsatları.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0c0c0c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="XPRO’27 Medya ve İş Birliği">
+<meta property="og:description" content="Avrupa’nın genç liderleriyle buluşun. Antalya, 31 Mart – 4 Nisan 2027.">
+<meta property="og:image" content="https://euroxpro27sponsorship.vercel.app/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/euroxpro-mark.png">
 <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/headline-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className="js"</script>
 <style>
 @font-face{font-family:"Montserrat";font-weight:400 800;font-display:swap;src:url(/fonts/montserrat-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Montserrat";font-weight:400 800;font-display:swap;src:url(/fonts/montserrat-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -19,423 +28,391 @@
 :root{
   --bordeaux:#720000;--bright:#8e1212;--deep:#420000;
   --cream:#f7e5d0;--white:#fbfaf4;--black:#0c0c0c;--soft:#e8938c;
-  --pad:clamp(20px,5vw,72px);
+  --ink:#1c1917;--muted:#5d544b;--line:#e6dccd;--line-dark:#2f2a27;
+  --max:1160px;--pad:clamp(20px,5vw,48px);
   --head:"EXP Headline",Georgia,serif;
-  --text:"Montserrat",system-ui,sans-serif;
+  --text:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
   --vs:"SOFT" 100,"WONK" 1;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:68px;-webkit-text-size-adjust:100%}
-body{font-family:var(--text);background:var(--black);color:var(--black);line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{font-family:var(--text);background:var(--white);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
 a{color:inherit}
 button{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+:focus-visible{outline:3px solid var(--soft);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--cream);color:var(--black);padding:10px 16px;border-radius:8px;font-weight:600}
+.skip:focus{left:8px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 
-/* top bar */
-.bar{position:sticky;top:0;z-index:30;background:rgba(12,12,12,.96);color:var(--cream);border-bottom:1px solid #2a2626}
-.bar-in{max-width:1240px;margin:0 auto;padding:0 var(--pad);height:60px;display:flex;align-items:center;gap:28px}
-.bar img{height:30px;width:auto}
-.bar nav{margin-left:auto;display:flex;gap:26px;font-size:14px;font-weight:500}
-.bar nav a{text-decoration:none;color:#a69a8d;padding:6px 0;background:linear-gradient(var(--soft),var(--soft)) 0 100%/0 2px no-repeat;transition:background-size .25s,color .2s}
-.bar nav a:hover,.bar nav a.on{color:var(--cream);background-size:100% 2px}
-.progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--soft);transform-origin:0 50%;transform:scaleX(0)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--bordeaux);color:var(--white);font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--bordeaux);transition:background .2s,transform .2s;cursor:pointer}
-.btn:hover{background:var(--bright);transform:translateY(-2px)}
-.btn.ghost{background:transparent;border-color:#6b5f55;color:var(--cream)}
-.btn.ghost:hover{background:#1c1a1a}
-.btn.cream{background:var(--cream);border-color:var(--cream);color:var(--bordeaux)}
-.btn.cream:hover{background:#fff}
-.bar .btn{min-height:38px;padding:0 18px;font-size:14px}
-@media(max-width:860px){.bar nav{display:none}.bar .btn{margin-left:auto}}
+/* header */
+.bar{position:sticky;top:0;z-index:30;background:var(--black);color:var(--cream);border-bottom:1px solid var(--line-dark)}
+.bar-in{height:64px;display:flex;align-items:center;gap:32px}
+.bar img{height:32px;width:auto}
+.bar nav{margin-left:auto;display:flex;gap:28px;font-size:14px;font-weight:500}
+.bar nav a{text-decoration:none;color:#b3a698;padding:8px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.bar nav a:hover,.bar nav a.on{color:var(--cream);border-bottom-color:var(--soft)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:10px;background:var(--bordeaux);color:var(--white);font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid var(--bordeaux);transition:background .2s,border-color .2s,color .2s;cursor:pointer}
+.btn:hover{background:var(--bright);border-color:var(--bright)}
+.btn .ic{width:18px;height:18px}
+.btn.line{background:transparent;border-color:#7a6e63;color:var(--cream)}
+.btn.line:hover{background:rgba(247,229,208,.08);border-color:var(--cream)}
+.btn.light{background:var(--cream);border-color:var(--cream);color:var(--bordeaux)}
+.btn.light:hover{background:#fff;border-color:#fff}
+.bar .btn{min-height:40px;padding:0 18px;font-size:14px;margin-left:8px}
+@media(max-width:900px){.bar nav{display:none}.bar .btn{margin-left:auto}}
 
 /* hero */
-.hero{background:var(--black);color:var(--cream);position:relative;overflow:hidden;min-height:calc(100svh - 60px);display:flex}
-.hero-in{max-width:1240px;width:100%;margin:0 auto;padding:clamp(24px,4vw,48px) var(--pad) clamp(36px,5vw,64px);display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(8px,3vw,48px);align-items:center;position:relative;z-index:1}
-.hero-text{display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.hero-chip{height:34px;width:auto;margin-bottom:clamp(24px,5vw,56px);border-radius:3px}
-.kicker{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#a69a8d}
-.hero h1{font-family:var(--head);font-weight:800;font-style:italic;font-size:clamp(34px,5vw,68px);line-height:1.08;margin-top:18px;color:var(--cream);font-variation-settings:var(--vs)}
-.date{display:inline-block;margin-top:clamp(24px,3vw,36px);padding:12px 20px;border:1px solid #6b5f55;border-radius:999px;font-weight:600;font-size:15px}
-.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.x3d{position:relative;width:100%;aspect-ratio:1/1;max-height:76vh;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.x3d:active{cursor:grabbing}
-.x3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.x3d .fb{position:absolute;inset:8% 6%;width:88%;height:84%;object-fit:contain}
-.x3d.ready .fb{display:none}
-.scroll-hint{position:absolute;left:50%;bottom:14px;width:1px;height:38px;background:linear-gradient(var(--cream),transparent);opacity:.5;transform:translateX(-50%);animation:drip 2.2s ease-in-out infinite}
-@keyframes drip{0%,100%{transform:translate(-50%,0);opacity:.15}50%{transform:translate(-50%,8px);opacity:.6}}
-@media(max-width:860px){
-  .hero{min-height:0}
-  .hero-in{grid-template-columns:1fr;padding-top:20px}
-  .x3d{order:-1;aspect-ratio:1/.82;max-height:none;margin:-6px 0 -4px}
-  .hero-chip{margin-bottom:10px}
-  .scroll-hint{display:none}
+.hero{background:var(--black);color:var(--cream);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--bordeaux)}
+.hero-in{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(32px,6vw,88px);align-items:center;padding-top:clamp(40px,7vw,96px);padding-bottom:clamp(48px,8vw,104px);position:relative;z-index:1}
+.org{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#b3a698}
+.org img{height:30px;width:auto;border-radius:5px;background:#fff;padding:4px 8px}
+.hero h1{font-family:var(--head);font-weight:800;font-style:italic;font-size:clamp(38px,5.4vw,70px);line-height:1.06;margin-top:28px;color:var(--cream);font-variation-settings:var(--vs);max-width:12em}
+.lead{margin-top:24px;max-width:34em;font-size:clamp(17px,1.7vw,19px);line-height:1.6;color:#d8cdbf}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.tagline{margin-top:36px;font-family:var(--head);font-style:italic;font-weight:700;font-size:16px;color:#8f8478;font-variation-settings:var(--vs)}
+.facts{background:var(--cream);color:var(--ink);border-radius:16px;padding:clamp(24px,3vw,36px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.facts h2{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bordeaux);margin:0 0 6px}
+.facts dl>div{display:flex;flex-direction:column;gap:2px;padding:16px 0;border-top:1px solid #dcc9b0}
+.facts dl>div:first-child{border-top:0}
+.facts dt{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#7b6c5d}
+.facts dd{font-size:clamp(18px,1.8vw,21px);font-weight:700;line-height:1.3;color:var(--black)}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr}}
+
+/* figures */
+.figs{background:var(--white);border-bottom:1px solid var(--line)}
+.figs ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr)}
+.figs li{padding:clamp(24px,3.4vw,40px) clamp(14px,2vw,28px);border-left:1px solid var(--line)}
+.figs li:first-child{border-left:0;padding-left:0}
+.figs b{display:block;white-space:nowrap;font-family:var(--head);font-weight:800;font-size:clamp(30px,3.9vw,48px);line-height:1;color:var(--bordeaux);font-variation-settings:var(--vs)}
+.figs span{display:block;margin-top:10px;font-size:14px;font-weight:500;color:var(--muted);line-height:1.4}
+.fnote{padding:0 0 22px;font-size:13px;color:var(--muted)}
+@media(max-width:700px){
+  .figs ul{grid-template-columns:1fr 1fr}
+  .figs li{padding:22px 14px;border-left:0;border-top:1px solid var(--line)}
+  .figs li:nth-child(-n+2){border-top:0}
+  .figs li:nth-child(odd){padding-left:0;padding-right:14px}
+  .figs li:nth-child(even){border-left:1px solid var(--line);padding-left:20px}
 }
 
 /* sections */
-section.s{padding:clamp(72px,11vw,144px) var(--pad);position:relative;overflow:hidden}
-.wrap{max-width:1100px;margin:0 auto;position:relative;z-index:1}
-.s.cream{background:var(--cream);color:var(--black)}
-.s.white{background:var(--white);color:var(--black)}
-.s.black{background:var(--black);color:var(--cream)}
-.s.red{background:var(--bordeaux);color:var(--cream)}
-.num{display:flex;align-items:center;gap:16px;font-family:var(--head);font-weight:800;font-size:clamp(36px,5vw,56px);line-height:1;color:var(--bordeaux);font-variation-settings:var(--vs)}
-.num small{font-family:var(--text);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6d5f52;line-height:1.3}
-.black .num,.red .num{color:var(--cream)}.black .num small{color:#a69a8d}.red .num small{color:#e6b9b2}
-h2{font-family:var(--head);font-weight:800;font-size:clamp(34px,5.6vw,68px);line-height:1.06;margin-top:26px;max-width:15em;font-variation-settings:var(--vs)}
-.one{margin-top:24px;max-width:30em;font-size:clamp(17px,1.8vw,21px);line-height:1.5}
-.cream .one,.white .one{color:#2a2420}.black .one{color:#d8cdbf}.red .one{color:#f1d9d3}
-.note{margin-top:26px;font-size:14px;color:#5b4e42}
+.sec{padding:clamp(64px,9vw,112px) 0}
+.sec.cream{background:var(--cream)}
+.sec.dark{background:var(--black);color:var(--cream)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bordeaux)}
+.dark .eyebrow{color:var(--soft)}
+h2.t{font-size:clamp(28px,3.8vw,44px);font-weight:700;line-height:1.14;letter-spacing:-.01em;margin-top:14px;max-width:24em;color:var(--black)}
+.dark h2.t{color:var(--cream)}
+.sub{margin-top:16px;max-width:38em;font-size:17px;color:var(--muted)}
+.dark .sub{color:#c9bdaf}
+.head{margin-bottom:clamp(32px,5vw,56px)}
 
-/* keyword chips */
-.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px;list-style:none}
-.chips li{padding:14px 22px;border-radius:999px;font-weight:600;font-size:clamp(15px,1.6vw,18px);border:1.5px solid currentColor}
-.cream .chips li,.white .chips li{color:var(--bordeaux)}
-.black .chips li{color:var(--cream);border-color:#6b5f55}
-.chips.big li{padding:20px 30px;font-family:var(--head);font-weight:800;font-size:clamp(20px,3vw,34px);border-width:2px;font-variation-settings:var(--vs)}
-.chips.fill li{background:var(--bordeaux);border-color:var(--bordeaux);color:var(--cream)}
+/* value cards */
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px 24px;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:#cdb99d;box-shadow:0 14px 30px -22px rgba(60,30,10,.5)}
+.cream .card{background:var(--white);border-color:#ecd9bf}
+.ico{width:48px;height:48px;border-radius:12px;background:var(--bordeaux);color:var(--cream);display:grid;place-items:center}
+.card h3{margin-top:22px;font-size:19px;font-weight:700;line-height:1.3;color:var(--black)}
+.card p{margin-top:8px;font-size:15px;color:var(--muted);line-height:1.55}
+@media(max-width:1000px){.cards4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.cards4{grid-template-columns:1fr;gap:12px}.card{padding:20px;display:grid;grid-template-columns:48px 1fr;column-gap:16px;align-items:start}.card .ico{grid-row:span 2}.card h3{margin-top:0;font-size:18px}.card p{margin-top:6px}.cta .btn{flex:1 1 100%}}
 
-/* two panels */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);margin-top:48px}
-.two h3{font-family:var(--head);font-weight:800;font-size:clamp(26px,3.2vw,40px);line-height:1.12;font-variation-settings:var(--vs)}
-.two p{margin-top:14px;color:#d8cdbf;max-width:26em}
-.two .chips{margin-top:22px}
-.dates{display:inline-block;margin-top:56px;padding:18px 26px;border:1px solid #6b5f55;border-radius:14px}
-.dates span{display:block;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#a69a8d}
-.dates strong{font-family:var(--head);font-size:clamp(24px,3.2vw,34px);font-weight:800;color:var(--cream)}
-@media(max-width:760px){.two{grid-template-columns:1fr;gap:44px}}
+/* areas */
+.areas{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.area{grid-column:span 2}
+.area:nth-child(n+4){grid-column:span 3}
+.area .ico{background:var(--cream);color:var(--bordeaux);border:1px solid #ecd9bf}
+@media(max-width:900px){.area,.area:nth-child(n+4){grid-column:span 3}.area:last-child{grid-column:1/-1}}
+@media(max-width:560px){.areas{grid-template-columns:1fr;gap:12px}.area,.area:nth-child(n+4),.area:last-child{grid-column:auto}}
+.custom{margin-top:28px;padding:20px 24px;border-radius:12px;background:var(--cream);border:1px solid #ecd9bf;font-weight:500;color:var(--black);display:flex;gap:14px;align-items:center}
+.custom .ic{color:var(--bordeaux)}
 
-/* 3D tilt cards */
-.stage{perspective:1000px}
-.tilt{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .25s;will-change:transform}
-.tilt.live{transition:transform .06s linear}
-.pop{transform:translateZ(36px)}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:48px}
-.stat{grid-column:span 2;background:var(--black);color:var(--cream);border-radius:16px;padding:30px 26px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;box-shadow:0 18px 40px -22px rgba(12,12,12,.55)}
-.stat.r{background:var(--bordeaux)}
-.stat.w{grid-column:span 3}
-.stat b{display:block;font-family:var(--head);font-weight:800;font-size:clamp(40px,5.4vw,68px);line-height:1;font-variation-settings:var(--vs)}
-.stat b.m{font-size:clamp(26px,3.2vw,40px);line-height:1.12}
-.stat>span{font-size:15px;color:#e6d6c4}
-@media(max-width:760px){.stats{grid-template-columns:1fr 1fr;gap:12px}.stat,.stat.w{grid-column:span 1;min-height:150px;padding:20px 16px}.stat.full{grid-column:1/-1}.stat b{font-size:clamp(30px,9vw,44px);overflow-wrap:break-word}.stat b.m{font-size:clamp(20px,5.4vw,26px)}}
+/* media */
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,88px);align-items:start}
+.checks{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.checks li{display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid #ecd9bf;border-radius:12px;padding:18px 18px;font-weight:600;font-size:15px;line-height:1.4;color:var(--black)}
+.checks .ic{color:var(--bordeaux);margin-top:1px;width:20px;height:20px}
+.mnote{margin-top:22px;font-size:14px;color:var(--muted)}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+@media(max-width:560px){.checks{grid-template-columns:1fr;gap:10px}}
 
-/* media items */
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.item{background:var(--cream);border-radius:16px;padding:26px 24px 28px;display:flex;flex-direction:column;gap:30px;min-height:170px;box-shadow:0 18px 40px -26px rgba(12,12,12,.5)}
-.item i{font-style:normal;font-family:var(--head);font-weight:800;font-size:30px;line-height:1;color:var(--bordeaux)}
-.item p{font-weight:700;font-size:clamp(17px,1.6vw,20px);line-height:1.3;margin-top:auto}
-@media(max-width:860px){.grid3{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.grid3{grid-template-columns:1fr;gap:10px}.item{min-height:0;flex-direction:row;align-items:center;gap:18px;padding:20px}.item p{margin:0}}
-
-/* why tiles */
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
-.tile{background:var(--bordeaux);color:var(--cream);border-radius:16px;padding:28px 24px;min-height:260px;display:flex;flex-direction:column;box-shadow:0 22px 44px -24px rgba(0,0,0,.8)}
-.tile i{font-style:normal;font-family:var(--head);font-weight:800;font-size:40px;line-height:1;opacity:.55}
-.tile h3{margin-top:auto;font-family:var(--head);font-weight:800;font-size:clamp(22px,2.1vw,27px);line-height:1.15;font-variation-settings:var(--vs)}
-.tile p{margin-top:10px;font-size:15px;color:#f1d9d3;line-height:1.45}
-@media(max-width:980px){.tiles{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.tiles{grid-template-columns:1fr;gap:12px}.tile{min-height:0;padding:22px}.tile i{font-size:30px}.tile h3{margin-top:22px}}
-
-/* flip cards */
-.flips{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:48px;perspective:1100px}
-.flip{position:relative;height:230px;border:0;background:none;cursor:pointer;text-align:left;padding:0}
-.flip-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.flip.on .flip-in{transform:rotateY(180deg)}
-@media(hover:hover){.flip:hover .flip-in{transform:rotateY(180deg)}}
-.face{position:absolute;inset:0;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px -26px rgba(12,12,12,.6)}
-.front{background:var(--black);color:var(--cream);justify-content:space-between}
-.front i{font-style:normal;font-family:var(--head);font-weight:800;font-size:30px;line-height:1;color:var(--soft)}
-.front h3{font-family:var(--head);font-weight:800;font-size:clamp(20px,1.9vw,24px);line-height:1.15;font-variation-settings:var(--vs)}
-.front small{display:block;margin-top:10px;font-size:12px;font-weight:600;color:#a69a8d}
-.back{background:var(--bordeaux);color:var(--cream);transform:rotateY(180deg);justify-content:center;font-size:15px;line-height:1.5;font-weight:500}
-@media(max-width:1000px){.flips{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:620px){.flips{grid-template-columns:1fr 1fr;gap:10px}.flip{height:210px}.back{font-size:14px;padding:18px 16px}}
-.callout{margin-top:40px;background:var(--bordeaux);color:var(--cream);border-radius:16px;padding:24px 28px;font-weight:600;font-size:clamp(16px,1.8vw,20px)}
-
-/* vision */
-.vision{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(8px,4vw,56px);align-items:center}
-.vision .x3d{max-height:60vh}
-.big{font-family:var(--head);font-weight:800;font-size:clamp(24px,3.2vw,40px);line-height:1.2;margin-top:34px;max-width:18em;font-variation-settings:var(--vs)}
-@media(max-width:860px){.vision{grid-template-columns:1fr}.vision .x3d{aspect-ratio:1/.7;order:-1}}
+/* congress */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,56px)}
+.cols3 h3{font-size:20px;font-weight:700;color:var(--cream);padding-top:20px;border-top:2px solid var(--bordeaux)}
+.cols3 p{margin-top:10px;color:#c9bdaf;font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(32px,5vw,48px);padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line-dark);list-style:none;align-items:center}
+.tags li{padding:9px 16px;border:1px solid #4a423c;border-radius:8px;font-size:14px;font-weight:600;color:var(--cream)}
+.tags li.k{border:0;padding:9px 6px 9px 0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#a69a8d;font-weight:700}
+@media(max-width:800px){.cols3{grid-template-columns:1fr;gap:28px}}
 
 /* contact */
-.who{margin-top:34px;font-weight:700;font-size:22px}.who span{display:block;font-weight:500;font-size:15px;color:#a69a8d}
-.contact{margin-top:36px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px;max-width:760px}
-.contact div{padding:18px 0;border-top:1px solid #2a2626}
-.contact dt{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#a69a8d}
-.contact dd{margin-top:6px;font-size:clamp(17px,1.9vw,20px);font-weight:600;overflow-wrap:anywhere}
-.contact a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}
-.contact a:hover{color:var(--soft)}
-.contact .full{grid-column:1/-1}
-.contact-cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
-@media(max-width:620px){.contact{grid-template-columns:1fr}}
-.mark-bg{position:absolute;right:-6%;bottom:-8%;width:min(42vw,440px);opacity:.07;pointer-events:none}
+.contact{background:var(--bordeaux);color:var(--cream);padding:clamp(64px,9vw,112px) 0;position:relative;overflow:hidden}
+.contact-in{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,6vw,80px);align-items:center;position:relative;z-index:1}
+.contact h2{font-family:var(--head);font-weight:800;font-style:italic;font-size:clamp(36px,5vw,60px);line-height:1.08;font-variation-settings:var(--vs);color:var(--cream)}
+.contact .lead{color:#f1d9d3;margin-top:20px}
+.who{background:var(--white);color:var(--ink);border-radius:16px;padding:clamp(24px,3vw,36px);box-shadow:0 30px 60px -34px rgba(0,0,0,.8)}
+.who h3{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bordeaux)}
+.who .name{margin-top:10px;font-size:24px;font-weight:700;color:var(--black);line-height:1.2}
+.who .role{font-size:14px;color:var(--muted);margin-top:2px}
+.who ul{list-style:none;margin-top:20px}
+.who li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.who li .ic{color:var(--bordeaux)}
+.who small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7b6c5d;line-height:1.2}
+.who a{font-weight:600;color:var(--black);text-decoration:none;overflow-wrap:anywhere;font-size:15.5px;border-bottom:1px solid transparent;transition:border-color .2s,color .2s}
+.who a:hover{color:var(--bordeaux);border-bottom-color:var(--bordeaux)}
+@media(max-width:900px){.contact-in{grid-template-columns:1fr}}
 
-footer{background:var(--black);color:#8f8479;border-top:1px solid #2a2626;padding:28px var(--pad);font-size:13px}
-footer div{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* footer */
+footer{background:var(--black);color:#a69a8d;padding:36px 0 40px;font-size:14px}
+.foot{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.foot img{height:34px;width:auto}
+.foot p{max-width:40em}
+.foot a{color:var(--cream)}
+.foot .r{margin-left:auto;text-align:right}
+@media(max-width:700px){.foot .r{margin-left:0;text-align:left}}
 
 /* mobile dock */
-.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:none;gap:8px;padding:8px;border-radius:999px;background:rgba(12,12,12,.94);border:1px solid #2a2626;box-shadow:0 12px 30px rgba(0,0,0,.4);transform:translateY(140%);transition:transform .35s ease}
-.dock.show{transform:none}
-.dock .btn{flex:1;min-height:46px;padding:0 12px}
-@media(max-width:860px){.dock{display:flex}footer{padding-bottom:96px}}
+.dock{display:none}
+@media(max-width:700px){
+  body{padding-bottom:84px}
+  .dock{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));background:rgba(12,12,12,.96);border-top:1px solid var(--line-dark)}
+  .dock .btn{flex:1;min-height:48px;padding:0 12px}
+}
 
 /* reveal */
-.js .rv{opacity:0;transform:perspective(900px) translateY(26px) rotateX(9deg);transform-origin:50% 100%;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
 .js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.scroll-hint{animation:none}.tilt,.flip-in{transition:none}}
-@media print{.bar,.dock,.hero-cta,.contact-cta,.x3d{display:none}.js .rv{opacity:1;transform:none}section.s{break-inside:avoid;padding:40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
-<body>
-<script>document.documentElement.classList.add("js")</script>
+<body id="top">
+<a class="skip" href="#icerik">İçeriğe geç</a>
 
 <header class="bar">
-  <div class="bar-in">
-    <a href="#top" aria-label="XPRO’27 başa dön"><img src="/img/euroxpro-logo-light.png" alt="euroXpro 2027 Türkiye" width="97" height="30"></a>
+  <div class="wrap bar-in">
+    <a href="#top" aria-label="XPRO’27 başa dön"><img src="/img/euroxpro-logo-light.png" alt="euroXpro 2027 Türkiye" width="140" height="32"></a>
     <nav aria-label="Bölümler">
-      <a href="#kongre">Kongre</a>
-      <a href="#rakamlar">Rakamlar</a>
-      <a href="#medya">Medya</a>
+      <a href="#neden">Neden XPRO’27</a>
       <a href="#is-birligi">İş birliği</a>
+      <a href="#medya">Medya</a>
+      <a href="#kongre">Kongre</a>
       <a href="#iletisim">İletişim</a>
     </nav>
-    <a class="btn" href="/XPRO27-PR-Booklet-TR.pdf" download>PDF indir</a>
+    <a class="btn" href="#iletisim">İletişime geçin</a>
   </div>
-  <div class="progress" id="progress"></div>
 </header>
 
-<main id="top">
+<main id="icerik">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wrap hero-in">
+      <div>
+        <p class="org"><img src="/img/aiesec.png" alt="AIESEC" width="96" height="30"><span>European Change Congress</span></p>
+        <h1 id="h-hero">Avrupa’nın genç liderleriyle buluşun.</h1>
+        <p class="lead">XPRO’27, 15 Avrupa ülkesinden 500–700 genç lideri Antalya’da bir araya getiriyor. Medya ve iş birliği ortağı olarak yerinizi alın.</p>
+        <div class="cta">
+          <a class="btn" href="#iletisim">İş birliği için iletişime geçin</a>
+          <a class="btn line" href="/XPRO27-PR-Booklet-TR.pdf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Kitapçığı indir (PDF)</a>
+        </div>
+        <p class="tagline">Avrupa’yı Birleştiriyoruz. Yarını Güçlendiriyoruz.</p>
+      </div>
+      <aside class="facts" aria-label="Bir bakışta">
+        <h2>Bir bakışta</h2>
+        <dl>
+          <div><dt>Tarih</dt><dd>31 Mart – 4 Nisan 2027</dd></div>
+          <div><dt>Yer</dt><dd>Antalya, Türkiye</dd></div>
+          <div><dt>Kitle</dt><dd>Avrupa’nın genç liderleri</dd></div>
+          <div><dt>Organizatör</dt><dd>AIESEC in Türkiye</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
 
-<div class="hero">
-  <div class="hero-in">
-    <div class="hero-text">
-      <img class="hero-chip" src="/img/aiesec.png" alt="AIESEC" width="506" height="104">
-      <p class="kicker">AIESEC European Change Congress</p>
-      <h1>Avrupa’yı Birleştiriyoruz. Yarını Güçlendiriyoruz.</h1>
-      <p class="date">Antalya, Türkiye | 31 Mart – 4 Nisan 2027</p>
-      <div class="hero-cta">
-        <a class="btn" href="#is-birligi">İş birliği fırsatları</a>
-        <a class="btn ghost" href="#iletisim">İletişim</a>
+  <section class="figs" aria-label="Rakamlarla XPRO’27">
+    <div class="wrap">
+      <ul>
+        <li><b>500–700</b><span>beklenen delege</span></li>
+        <li><b>15</b><span>Avrupa ülkesi</span></li>
+        <li><b>5 gün</b><span>yoğun kongre programı</span></li>
+        <li><b>5. kez</b><span>Türkiye ev sahipliğinde</span></li>
+      </ul>
+      <p class="fnote">Rakamlar mevcut planlama tahminlerini yansıtır ve organizasyon ilerledikçe güncellenecektir.</p>
+    </div>
+  </section>
+
+  <section class="sec cream" id="neden" aria-labelledby="h-neden">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">Neden XPRO’27</p>
+        <h2 class="t" id="h-neden">Markanız için doğru kitle, doğru zaman.</h2>
+      </div>
+      <div class="cards4">
+        <article class="card rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Avrupa çapında bir kitle</h3>
+          <p>500–700 genç lider, tek bir hafta, tek bir yerde.</p>
+        </article>
+        <article class="card rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3>Marka görünürlüğü</h3>
+          <p>Logonuz kongre materyallerinde ve dijital kanallarda.</p>
+        </article>
+        <article class="card rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+          <h3>Birlikte üretilen içerik</h3>
+          <p>Ortak sosyal medya ve dijital kampanyalar.</p>
+        </article>
+        <article class="card rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <h3>Yerinde varlık</h3>
+          <p>Açılış, kapanış ve kongre alanında yer alın.</p>
+        </article>
       </div>
     </div>
-    <div class="x3d" data-x3d role="img" aria-label="euroXpro lale desenli X işareti">
-      <img class="fb" src="/img/euroxpro-mark.png" alt="">
+  </section>
+
+  <section class="sec" id="is-birligi" aria-labelledby="h-is">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">İş birliği alanları</p>
+        <h2 class="t" id="h-is">Size özel bir iş birliği kuralım.</h2>
+        <p class="sub">Beş alandan birini ya da birkaçını birlikte seçebiliriz.</p>
+      </div>
+      <div class="areas">
+        <article class="card area rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></div>
+          <h3>Medya ortaklığı</h3>
+          <p>Editoryal içerik, haber dağıtımı ve medya görünürlüğü.</p>
+        </article>
+        <article class="card area rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/><path d="m17 2-5 5-5-5"/></svg></div>
+          <h3>Yayın desteği</h3>
+          <p>Televizyon, radyo ve dijital yayın fırsatları.</p>
+        </article>
+        <article class="card area rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13v8"/><path d="M12 3v3"/><path d="M4 6a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h13a2 2 0 0 0 1.4-.6l2.7-2.7a1 1 0 0 0 0-1.4l-2.7-2.7A2 2 0 0 0 17 6z"/></svg></div>
+          <h3>Açık hava görünürlüğü</h3>
+          <p>Billboard, dijital ekran, toplu taşıma ve havalimanı reklam desteği.</p>
+        </article>
+        <article class="card area rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg></div>
+          <h3>Dijital iletişim</h3>
+          <p>Çevrimiçi yayınlar, sosyal medyada yaygınlaştırma ve dijital kampanyalar.</p>
+        </article>
+        <article class="card area rv">
+          <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg></div>
+          <h3>Kurumsal iş birliği</h3>
+          <p>Türkiye’nin uluslararası görünürlüğünü güçlendiren iletişim desteği ve girişimler.</p>
+        </article>
+      </div>
+      <p class="custom rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Her kuruluşun iletişim hedeflerine ve mevcut kaynaklarına göre özelleştirilebilir.</p>
     </div>
-  </div>
-  <div class="scroll-hint" aria-hidden="true"></div>
-</div>
+  </section>
 
-<section class="s cream" id="kongre">
-  <div class="wrap">
-    <div class="num rv">01 <small>Kongre</small></div>
-    <h2 class="rv">Avrupa’nın Genç Liderlerini Bir Araya Getiriyoruz</h2>
-    <p class="one rv">AIESEC in Türkiye ev sahipliğinde, Avrupa’nın dört bir yanından genç liderleri buluşturan uluslararası bir kongre.</p>
-    <ul class="chips big fill rv"><li>Liderlik</li><li>Bağlantı</li><li>İş birliği</li><li>Fikir alışverişi</li></ul>
-  </div>
-</section>
-
-<section class="s white" id="aiesec">
-  <div class="wrap">
-    <div class="num rv">02 <small>AIESEC hakkında</small></div>
-    <h2 class="rv">Yarının Liderlerini Geliştiriyoruz</h2>
-    <p class="one rv">Gençler tarafından yönetilen küresel bir organizasyon.</p>
-    <ul class="chips big rv"><li>Sorumluluk almak</li><li>Deneyimle öğrenmek</li><li>Olumlu etki yaratmak</li></ul>
-  </div>
-</section>
-
-<section class="s black" id="turkiye">
-  <img class="mark-bg" src="/img/euroxpro-mark.png" alt="" aria-hidden="true">
-  <div class="wrap">
-    <div class="num rv">03 <small>Türkiye · Antalya</small></div>
-    <div class="two">
+  <section class="sec cream" id="medya" aria-labelledby="h-medya">
+    <div class="wrap split">
       <div class="rv">
-        <h3>Kültürler Arasında Bir Buluşma Noktası</h3>
-        <ul class="chips"><li>Uluslararası diyalog</li><li>İş birliği</li><li>Kültürel değişim</li></ul>
+        <p class="eyebrow">Medya fırsatları</p>
+        <h2 class="t" id="h-medya">Paylaşmaya değer hikâyeler.</h2>
+        <p class="sub">Basın ve medya ekipleri için erişim ve içerik fırsatları.</p>
+        <p class="mnote">Medya düzenlemeleri resmi PR ekibi ile koordine edilecektir.</p>
       </div>
-      <div class="rv" style="--d:.12s">
-        <h3>Kültürlerin Akdeniz’le Buluştuğu Yer</h3>
-        <p>Kültürel mirası, doğal güzellikleri ve turizm altyapısıyla tanınan Antalya.</p>
+      <ul class="checks">
+        <li class="rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Delege ve organizatör röportajları</li>
+        <li class="rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Açılış ve kapanış törenleri</li>
+        <li class="rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gençlik liderliği özel haberleri</li>
+        <li class="rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Yerinde foto ve video çekimi</li>
+        <li class="rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Global AIESEC röportajları</li>
+        <li class="rv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Antalya’yı öne çıkaran haberler</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec dark" id="kongre" aria-labelledby="h-kongre">
+    <div class="wrap">
+      <div class="head rv">
+        <p class="eyebrow">Kongre hakkında</p>
+        <h2 class="t" id="h-kongre">Avrupa’nın genç liderleri, Akdeniz’de buluşuyor.</h2>
+      </div>
+      <div class="cols3">
+        <div class="rv">
+          <h3>Kongre</h3>
+          <p>AIESEC in Türkiye ev sahipliğinde, Avrupa’nın dört bir yanından genç liderleri buluşturan uluslararası bir kongre.</p>
+        </div>
+        <div class="rv">
+          <h3>AIESEC</h3>
+          <p>Gençler tarafından yönetilen küresel bir organizasyon. Sorumluluk almayı, deneyimle öğrenmeyi ve olumlu etki yaratmayı teşvik eder.</p>
+        </div>
+        <div class="rv">
+          <h3>Antalya</h3>
+          <p>Kültürel mirası, doğal güzellikleri ve turizm altyapısıyla tanınan Antalya. Kongre, 2 sene sonra tekrar Antalya’da.</p>
+        </div>
+      </div>
+      <ul class="tags rv" aria-label="Delege deneyimi">
+        <li class="k">Delege deneyimi</li>
+        <li>Uluslararası networking</li>
+        <li>Liderlik gelişimi</li>
+        <li>Kültürler arası etkileşim</li>
+        <li>Bilgi paylaşımı</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact" id="iletisim" aria-labelledby="h-iletisim">
+    <div class="wrap contact-in">
+      <div class="rv">
+        <h2 id="h-iletisim">Birlikte çalışalım.</h2>
+        <p class="lead">Bize yazın, kuruluşunuza uygun iş birliğini birlikte planlayalım. Tüm detaylar kitapçıkta.</p>
+        <div class="cta">
+          <a class="btn light" href="mailto:euroxpro27@gmail.com?subject=XPRO%E2%80%9927%20%C4%B0%C5%9F%20Birli%C4%9Fi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>E-posta gönderin</a>
+          <a class="btn line" href="/XPRO27-PR-Booklet-TR.pdf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Kitapçığı indir (PDF)</a>
+        </div>
+      </div>
+      <div class="who rv">
+        <h3>İletişim kişisi</h3>
+        <p class="name">Esra Karatepe</p>
+        <p class="role">XPRO’27 PR Team · AIESEC in Türkiye</p>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><div><small>E-posta</small><a href="mailto:esrakaratepe@aiesec.org.tr">esrakaratepe@aiesec.org.tr</a></div></li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><div><small>Telefon</small><a href="tel:+905516823358">+90 551 682 3358</a></div></li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><div><small>Sponsorluk ve iş birliği</small><a href="mailto:euroxpro27@gmail.com">euroxpro27@gmail.com</a></div></li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><div><small>Web sitesi</small><a href="https://aiesec.org.tr">aiesec.org.tr</a></div></li>
+        </ul>
       </div>
     </div>
-    <div class="dates rv"><span>Kongre tarihleri</span><strong>31 Mart – 4 Nisan 2027</strong></div>
-  </div>
-</section>
-
-<section class="s white" id="rakamlar">
-  <div class="wrap">
-    <div class="num rv">04 <small>Rakamlarla XPRO’27</small></div>
-    <div class="stage">
-    <div class="stats">
-      <div class="stat r tilt rv w"><b class="pop"><span data-count="500">500</span>–<span data-count="700">700</span></b><span class="pop">beklenen delege</span></div>
-      <div class="stat tilt rv w" style="--d:.08s"><b class="pop"><span data-count="15">15</span> Avrupa Ülkesi</b><span class="pop">uluslararası katılım</span></div>
-      <div class="stat tilt rv" style="--d:.04s"><b class="pop"><span data-count="38">38</span>.&nbsp;Kez</b><span class="pop">ev sahibi ülke: Türkiye</span></div>
-      <div class="stat r tilt rv" style="--d:.08s"><b class="pop m">Türkiye ev sahipliğinde <span data-count="5">5</span>.&nbsp;kez</b></div>
-      <div class="stat tilt rv full" style="--d:.12s"><b class="pop m"><span data-count="2">2</span> sene sonra tekrar Antalya</b></div>
-    </div>
-    </div>
-    <p class="note rv">Rakamlar mevcut planlama tahminlerini yansıtır ve organizasyon ilerledikçe güncellenecektir.</p>
-  </div>
-</section>
-
-<section class="s cream" id="deneyim">
-  <div class="wrap">
-    <div class="num rv">05 <small>Deneyim</small></div>
-    <h2 class="rv">XPRO’27 Deneyimi</h2>
-    <ul class="chips big rv"><li>Uluslararası networking ve iş birliği</li><li>Liderlik gelişimi</li><li>Kültürler arası etkileşim</li><li>Bilgi ve deneyim paylaşımı</li></ul>
-  </div>
-</section>
-
-<section class="s white" id="medya">
-  <div class="wrap">
-    <div class="num rv">06 <small>Medya fırsatları</small></div>
-    <h2 class="rv">Paylaşmaya Değer Hikâyeler</h2>
-    <div class="stage">
-    <div class="grid3">
-      <div class="item tilt rv"><i>01</i><p>Delege ve organizatör röportajları</p></div>
-      <div class="item tilt rv" style="--d:.05s"><i>02</i><p>Açılış ve kapanış törenleri</p></div>
-      <div class="item tilt rv" style="--d:.1s"><i>03</i><p>Gençlik liderliği özel haberleri</p></div>
-      <div class="item tilt rv"><i>04</i><p>Yerinde foto ve video çekimi</p></div>
-      <div class="item tilt rv" style="--d:.05s"><i>05</i><p>Global AIESEC röportajları</p></div>
-      <div class="item tilt rv" style="--d:.1s"><i>06</i><p>Antalya’yı öne çıkaran haberler</p></div>
-    </div>
-    </div>
-    <p class="note rv">Medya düzenlemeleri resmi PR ekibi ile koordine edilecektir.</p>
-  </div>
-</section>
-
-<section class="s black" id="is-birligi">
-  <img class="mark-bg" src="/img/euroxpro-mark.png" alt="" aria-hidden="true">
-  <div class="wrap">
-    <div class="num rv">07 <small>İş birliği fırsatları</small></div>
-    <h2 class="rv">Neden XPRO’27 ile İş Birliği Yapmalısınız?</h2>
-    <div class="stage">
-    <div class="tiles">
-      <div class="tile tilt rv"><i>01</i><h3>Avrupa Çapında Bir Kitle</h3><p>500–700 genç lider, tek bir hafta.</p></div>
-      <div class="tile tilt rv" style="--d:.06s"><i>02</i><h3>Marka Görünürlüğü</h3><p>Materyallerde ve dijital kanallarda logonuz.</p></div>
-      <div class="tile tilt rv" style="--d:.12s"><i>03</i><h3>Birlikte Üretilen İçerik</h3><p>Ortak sosyal medya ve dijital kampanyalar.</p></div>
-      <div class="tile tilt rv" style="--d:.18s"><i>04</i><h3>Yerinde Varlık</h3><p>Açılış, kapanış ve kongre alanı.</p></div>
-    </div>
-    </div>
-  </div>
-</section>
-
-<section class="s cream" id="alanlar">
-  <div class="wrap">
-    <div class="num rv">08 <small>İş birliği alanları</small></div>
-    <h2 class="rv">Size Özel Bir İş Birliği</h2>
-    <div class="flips">
-      <button class="flip rv" type="button" aria-pressed="false"><span class="flip-in"><span class="face front"><i>01</i><span><h3>Medya Ortaklığı</h3><small>Detay için dokunun</small></span></span><span class="face back">Editoryal içerik, haber dağıtımı ve medya görünürlüğü.</span></span></button>
-      <button class="flip rv" style="--d:.05s" type="button" aria-pressed="false"><span class="flip-in"><span class="face front"><i>02</i><span><h3>Yayın Desteği</h3><small>Detay için dokunun</small></span></span><span class="face back">Televizyon, radyo ve dijital yayın fırsatları.</span></span></button>
-      <button class="flip rv" style="--d:.1s" type="button" aria-pressed="false"><span class="flip-in"><span class="face front"><i>03</i><span><h3>Açık Hava Görünürlüğü</h3><small>Detay için dokunun</small></span></span><span class="face back">Billboard, dijital ekran, toplu taşıma ve havalimanı reklam desteği.</span></span></button>
-      <button class="flip rv" style="--d:.15s" type="button" aria-pressed="false"><span class="flip-in"><span class="face front"><i>04</i><span><h3>Dijital İletişim</h3><small>Detay için dokunun</small></span></span><span class="face back">Çevrimiçi yayınlar, sosyal medyada yaygınlaştırma ve dijital kampanyalar.</span></span></button>
-      <button class="flip rv" style="--d:.2s" type="button" aria-pressed="false"><span class="flip-in"><span class="face front"><i>05</i><span><h3>Kurumsal İş Birliği</h3><small>Detay için dokunun</small></span></span><span class="face back">Türkiye’nin uluslararası görünürlüğünü güçlendiren iletişim desteği ve girişimler.</span></span></button>
-    </div>
-    <div class="callout rv">Her kuruluşun iletişim hedeflerine ve mevcut kaynaklarına göre özelleştirilebilir.</div>
-  </div>
-</section>
-
-<section class="s red" id="vizyon">
-  <div class="wrap vision">
-    <div>
-      <div class="num rv">09 <small>Vizyonumuz</small></div>
-      <h2 class="rv">Bir Kongreden Fazlası</h2>
-      <p class="big rv">Bugün kurulan anlamlı bağların, yarın daha güçlü topluluklara katkıda bulunabileceğine inanıyoruz.</p>
-    </div>
-    <div class="x3d" data-x3d role="img" aria-label="euroXpro lale desenli X işareti">
-      <img class="fb" src="/img/euroxpro-mark.png" alt="">
-    </div>
-  </div>
-</section>
-
-<section class="s black" id="iletisim">
-  <img class="mark-bg" src="/img/euroxpro-mark.png" alt="" aria-hidden="true">
-  <div class="wrap">
-    <div class="num rv">10 <small>İletişim</small></div>
-    <h2 class="rv">Bağlantıda Kalalım</h2>
-    <p class="who rv">XPRO’27 PR Team<span>AIESEC in Türkiye</span></p>
-    <dl class="contact rv">
-      <div><dt>İletişim kişisi</dt><dd>Esra Karatepe</dd></div>
-      <div><dt>E-posta</dt><dd><a href="mailto:esrakaratepe@aiesec.org.tr">esrakaratepe@aiesec.org.tr</a></dd></div>
-      <div><dt>Telefon</dt><dd><a href="tel:+905516823358">+90 551 682 3358</a></dd></div>
-      <div><dt>Web sitesi</dt><dd><a href="https://aiesec.org.tr" rel="noopener">aiesec.org.tr</a></dd></div>
-      <div class="full"><dt>Sponsorluk ve iş birliği e-postası</dt><dd><a href="mailto:euroxpro27@gmail.com">euroxpro27@gmail.com</a></dd></div>
-    </dl>
-    <div class="contact-cta rv">
-      <a class="btn" href="mailto:euroxpro27@gmail.com?subject=XPRO%E2%80%9927%20%C4%B0%C5%9F%20Birli%C4%9Fi">E-posta gönderin</a>
-      <a class="btn ghost" href="/XPRO27-PR-Booklet-TR.pdf" download>Kitapçığın tamamı (PDF)</a>
-    </div>
-  </div>
-</section>
+  </section>
 </main>
 
-<footer><div><span>EUROXPRO’27 Türkiye · AIESEC European Change Congress</span><span>Antalya, Türkiye | 31 Mart – 4 Nisan 2027</span></div></footer>
+<footer>
+  <div class="wrap foot">
+    <img src="/img/euroxpro-logo-light.png" alt="euroXpro 2027 Türkiye" width="140" height="34">
+    <p>EUROXPRO’27 Türkiye · AIESEC European Change Congress<br>Antalya, Türkiye | 31 Mart – 4 Nisan 2027</p>
+    <p class="r"><a href="/XPRO27-PR-Booklet-TR.pdf">Kitapçık (PDF)</a></p>
+  </div>
+</footer>
 
-<div class="dock" id="dock">
+<div class="dock">
   <a class="btn" href="mailto:euroxpro27@gmail.com?subject=XPRO%E2%80%9927%20%C4%B0%C5%9F%20Birli%C4%9Fi">E-posta</a>
-  <a class="btn ghost" href="/XPRO27-PR-Booklet-TR.pdf" download>PDF</a>
+  <a class="btn line" href="/XPRO27-PR-Booklet-TR.pdf">PDF</a>
 </div>
 
 <script>
 (function(){
-  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
-
-  /* reveal + count up */
-  var els=[].slice.call(document.querySelectorAll(".rv"));
-  function count(root){
-    if(reduce)return;
-    [].forEach.call(root.querySelectorAll("[data-count]"),function(n){
-      var to=+n.getAttribute("data-count"),t0=performance.now(),d=1100;
-      (function step(now){var k=Math.min((now-t0)/d,1);k=1-Math.pow(1-k,3);n.textContent=Math.round(to*k);if(k<1)requestAnimationFrame(step)})(t0);
-    });
-  }
-  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")})}
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  if(!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('in')});}
   else{
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");count(e.target);io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.05});
-    els.forEach(function(e){io.observe(e)});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.05});
+    rv.forEach(function(e,i){e.style.transitionDelay=((i%4)*70)+'ms';io.observe(e)});
   }
-
-  /* 3D tilt (mouse only, so touch scrolling is never blocked) */
-  if(fine&&!reduce){
-    [].forEach.call(document.querySelectorAll(".tilt"),function(c){
-      c.addEventListener("pointermove",function(e){
-        var r=c.getBoundingClientRect();
-        var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-        c.classList.add("live");
-        c.style.setProperty("--ry",(x*14).toFixed(2)+"deg");
-        c.style.setProperty("--rx",(-y*14).toFixed(2)+"deg");
-      });
-      c.addEventListener("pointerleave",function(){c.classList.remove("live");c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")});
-    });
-  }
-
-  /* flip cards: tap on touch, hover on desktop, keyboard works too */
-  [].forEach.call(document.querySelectorAll(".flip"),function(b){
-    b.addEventListener("click",function(){var on=b.classList.toggle("on");b.setAttribute("aria-pressed",on)});
-  });
-
-  /* progress bar, active nav link, mobile dock */
-  var bar=document.getElementById("progress"),dock=document.getElementById("dock");
-  var links=[].slice.call(document.querySelectorAll(".bar nav a"));
-  var targets=links.map(function(a){return document.querySelector(a.getAttribute("href"))});
-  var tick=false;
-  function update(){
-    tick=false;
-    var h=document.documentElement.scrollHeight-innerHeight;
-    bar.style.transform="scaleX("+(h>0?Math.min(scrollY/h,1):0)+")";
-    dock.classList.toggle("show",scrollY>innerHeight*.6);
-    var cur=-1;targets.forEach(function(t,i){if(t&&t.getBoundingClientRect().top<innerHeight*.4)cur=i});
-    links.forEach(function(a,i){a.classList.toggle("on",i===cur)});
-  }
-  addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
-  update();
+  var links=[].slice.call(document.querySelectorAll('.bar nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  function spy(){var y=window.scrollY+120,cur=-1;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur)})}
+  addEventListener('scroll',spy,{passive:true});spy();
 })();
-</script>
-<script type="module">
-  // 3D tulip X: loaded after the page, skipped quietly if WebGL is unavailable.
-  addEventListener("load",function(){import("/hero3d.js").catch(function(){})});
 </script>
 </body>
 </html>
