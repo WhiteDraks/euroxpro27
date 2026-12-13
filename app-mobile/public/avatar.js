@@ -8,17 +8,17 @@
 // so a new colour goes last (named lists, like hair, can be reordered) and the dressing room shows swatches in its own order.
 
 export const LOOK_OPTIONS = {
-  top: ["tee", "stripes", "shirt", "polo", "turtleneck", "sweater", "hoodie", "denim", "bomber", "leather", "blazer", "suit", "vest", "coat", "dress", "kaftan", "cepken", "jersey"],
+  top: ["tee", "stripes", "shirt", "polo", "turtleneck", "sweater", "hoodie", "denim", "bomber", "leather", "blazer", "suit", "tuxedo", "vest", "coat", "dress", "gown", "mermaid", "sequin", "kaftan", "cepken", "jersey"],
   color: ["#720000", "#b01c1c", "#e8938c", "#f7e5d0", "#f2f2f2", "#1c1c1e", "#1f3a5f", "#2f6db0", "#127c74", "#6b7d2a", "#d9a21b", "#8e6bbf",
-    "#e2702e", "#2aa3c4", "#c8507a", "#6a4630", "#9aa3a8", "#2e5d3a"],
+    "#e2702e", "#2aa3c4", "#c8507a", "#6a4630", "#9aa3a8", "#2e5d3a", "#e9d8b4", "#141b33", "#0f5e46", "#c9c9d1"],
   pants: ["#1c1c1e", "#2f4a77", "#c9b79c", "#6d6d72", "#720000", "#f2f2f2", "#4b3527", "#2e5d3a", "#f7e5d0", "#1f3a5f"],
-  acc: ["none", "cap", "bucket", "beanie", "beret", "fez", "glasses", "aviator", "specs", "headphones", "headband", "hijab", "flowers", "tulip"],
+  acc: ["none", "cap", "bucket", "beanie", "beret", "fez", "glasses", "aviator", "specs", "headphones", "headband", "hijab", "flowers", "tulip", "tiara"],
   skin: ["#f5d0b5", "#e8b894", "#d09a6e", "#a86f45", "#7a4a2a", "#4f2f1b", "#fde4d0", "#3a2214", "#efc29b", "#8f5b3a"],
-  hair: ["short", "flow", "curtain", "quiff", "slick", "pixie", "buzz", "curly", "afro", "locs", "bob", "long", "wavy", "bun", "manbun", "ponytail", "braids", "none"],
-  hc: ["#1c1410", "#4a2c17", "#8a5a2b", "#c99a4b", "#b9b9b9", "#7a1c1c", "#e9d6a0", "#a8431a", "#e07aa5", "#3d6fb6"],
+  hair: ["short", "flow", "curtain", "quiff", "slick", "pixie", "buzz", "curly", "coily", "afro", "afropuff", "curlybob", "curlylong", "ringlets", "locs", "bob", "long", "wavy", "bun", "manbun", "ponytail", "braids", "none"],
+  hc: ["#1c1410", "#4a2c17", "#8a5a2b", "#c99a4b", "#b9b9b9", "#7a1c1c", "#e9d6a0", "#a8431a", "#e07aa5", "#3d6fb6", "#f1e4c3", "#5c2a14"],
   bottom: ["trousers", "jeans", "cargo", "wide", "shorts", "skirt", "maxi", "salvar"],
-  shoes: ["#1c1c1e", "#fbfaf4", "#6b4226", "#720000", "#2f6db0"],
-  extra: ["none", "lanyard", "tie", "bowtie", "scarf", "necklace", "earrings", "watch", "nazar", "bag", "backpack", "camera"],
+  shoes: ["#1c1c1e", "#fbfaf4", "#6b4226", "#720000", "#2f6db0", "#d9a21b", "#c9c9d1"],
+  extra: ["none", "lanyard", "tie", "bowtie", "scarf", "necklace", "earrings", "watch", "nazar", "bag", "backpack", "camera", "pearls", "clutch", "rose"],
   beard: ["none", "stubble", "short", "full", "long", "mustache", "goatee"],
   face: ["smile", "grin", "calm", "wink"],
   build: ["regular", "slim", "broad"],
@@ -30,10 +30,11 @@ const KEYS = Object.keys(LOOK_OPTIONS);
 
 // Swatch order in the dressing room (light to dark, or by hue), as indexes.
 export const SWATCH_ORDER = {
-  color: [0, 1, 14, 2, 12, 10, 3, 4, 16, 5, 6, 7, 13, 8, 17, 9, 15, 11],
+  color: [0, 1, 14, 2, 12, 10, 18, 3, 4, 21, 16, 5, 19, 6, 7, 13, 8, 20, 17, 9, 15, 11],
   pants: [0, 3, 9, 1, 6, 2, 8, 5, 7, 4],
+  shoes: [0, 1, 2, 3, 4, 5, 6],
   skin: [6, 0, 8, 1, 2, 3, 9, 4, 5, 7],
-  hc: [0, 1, 2, 7, 3, 6, 4, 5, 8, 9],
+  hc: [0, 1, 11, 2, 7, 3, 6, 10, 4, 5, 8, 9],
 };
 
 // Eye colour from skin and hair until someone picks one.
@@ -60,9 +61,9 @@ export function lookFor(p, fallback) {
     return r;
   };
   const any = (list) => list[pick(list.length)];
-  const top = any(["tee", "tee", "hoodie", "suit", "jersey", "dress", "shirt", "polo", "sweater", "blazer", "bomber", "stripes", "turtleneck", "denim", "leather", "coat", "vest"]);
-  const hair = any(["short", "long", "bun", "curly", "ponytail", "wavy", "buzz", "quiff", "flow", "curtain", "short", "long", "bob", "pixie", "slick", "manbun", "locs"]);
-  const longHair = ["long", "bun", "ponytail", "wavy", "bob", "pixie"].includes(hair);
+  const top = any(["tee", "tee", "hoodie", "suit", "jersey", "dress", "shirt", "polo", "sweater", "blazer", "bomber", "stripes", "turtleneck", "denim", "leather", "coat", "vest", "tuxedo", "gown", "sequin", "mermaid"]);
+  const hair = any(["short", "long", "bun", "curly", "ponytail", "wavy", "buzz", "quiff", "flow", "curtain", "short", "long", "bob", "pixie", "slick", "manbun", "locs", "coily", "curlybob", "ringlets", "curlylong", "afropuff"]);
+  const longHair = ["long", "bun", "ponytail", "wavy", "bob", "pixie", "curlybob", "ringlets", "curlylong", "afropuff"].includes(hair);
   return normalize({
     top,
     color: pick(LOOK_OPTIONS.color.length),
@@ -177,8 +178,11 @@ function line(x, pts, color, w) {
   x.stroke();
 }
 
-const LONG_SLEEVE = ["suit", "hoodie", "kaftan", "shirt", "sweater", "blazer", "bomber", "cepken", "turtleneck", "denim", "leather", "coat", "vest"];
-const COVERS_LEGS = { dress: 90, kaftan: 100 };
+const LONG_SLEEVE = ["suit", "tuxedo", "hoodie", "kaftan", "shirt", "sweater", "blazer", "bomber", "cepken", "turtleneck", "denim", "leather", "coat", "vest"];
+const COVERS_LEGS = { dress: 90, kaftan: 100, gown: 104, mermaid: 104, sequin: 80 };
+// Gala gowns: bare shoulders and arms; the long ones hide the legs.
+const SLEEVELESS = ["gown", "mermaid", "sequin"];
+const FLOOR = ["gown", "mermaid"];
 
 // Draws one figure into ctx in the 48 x 112 box.
 // pose: "stand" | "walk1" | "walk2"; view: "front" | "back".
@@ -232,7 +236,7 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
   x.save();
   headSpace(x);
   // Long hair falls over the ears, so they are left out.
-  if (!hijab && !["long", "wavy", "flow", "bob", "locs"].includes(look.hair)) {
+  if (!hijab && !["long", "wavy", "flow", "bob", "locs", "curlybob", "curlylong", "ringlets"].includes(look.hair)) {
     // ears with a little inner shade
     for (const ex of [13.4, 34.6]) {
       x.fillStyle = shade(skin, -0.06);
@@ -281,7 +285,7 @@ function drawFigure(x, look, pose, view, { badge = "", accOnly = false } = {}) {
 // Hair is drawn a little larger than the skull it sits on, so it has body
 // instead of being painted onto the head. Close crops stay close.
 function hairVolume(x, look) {
-  const k = { buzz: [1.03, 1.03], none: [1, 1], afro: [1.05, 1.05], curly: [1.1, 1.08], slick: [1.05, 1.05], pixie: [1.07, 1.07], manbun: [1.05, 1.05], short: [1.07, 1.07], quiff: [1.07, 1.07] }[look.hair] || [1.09, 1.08];
+  const k = { buzz: [1.03, 1.03], none: [1, 1], afro: [1.05, 1.05], afropuff: [1.05, 1.05], coily: [1.06, 1.06], curly: [1.1, 1.08], slick: [1.05, 1.05], pixie: [1.07, 1.07], manbun: [1.05, 1.05], short: [1.07, 1.07], quiff: [1.07, 1.07] }[look.hair] || [1.09, 1.08];
   x.translate(24, 18);
   x.scale(k[0], k[1]);
   x.translate(-24, -18);
@@ -340,7 +344,7 @@ function drawLegs(x, look, step) {
   const skin = O.skin[look.skin];
   const shoe = O.shoes[look.shoes];
   const covered = COVERS_LEGS[look.top];
-  const B = covered ? "bare" : look.bottom;
+  const B = FLOOR.includes(look.top) ? "floor" : covered ? "bare" : look.bottom;
   const legSkin = shade(skin, -0.06);
   // leg lines: hip, knee, ankle
   const legs = [-1, 1].map((side) => {
@@ -366,7 +370,9 @@ function drawLegs(x, look, step) {
   };
   for (const L of legs) {
     const { side, hip, knee, ankle } = L;
-    if (B === "bare" || B === "skirt" || B === "maxi") {
+    if (B === "floor") {
+      // the gown falls over the legs; only the shoes show
+    } else if (B === "bare" || B === "skirt" || B === "maxi") {
       if (B !== "maxi") bare(L, B === "skirt" ? 1 : 0);
     } else if (B === "shorts") {
       bare(L, 1);
@@ -403,6 +409,11 @@ function drawLegs(x, look, step) {
         x.fill();
         line(x, [knee[0] + side * 1.2 - 3, 75.6, knee[0] + side * 1.2 + 3, 75.6], shade(pants, -0.32), 0.7);
         line(x, [ankle[0] - 4.2, 97.6, ankle[0] + 4.2, 97.6], shade(pants, -0.3), 1);
+      }
+      if (look.top === "tuxedo") {
+        // satin stripe down the outer seam
+        const sat = lum(pants) < 70 ? "rgba(255,255,255,0.22)" : "rgba(12,12,12,0.55)";
+        line(x, [hip[0] + side * 5, 64, knee[0] + side * (w[1] / 2 - 0.5), knee[1], ankle[0] + side * (w[2] / 2 - 0.4), 99], sat, 0.9);
       }
       if (wide) {
         x.globalAlpha = 0.35;
@@ -478,9 +489,11 @@ function drawArms(x, look, step) {
     // bare arm: shoulder, elbow, wrist
     limb(x, sh, el, wr, 7, 5.4, 4, shade(skin, -0.03));
     // sleeve over it
-    if (long) {
+    if (SLEEVELESS.includes(T)) {
+      // bare arms; the mermaid gown has one strap over the left shoulder
+    } else if (long) {
       limb(x, [sh[0], sh[1] - 0.6], el, [wr[0], wr[1] - 2.4], 8.4, 7, 6, sleeveColor);
-      const cuff = T === "sweater" || T === "bomber" || T === "turtleneck" ? shade(sleeveColor, -0.25) : T === "suit" || T === "blazer" || T === "coat" ? "#fbfaf4" : shade(sleeveColor, -0.2);
+      const cuff = T === "sweater" || T === "bomber" || T === "turtleneck" ? shade(sleeveColor, -0.25) : T === "suit" || T === "blazer" || T === "coat" || T === "tuxedo" ? "#fbfaf4" : shade(sleeveColor, -0.2);
       x.globalAlpha = 0.6;
       line(x, [wr[0] - 2.8, wr[1] - 2.6, wr[0] + 2.8, wr[1] - 2.6], cuff, 1.3);
       x.globalAlpha = 1;
@@ -517,12 +530,68 @@ function drawArms(x, look, step) {
       x.lineTo(hx + fx, hy + 3.2);
     }
     x.stroke();
+    if (look.extra === "clutch" && side === 1) {
+      // an evening clutch tucked under the right forearm
+      const cx = (el[0] + wr[0]) / 2 - 1.2, cy = (el[1] + wr[1]) / 2 + 0.5;
+      x.save();
+      x.translate(cx, cy);
+      x.rotate(-1.25);
+      const cg = x.createLinearGradient(-5, -3, 5, 3);
+      cg.addColorStop(0, "#f3d98a");
+      cg.addColorStop(0.5, GOLD);
+      cg.addColorStop(1, "#9c7414");
+      x.fillStyle = cg;
+      rr(x, -5, -2.8, 10, 5.6, 1.3);
+      x.fill();
+      x.fillStyle = "rgba(12,12,12,0.22)";
+      x.beginPath();
+      x.moveTo(-5, -1.8);
+      x.lineTo(5, -1.8);
+      x.lineTo(0, 1);
+      x.closePath();
+      x.fill();
+      dot(x, 0, 0.8, 0.75, "#fbfaf4");
+      x.restore();
+    }
   }
 }
 
 // ---- torso ----------------------------------------------------------------
 function torsoPath(x, look) {
   x.beginPath();
+  const T = look.top;
+  if (SLEEVELESS.includes(T)) {
+    // strapless sweetheart bodice (straps are drawn on top)
+    x.moveTo(12.4, 36.4);
+    x.quadraticCurveTo(14.6, 32.2, 18.6, 32.6);
+    x.quadraticCurveTo(22.4, 33, 24, 36.2);
+    x.quadraticCurveTo(25.6, 33, 29.4, 32.6);
+    x.quadraticCurveTo(33.4, 32.2, 35.6, 36.4);
+    x.bezierCurveTo(36.4, 44, 34.4, 49, 34.6, 54);
+    if (T === "gown") {
+      // full skirt to the floor
+      x.bezierCurveTo(38, 66, 43, 86, 45, 104);
+      x.quadraticCurveTo(24, 108.4, 3, 104);
+      x.bezierCurveTo(5, 86, 10, 66, 13.4, 54);
+    } else if (T === "mermaid") {
+      // fitted over the hips to the knee, then a fishtail flare
+      x.bezierCurveTo(36.8, 60, 37.2, 66, 36, 74);
+      x.bezierCurveTo(35, 82, 33, 88, 34.4, 92);
+      x.bezierCurveTo(37, 98, 42, 102, 44, 105);
+      x.quadraticCurveTo(24, 108.6, 4, 105);
+      x.bezierCurveTo(6, 102, 11, 98, 13.6, 92);
+      x.bezierCurveTo(15, 88, 13, 82, 12, 74);
+      x.bezierCurveTo(10.8, 66, 11.2, 60, 13.4, 54);
+    } else {
+      // sequin cocktail dress, a little above the knee
+      x.bezierCurveTo(36.6, 60, 37.6, 68, 38.6, 80);
+      x.quadraticCurveTo(24, 82.4, 9.4, 80);
+      x.bezierCurveTo(10.4, 68, 11.4, 60, 13.4, 54);
+    }
+    x.bezierCurveTo(13.6, 49, 11.6, 44, 12.4, 36.4);
+    x.closePath();
+    return;
+  }
   // sloping shoulders from the neck
   x.moveTo(10.2, 35);
   x.bezierCurveTo(10.2, 30, 13, 28.4, 19, 27.2);
@@ -542,7 +611,7 @@ function torsoPath(x, look) {
     x.lineTo(9, 88);
     x.lineTo(10.4, 66);
     x.bezierCurveTo(11, 56, 9.4, 46, 10, 34);
-  } else if (look.top === "blazer" || look.top === "suit") {
+  } else if (look.top === "blazer" || look.top === "suit" || look.top === "tuxedo") {
     x.lineTo(37.5, 70);
     x.lineTo(10.5, 70);
   } else {
@@ -556,6 +625,80 @@ function torsoPath(x, look) {
   x.closePath();
 }
 
+// Drape, sheen and sparkle on the gala gowns (drawn inside the dress clip).
+function galaFabric(x, look, front, top) {
+  const T = look.top;
+  const dk = shade(top, -0.38), lt = hairLight(top, 0.35);
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  if (T === "gown" || T === "mermaid") {
+    // long folds falling from the waist (or the knee for the fishtail)
+    const from = T === "gown" ? 56 : 90;
+    const folds = T === "gown" ? [-15, -10, -5, 0, 5, 10, 15] : [-14, -8, -3, 3, 8, 14];
+    for (const f of folds) {
+      const x0 = 24 + f * (T === "gown" ? 0.62 : 0.55), x1 = 24 + f * (T === "gown" ? 1.32 : 1.28);
+      x.globalAlpha = 0.28;
+      line(x, [x0, from, (x0 + x1) / 2 + 0.6, (from + 104) / 2, x1, 104], dk, 1.1);
+      x.globalAlpha = 0.18;
+      line(x, [x0 + 1.4, from + 2, (x0 + x1) / 2 + 2, (from + 104) / 2, x1 + 1.8, 104], lt, 0.9);
+    }
+    if (T === "mermaid") {
+      // gathered drape across the hips
+      x.globalAlpha = 0.3;
+      for (const yy of [60, 65, 70]) {
+        x.strokeStyle = dk;
+        x.lineWidth = 0.6;
+        x.beginPath();
+        x.moveTo(12, yy + 4);
+        x.quadraticCurveTo(24, yy - 2, 36.4, yy - 4);
+        x.stroke();
+      }
+    }
+    x.globalAlpha = 1;
+  }
+  if (T === "sequin") {
+    // rows of tiny sequins catching the light
+    for (let yy = 33.5; yy < 81; yy += 1.6) {
+      const off = ((yy - 33.5) / 1.6) % 2 ? 0.8 : 0;
+      for (let xx = 9 + off; xx < 40; xx += 1.6) {
+        const r = rnd();
+        x.globalAlpha = r < 0.15 ? 0.75 : 0.32;
+        x.fillStyle = r < 0.5 ? lt : dk;
+        x.beginPath();
+        x.arc(xx, yy, 0.55, 0, TAU);
+        x.fill();
+      }
+    }
+    x.globalAlpha = 1;
+  }
+  // a few sparkles
+  const n = T === "sequin" ? 9 : 6;
+  x.fillStyle = "#ffffff";
+  for (let i = 0; i < n; i++) {
+    const sx = 14 + rnd() * 20, sy = 36 + rnd() * (T === "sequin" ? 42 : 60), r = 0.7 + rnd() * 0.7;
+    x.globalAlpha = 0.55 + rnd() * 0.35;
+    x.beginPath();
+    x.moveTo(sx, sy - r * 1.8);
+    x.quadraticCurveTo(sx, sy, sx + r * 1.8, sy);
+    x.quadraticCurveTo(sx, sy, sx, sy + r * 1.8);
+    x.quadraticCurveTo(sx, sy, sx - r * 1.8, sy);
+    x.quadraticCurveTo(sx, sy, sx, sy - r * 1.8);
+    x.fill();
+  }
+  x.globalAlpha = 1;
+  // sheen along the bodice edge
+  x.globalAlpha = 0.3;
+  x.strokeStyle = lt;
+  x.lineWidth = 0.8;
+  x.beginPath();
+  x.moveTo(13.4, 36.8);
+  x.quadraticCurveTo(15, 33.4, 18.6, 33.6);
+  x.moveTo(29.4, 33.6);
+  x.quadraticCurveTo(33, 33.4, 34.6, 36.8);
+  x.stroke();
+  x.globalAlpha = 1;
+}
+
 function drawTorso(x, look, front, badge) {
   const O = LOOK_OPTIONS;
   const top = O.color[look.color];
@@ -563,7 +706,31 @@ function drawTorso(x, look, front, badge) {
   const ink = light(top) ? "rgba(12,12,12,0.55)" : "rgba(251,250,244,0.88)";
   // jackets keep their own colour; the picked colour goes on what's under them
   const base = T === "denim" ? "#4a6d9c" : T === "leather" ? "#1f1b1b" : top;
-  const g = x.createLinearGradient(0, 27, 0, T === "kaftan" ? 100 : T === "coat" ? 88 : 70);
+  const gala = SLEEVELESS.includes(T);
+  if (gala) {
+    // bare shoulders and collarbones above the bodice
+    const skin = O.skin[look.skin];
+    const kg = x.createLinearGradient(0, 26, 0, 40);
+    kg.addColorStop(0, shade(skin, -0.08));
+    kg.addColorStop(1, shade(skin, -0.02));
+    x.fillStyle = kg;
+    x.beginPath();
+    x.moveTo(10.6, 36);
+    x.bezierCurveTo(10.2, 30, 13, 28.4, 19, 27.2);
+    x.lineTo(29, 27.2);
+    x.bezierCurveTo(35, 28.4, 37.8, 30, 37.4, 36);
+    x.lineTo(35.6, 40);
+    x.lineTo(12.4, 40);
+    x.closePath();
+    x.fill();
+    if (front) {
+      x.globalAlpha = 0.35;
+      line(x, [17, 30.4, 20.4, 30.8, 22.8, 29.8], shade(skin, -0.28), 0.5);
+      line(x, [31, 30.4, 27.6, 30.8, 25.2, 29.8], shade(skin, -0.28), 0.5);
+      x.globalAlpha = 1;
+    }
+  }
+  const g = x.createLinearGradient(0, 27, 0, T === "kaftan" ? 100 : T === "coat" ? 88 : FLOOR.includes(T) ? 106 : T === "sequin" ? 80 : 70);
   g.addColorStop(0, shade(base, 0.1));
   g.addColorStop(1, shade(base, -0.24));
   x.fillStyle = g;
@@ -618,6 +785,21 @@ function drawTorso(x, look, front, badge) {
     x.fillStyle = st;
     for (let yy = 33; yy < 68; yy += 4.2) x.fillRect(0, yy, 48, 1.7);
   }
+  if (T === "tuxedo" && front) {
+    // pleated dress shirt with studs
+    x.fillStyle = "#fbfaf4";
+    x.beginPath();
+    x.moveTo(18, 27);
+    x.lineTo(30, 27);
+    x.lineTo(24, 53);
+    x.closePath();
+    x.fill();
+    x.globalAlpha = 0.5;
+    for (const px of [22.2, 25.8]) line(x, [px, 31, 24 + (px - 24) * 0.4, 47], "#c9c3b5", 0.45);
+    x.globalAlpha = 1;
+    for (const yy of [35.5, 40, 44.5]) dot(x, 24, yy, 0.6, "#1c1c1e");
+  }
+  if (gala) galaFabric(x, look, front, top);
   if (T === "suit" && front) {
     x.fillStyle = "#fbfaf4";
     x.beginPath();
@@ -681,6 +863,90 @@ function drawTorso(x, look, front, badge) {
     } else {
       line(x, [24, 52, 24, 70], "rgba(12,12,12,0.25)", 1);
       line(x, [13, 30, 35, 30], shade(top, -0.18), 2.2);
+    }
+  }
+  if (T === "tuxedo") {
+    if (front) {
+      // satin shawl lapels meeting at one button
+      const satin = lum(top) < 60 ? "#0c0c0c" : shade(top, -0.3);
+      for (const sd of [-1, 1]) {
+        const lg = x.createLinearGradient(24 + sd * 3, 0, 24 + sd * 10, 0);
+        lg.addColorStop(0, shade(satin, 0.05));
+        lg.addColorStop(0.5, shade(satin, 0.28));
+        lg.addColorStop(1, satin);
+        x.fillStyle = lg;
+        x.beginPath();
+        x.moveTo(24 + sd * 4.4, 27);
+        x.quadraticCurveTo(24 + sd * 11.4, 30, 24 + sd * 8.6, 40);
+        x.quadraticCurveTo(24 + sd * 5.6, 48, 24 + sd * 0.4, 53.4);
+        x.lineTo(24 + sd * 1.6, 50.6);
+        x.quadraticCurveTo(24 + sd * 5.6, 40, 24 + sd * 2.8, 27);
+        x.closePath();
+        x.fill();
+      }
+      x.globalAlpha = 0.35;
+      line(x, [31.4, 30.4, 32, 36], "#ffffff", 0.6);
+      x.globalAlpha = 1;
+      dot(x, 24, 55, 1.2, satin);
+      // black bow tie
+      x.fillStyle = "#111111";
+      x.beginPath();
+      x.moveTo(24, 28.6);
+      x.lineTo(19.4, 26.6);
+      x.lineTo(19.4, 30.8);
+      x.closePath();
+      x.moveTo(24, 28.6);
+      x.lineTo(28.6, 26.6);
+      x.lineTo(28.6, 30.8);
+      x.closePath();
+      x.fill();
+      dot(x, 24, 28.6, 1.3, "#2a2a2a");
+      // white pocket square
+      x.fillStyle = "#fbfaf4";
+      x.beginPath();
+      x.moveTo(29.2, 41);
+      x.lineTo(30.6, 38.6);
+      x.lineTo(32, 40);
+      x.lineTo(33.4, 38.6);
+      x.lineTo(34, 41);
+      x.closePath();
+      x.fill();
+      line(x, [28.6, 41.2, 34.4, 41.2], shade(top, -0.4), 1);
+    } else {
+      line(x, [24, 52, 24, 70], "rgba(12,12,12,0.25)", 1);
+      line(x, [13, 30, 35, 30], lum(top) < 60 ? "#0c0c0c" : shade(top, -0.3), 2.2);
+    }
+  }
+  if (T === "mermaid") {
+    // one strap over the left shoulder
+    const sg2 = x.createLinearGradient(14, 0, 20, 0);
+    sg2.addColorStop(0, shade(top, 0.08));
+    sg2.addColorStop(1, shade(top, -0.2));
+    x.fillStyle = sg2;
+    x.beginPath();
+    if (front) {
+      x.moveTo(13.2, 36);
+      x.quadraticCurveTo(13, 30, 15.4, 27.6);
+      x.lineTo(19, 27.2);
+      x.quadraticCurveTo(17, 31, 18.6, 33.4);
+    } else {
+      x.moveTo(34.8, 36);
+      x.quadraticCurveTo(35, 30, 32.6, 27.6);
+      x.lineTo(29, 27.2);
+      x.quadraticCurveTo(31, 31, 29.4, 33.4);
+    }
+    x.closePath();
+    x.fill();
+  }
+  if (T === "sequin") {
+    for (const sd of [-1, 1]) line(x, [24 + sd * 6, 33, 24 + sd * 5.2, 27.4], shade(top, -0.15), 0.9);
+  }
+  if (T === "gown") {
+    // a jewelled band at the waist
+    line(x, [13.4, 54, 34.6, 54], shade(top, -0.3), 2.2);
+    if (front) {
+      dot(x, 24, 54, 1.9, "#e8e3d6");
+      for (const dx of [-2.6, 2.6]) dot(x, 24 + dx, 54, 0.8, "#e8e3d6");
     }
   }
   if (T === "hoodie") {
@@ -1018,7 +1284,7 @@ function drawExtra(x, look, front, top) {
       line(x, [17, 27.5, 24, 30, 31, 27.5], strap, 1.8);
     }
   }
-  if ((E === "tie" && look.top !== "suit") || E === "bowtie") {
+  if ((E === "tie" && look.top !== "suit" && look.top !== "tuxedo") || E === "bowtie") {
     if (!front) return;
     const c = close(top, "#720000") ? "#1c1c1e" : "#720000";
     x.fillStyle = c;
@@ -1076,6 +1342,41 @@ function drawExtra(x, look, front, top) {
     x.stroke();
     dot(x, 24, 33.6, 1.9, GOLD);
     dot(x, 24, 33.6, 0.9, "#b01c1c");
+  }
+  if (E === "pearls") {
+    // a double strand of pearls
+    if (front) {
+      for (const [dip, n] of [[34.6, 11], [38.6, 13]]) {
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, u = 1 - t;
+          const px = u * u * 18.4 + 2 * u * t * 24 + t * t * 29.6;
+          const py = (u * u + t * t) * 27.4 + 2 * u * t * (2 * dip - 27.4);
+          dot(x, px + 0.15, py + 0.2, 0.78, "rgba(80,60,40,0.25)");
+          dot(x, px, py, 0.72, "#f4efe4");
+          dot(x, px - 0.22, py - 0.24, 0.26, "#ffffff");
+        }
+      }
+    } else {
+      line(x, [18, 27.6, 24, 29, 30, 27.6], "#f4efe4", 1.2);
+    }
+  }
+  if (E === "rose" && front) {
+    // a red rose pinned on the left of the chest
+    const cx = 30.6, cy = 37;
+    x.fillStyle = "#127c74";
+    x.beginPath();
+    x.ellipse(cx + 2.2, cy + 2.4, 1.8, 0.8, 0.7, 0, TAU);
+    x.fill();
+    dot(x, cx, cy, 2.5, "#8f1010");
+    dot(x, cx - 0.3, cy - 0.3, 1.8, "#b01c1c");
+    x.strokeStyle = "#5e0606";
+    x.lineWidth = 0.4;
+    x.beginPath();
+    x.arc(cx, cy, 1.2, 0.2, Math.PI * 1.6);
+    x.stroke();
+    x.beginPath();
+    x.arc(cx - 0.2, cy - 0.2, 0.5, Math.PI, Math.PI * 2.6);
+    x.stroke();
   }
   if (E === "nazar" && front) {
     // the blue evil-eye bead, pinned on the chest
@@ -1354,6 +1655,10 @@ function drawFace(x, look) {
 function hairBack(x, look, front) {
   const hair = LOOK_OPTIONS.hc[look.hc];
   const H = look.hair;
+  if (CURLS.includes(H)) {
+    hairCurls(x, look, front, false);
+    return;
+  }
   const paint = hairPaint(x, shade(hair, -0.1), 2, 42);
   x.fillStyle = paint;
   if (H === "long" || H === "wavy") {
@@ -1427,6 +1732,10 @@ function hairFront(x, look, front) {
   const hair = LOOK_OPTIONS.hc[look.hc];
   const H = look.hair;
   if (H === "none") return;
+  if (CURLS.includes(H)) {
+    hairCurls(x, look, front, true);
+    return;
+  }
   const paint = hairPaint(x, hair);
   x.fillStyle = paint;
   if (H === "buzz") {
@@ -1550,6 +1859,218 @@ function hairFront(x, look, front) {
   }
   hairTexture(x, look, front, hair);
   hairShine(x, front);
+}
+
+// ---- curly styles --------------------------------------------------------
+// Short coils, a high puff, a curly bob, a long curly mane and spiral
+// ringlets. Each is a filled mass with round curl clusters on its edge;
+// hairFinish then adds the small coil texture over it.
+const CURLS = ["coily", "afropuff", "curlybob", "curlylong", "ringlets"];
+
+// A spiral ringlet: stacked, slightly swinging loops that taper to the tip.
+function ringlet(x, cx, y0, y1, r, hair, paint) {
+  const n = Math.max(3, Math.round((y1 - y0) / (r * 0.95)));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const rr0 = r * (1 - 0.35 * t);
+    const px = cx + Math.sin(i * 1.9) * 0.45, py = y0 + (y1 - y0) * t;
+    x.fillStyle = paint;
+    x.beginPath();
+    x.ellipse(px, py, rr0, rr0 * 0.82, 0, 0, TAU);
+    x.fill();
+    x.save();
+    x.globalAlpha = 0.55;
+    x.strokeStyle = shade(hair, -0.45);
+    x.lineWidth = 0.42;
+    x.beginPath();
+    x.ellipse(px, py, rr0 * 0.92, rr0 * 0.72, 0, Math.PI * (i % 2 ? 0.05 : 0.15), Math.PI * (i % 2 ? 0.85 : 0.95));
+    x.stroke();
+    x.globalAlpha = 0.4;
+    x.strokeStyle = hairLight(hair, 0.4);
+    x.lineWidth = 0.36;
+    x.beginPath();
+    x.ellipse(px - 0.2, py - 0.2, rr0 * 0.6, rr0 * 0.45, 0, Math.PI * 1.15, Math.PI * 1.7);
+    x.stroke();
+    x.restore();
+  }
+}
+
+// A closed outline with a round curl on every point, so the edge is bumpy.
+function curlCloud(x, pts, r, paint) {
+  x.fillStyle = paint;
+  x.beginPath();
+  pts.forEach(([px, py], i) => x[i ? "lineTo" : "moveTo"](px, py));
+  x.closePath();
+  x.fill();
+  for (const [px, py, k] of pts) {
+    x.beginPath();
+    x.arc(px, py, r * (k || 1), 0, TAU);
+    x.fill();
+  }
+}
+
+// Points around an ellipse (angles in turns of PI), flattened below maxY.
+function ring(cx, cy, rx, ry, a0, a1, n, maxY = 99) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * (a0 + ((a1 - a0) * i) / n);
+    out.push([cx + Math.cos(a) * rx, Math.min(maxY, cy + Math.sin(a) * ry), 0.85 + ((i * 7) % 5) * 0.07]);
+  }
+  return out;
+}
+
+function hairCurls(x, look, front, isFront) {
+  const H = look.hair;
+  const hair = LOOK_OPTIONS.hc[look.hc];
+  const paint = hairPaint(x, hair, 0, H === "curlylong" || H === "ringlets" ? 44 : 32);
+  const backPaint = hairPaint(x, shade(hair, -0.12), 2, 44);
+  // curls along the hairline, lower at the temples
+  const fringe = (y0, r, from = 14, to = 34, step = 3.3) => {
+    for (let px = from; px <= to + 0.01; px += step) {
+      const k = (px - 24) / 11;
+      dot(x, px, y0 + k * k * 3.6 + Math.sin(px * 1.7) * 0.4, r * (0.9 + Math.abs(Math.sin(px)) * 0.2), paint);
+    }
+  };
+  const cap = (hairline) => {
+    x.fillStyle = paint;
+    x.beginPath();
+    x.arc(24, 15, 11.7, Math.PI * 1.0, Math.PI * 2.0);
+    x.quadraticCurveTo(34, hairline + 1.6, 24, hairline);
+    x.quadraticCurveTo(14, hairline + 1.6, 12.3, 15);
+    x.closePath();
+    x.fill();
+  };
+  const backCap = () => {
+    x.fillStyle = paint;
+    x.beginPath();
+    x.arc(24, 16, 11.7, Math.PI * 0.92, Math.PI * 2.08);
+    x.bezierCurveTo(34.6, 21.4, 30, 22.8, 27, 23.2);
+    x.quadraticCurveTo(24, 24, 21, 23.2);
+    x.bezierCurveTo(18, 22.8, 13.4, 21.4, 12.6, 18);
+    x.closePath();
+    x.fill();
+  };
+  // the big mass of the bob / long mane, seen behind the head or from the back
+  const mass = (p) => {
+    if (H === "curlybob") {
+      curlCloud(x, [...ring(24, 14.4, 14.2, 13.6, 0.98, 2.02, 12), [37.6, 26], [34, 29.6], [29, 30.6], [24, 30.8], [19, 30.6], [14, 29.6], [10.4, 26]], 3.3, p);
+    } else {
+      curlCloud(x, [...ring(24, 14, 14.6, 13.4, 0.98, 2.02, 12), [39.6, 22], [41, 28], [41.4, 34], [39.6, 39.6], [35, 42.6], [29.6, 43.6], [24, 44], [18.4, 43.6], [13, 42.6], [8.4, 39.6], [6.6, 34], [7, 28], [8.4, 22]], 3.5, p);
+    }
+  };
+
+  if (H === "coily") {
+    // short coils, a little higher on top, tapered at the sides
+    if (!isFront) return;
+    if (front) {
+      cap(10);
+      for (const [px, py, r] of ring(24, 14, 11.6, 10.8, 1.0, 2.0, 10)) dot(x, px, py, 2.9 * r, paint);
+      for (const [px, py] of ring(24, 13, 6.6, 6.4, 1.1, 1.9, 5)) dot(x, px, py, 3, paint);
+      fringe(9.8, 2, 15, 33, 3);
+    } else {
+      backCap();
+      for (const [px, py, r] of ring(24, 15.6, 11.6, 11, 0.92, 2.08, 12)) dot(x, px, py, 2.7 * r, paint);
+      for (const [px, py] of [[18, 12], [24, 9.6], [30, 12], [16, 18], [24, 16], [32, 18], [20, 21.4], [28, 21.4]]) dot(x, px, py, 2.9, paint);
+    }
+    return;
+  }
+  if (H === "afropuff") {
+    // hair pulled up into one round puff, with a bordeaux tie
+    if (!isFront) return;
+    if (front) {
+      x.fillStyle = paint;
+      x.beginPath();
+      x.arc(24, 15, 11.5, Math.PI * 1.02, Math.PI * 1.98);
+      x.quadraticCurveTo(31, 8.6, 24, 8.4);
+      x.quadraticCurveTo(17, 8.6, 12.6, 15);
+      x.closePath();
+      x.fill();
+    } else {
+      backCap();
+    }
+    curlCloud(x, ring(24, 1.8, 6.4, 5.6, 0, 2, 13), 2, paint);
+    x.fillStyle = "#720000";
+    x.beginPath();
+    x.ellipse(24, 6.8, 4.6, 1.3, 0, 0, TAU);
+    x.fill();
+    // edges brushed up into the tie
+    x.save();
+    x.globalAlpha = 0.35;
+    x.strokeStyle = shade(hair, -0.45);
+    x.lineWidth = 0.34;
+    x.beginPath();
+    for (const sx of [-8, -5, -2, 2, 5, 8]) {
+      x.moveTo(24 + sx * 1.2, front ? 11 : 20);
+      x.quadraticCurveTo(24 + sx * 0.9, 9, 24 + sx * 0.4, 7.6);
+    }
+    x.stroke();
+    x.restore();
+    return;
+  }
+  if (H === "ringlets") {
+    // long spiral curls with a soft middle part
+    if (!isFront) {
+      if (!front) return;
+      x.fillStyle = backPaint;
+      x.beginPath();
+      x.moveTo(13, 10);
+      x.quadraticCurveTo(9, 24, 10.4, 38);
+      x.lineTo(37.6, 38);
+      x.quadraticCurveTo(39, 24, 35, 10);
+      x.closePath();
+      x.fill();
+      for (let i = 0; i < 10; i++) ringlet(x, 11.4 + i * 2.8, 16 + (i % 2) * 1.4, 37 + (i % 3) * 1.6, 2.1, shade(hair, -0.08), backPaint);
+      return;
+    }
+    if (front) {
+      x.fillStyle = paint;
+      x.beginPath();
+      x.arc(24, 15, 11.7, Math.PI * 1.0, Math.PI * 2.0);
+      x.quadraticCurveTo(29, 9.4, 24, 10.6);
+      x.quadraticCurveTo(19, 9.4, 12.3, 15);
+      x.closePath();
+      x.fill();
+      for (const [px, py, r] of ring(24, 14.6, 11.8, 11, 1.0, 2.0, 10)) dot(x, px, py, 2.3 * r, paint);
+      for (const sd of [-1, 1]) {
+        ringlet(x, 24 + sd * 15, 15, 36, 2.2, hair, paint);
+        ringlet(x, 24 + sd * 12.8, 13, 37.6, 2.3, hair, paint);
+        ringlet(x, 24 + sd * 10.8, 11.6, 33, 2.2, hair, paint);
+      }
+    } else {
+      backCap();
+      x.fillStyle = paint;
+      x.beginPath();
+      x.moveTo(12.4, 16);
+      x.quadraticCurveTo(10.6, 28, 12, 38);
+      x.lineTo(36, 38);
+      x.quadraticCurveTo(37.4, 28, 35.6, 16);
+      x.closePath();
+      x.fill();
+      for (const [px, py, r] of ring(24, 15.6, 11.6, 11, 1.0, 2.0, 10)) dot(x, px, py, 2.3 * r, paint);
+      for (let i = 0; i < 9; i++) ringlet(x, 12.8 + i * 2.8, 10 + Math.abs(i - 4) * 0.9, 38 + (i % 3) * 1.6, 2.3, hair, paint);
+    }
+    return;
+  }
+  // curly bob and long curly mane
+  if (!isFront) {
+    mass(front ? backPaint : paint);
+    return;
+  }
+  if (!front) {
+    mass(paint);
+    return;
+  }
+  cap(11.2);
+  for (const [px, py, r] of ring(24, 14.6, 12.2, 11.4, 1.0, 2.0, 10)) dot(x, px, py, 3.1 * r, paint);
+  fringe(11.2, 2.4, 14.6, 33.4, 3.1);
+  // curls falling down both sides of the face
+  const long = H === "curlylong";
+  for (const sd of [-1, 1]) {
+    const col = long
+      ? [[11.6, 13], [12.4, 17], [13.2, 21], [13.8, 25], [14.6, 29], [15.4, 33], [16, 37.4], [13.4, 39.6]]
+      : [[11.8, 13.6], [12.6, 17.6], [13.2, 21.6], [13.4, 25.4], [11.2, 27.4]];
+    for (const [dx, yy] of col) dot(x, 24 + sd * dx, yy, (long ? 3 : 3.1) * (0.92 + ((yy * 3) % 4) * 0.04), paint);
+  }
 }
 
 // One loc: a tapered rope with a few twist marks.
@@ -1758,20 +2279,24 @@ function hairFinish(y, look, front, isFront) {
   dg.addColorStop(1, "rgba(0,0,0,0.3)");
   y.fillStyle = dg;
   y.fillRect(-10, -10, 70, 70);
-  const combed = !["curly", "afro", "buzz", "locs", "braids"].includes(H);
-  if (H === "curly" || H === "afro") {
+  const combed = !["curly", "afro", "buzz", "locs", "braids", ...CURLS].includes(H);
+  if (H === "curly" || H === "afro" || (CURLS.includes(H) && H !== "ringlets")) {
     // tight coils: many small shaded bumps, light on the upper left
     const dk = shade(hair, -0.4), lt = shade(hair, 0.3);
     let seed = 7;
     const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-    for (let i = 0; i < 140; i++) {
-      const cx = 6 + rnd() * 36, cy = -4 + rnd() * 34, r = 1.1 + rnd() * 0.9;
-      y.globalAlpha = 0.3;
+    const wide = CURLS.includes(H);
+    const tall = H === "curlylong" ? 50 : H === "curlybob" ? 38 : 34;
+    const count = H === "curlylong" ? 230 : H === "curlybob" ? 180 : 140;
+    for (let i = 0; i < count; i++) {
+      const cx = wide ? 4 + rnd() * 40 : 6 + rnd() * 36, cy = wide ? -6 + rnd() * tall : -4 + rnd() * 34, r = 1.1 + rnd() * 0.9;
+      // light hair gets softer coil shadows, or it looks spotted
+      y.globalAlpha = wide && lum0 > 150 ? 0.13 : 0.3;
       y.fillStyle = dk;
       y.beginPath();
       y.arc(cx + 0.45, cy + 0.5, r, 0, TAU);
       y.fill();
-      y.globalAlpha = 0.22;
+      y.globalAlpha = wide && lum0 > 150 ? 0.3 : 0.22;
       y.fillStyle = lt;
       y.beginPath();
       y.arc(cx - 0.35, cy - 0.4, r * 0.55, 0, TAU);
@@ -2070,7 +2595,7 @@ function hairFlowCurtain(x, look, front, hair) {
 
 // ---- headwear and glasses -------------------------------------------------
 // Hats (drawn over a photo face too) vs. things only on a drawn face.
-const HATS = ["cap", "bucket", "fez", "beanie", "headphones", "beret", "headband", "hijab", "flowers"];
+const HATS = ["cap", "bucket", "fez", "beanie", "headphones", "beret", "headband", "hijab", "flowers", "tiara"];
 
 function drawAcc(x, look, front, overPhoto) {
   const top = LOOK_OPTIONS.color[look.color];
@@ -2322,6 +2847,46 @@ function drawAcc(x, look, front, overPhoto) {
       x.fillRect(10.5, 14, 3, 5);
       x.fillRect(34.5, 14, 3, 5);
       break;
+    case "tiara": {
+      // a silver tiara set with small crystals and a bordeaux stone
+      const band = (a0, a1, r, color, w) => {
+        x.strokeStyle = color;
+        x.lineWidth = w;
+        x.beginPath();
+        x.arc(24, 15.5, r, Math.PI * a0, Math.PI * a1);
+        x.stroke();
+      };
+      if (front) {
+        const pts = [];
+        for (let i = 0; i <= 8; i++) {
+          const a = Math.PI * (1.2 + (0.6 * i) / 8);
+          pts.push([24 + Math.cos(a) * 11.4, 15.5 + Math.sin(a) * 11.4, a, i]);
+        }
+        x.fillStyle = "#dfe3ea";
+        for (const [px, py, a, i] of pts) {
+          const tall = i === 4 ? 4.6 : i % 2 ? 1.6 : 2.8;
+          const nx = Math.cos(a), ny = Math.sin(a);
+          x.beginPath();
+          x.moveTo(px - ny * 1.3, py + nx * 1.3);
+          x.lineTo(px + nx * tall, py + ny * tall);
+          x.lineTo(px + ny * 1.3, py - nx * 1.3);
+          x.closePath();
+          x.fill();
+        }
+        band(1.2, 1.8, 11.4, "#c9ccd4", 1.3);
+        band(1.24, 1.5, 11.4, "rgba(255,255,255,0.8)", 0.4);
+        for (const [px, py, a, i] of pts) {
+          const nx = Math.cos(a), ny = Math.sin(a);
+          if (i === 4) {
+            dot(x, px + nx * 2.4, py + ny * 2.4, 1.3, "#b01c1c");
+            dot(x, px + nx * 2.4 - 0.4, py + ny * 2.4 - 0.4, 0.4, "#ffd0d0");
+          } else if (i % 2 === 0) dot(x, px + nx * 1.4, py + ny * 1.4, 0.55, "#ffffff");
+        }
+      } else {
+        band(1.25, 1.75, 11.6, "#c9ccd4", 1.1);
+      }
+      break;
+    }
     case "tulip": {
       if (overPhoto) break;
       // the brand's tulip, pinned in the hair
