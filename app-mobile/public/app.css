@@ -3495,7 +3495,7 @@ button.msg-name { align-self: flex-start; border: 0; background: none; padding: 
 :root[data-theme="dark"] .wardrobe-tool:not([aria-pressed="true"]) { background: rgba(26, 24, 24, 0.78); color: #f7e5d0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wardrobe-tool:not([aria-pressed="true"]) { background: rgba(26, 24, 24, 0.78); color: #f7e5d0; } }
 .wardrobe-opts { width: 100%; }
-.wardrobe-tabs { position: sticky; top: 234px; z-index: 2; margin: 6px 0 2px; box-shadow: 0 0 0 4px var(--card); background: color-mix(in srgb, var(--card) 70%, var(--fill)); }
+.wardrobe-tabs { position: sticky; top: 234px; z-index: 2; margin: 6px 0 2px; box-shadow: 0 0 0 4px var(--card); background: linear-gradient(color-mix(in srgb, var(--fill) 30%, transparent), color-mix(in srgb, var(--fill) 30%, transparent)) var(--card); }
 .wardrobe-tabs button { min-height: 36px; font-size: 14px; color: var(--label); }
 .wardrobe-group { margin-top: 12px; }
 .wardrobe-label { margin: 0 0 6px; color: var(--label-2); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
