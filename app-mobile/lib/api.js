@@ -1498,7 +1498,7 @@ route("GET", "photo/([\\w-]+)", async ({ user, m }) => {
 // Bump TEAM_SEED_VERSION when team-seed.js gets new roles or contacts: the
 // next read copies them once into the list organizers already saved, keeping
 // their photos, LinkedIn links and any members they added.
-const TEAM_SEED_VERSION = 2;
+const TEAM_SEED_VERSION = 3;
 const TEAM_SEED_FIELDS = ["role", "dept", "email", "telegram", "instagram"];
 async function loadTeam() {
     const [stored, ver] = await Promise.all([cmd("GET", "dteam"), cmd("GET", "dteamv")]);

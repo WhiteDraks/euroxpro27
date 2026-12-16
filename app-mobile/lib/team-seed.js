@@ -63,6 +63,7 @@ export default [
     "role": "CCVP IT",
     "dept": "IT",
     "email": "elifkurnaz@aiesec.org.tr",
+    "telegram": "@kurnazelif",
     "linkedin": "https://www.linkedin.com/in/elif-kurnaz/",
     "instagram": "@elifkurnaz06",
     "photo": "/team/elif-kurnaz.webp"
