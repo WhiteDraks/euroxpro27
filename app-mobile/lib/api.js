@@ -125,7 +125,7 @@ function clientIp(req) {
 // Per-IP limits for sign-up (per hour) and sign-in (per 15 min). Generous
 // because a venue's Wi-Fi puts hundreds of phones behind one address;
 // raise them on Vercel if the whole congress shares one connection.
-const IP_LIMIT = { register: Number(process.env.RATE_IP_REGISTER) || 500, login: Number(process.env.RATE_IP_LOGIN) || 500 };
+const IP_LIMIT = { register: Number(process.env.RATE_IP_REGISTER) || 3000, login: Number(process.env.RATE_IP_LOGIN) || 3000 };
 // One change at a time per key: two taps at once (or a script sending many
 // requests together) must not both read the same balance and both spend it.
 async function withLock(key, fn) {
@@ -3531,7 +3531,7 @@ function ensureDemo() {
 // polls 15 times a minute and swipes at most 120; 300 is far above normal
 // use. Per address the bar is higher: a venue's Wi-Fi shares one.
 const USER_PER_MIN = Number(process.env.RATE_USER_MIN) || 300;
-const IP_PER_MIN = Number(process.env.RATE_IP_MIN) || 600;
+const IP_PER_MIN = Number(process.env.RATE_IP_MIN) || 1500;
 const floodMap = new Map();
 function flooding(key, max) {
     const now = Date.now();
