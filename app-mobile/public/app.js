@@ -2,8 +2,19 @@
 import { t, setLang, getLang, detectLang, LANGS, locale, dataText } from "./i18n.js";
 import { PLACES, CENTER } from "./places.js";
 import { COUNTRIES, countryOf, flag } from "./countries.js";
-import { createHall3D, SEATS } from "./plenary3d.js";
-import { LOOK_OPTIONS, SWATCH_ORDER, lookFor, normalize, randomLook, drawPreview, drawThumb } from "./avatar.js";
+// The 3D plenary hall and the avatar drawings (~150 KB) load only when the
+// Plenary screen opens; see loadHall(). The service worker still saves them
+// on install, so the hall also opens offline.
+let createHall3D, SEATS, LOOK_OPTIONS, SWATCH_ORDER, lookFor, normalize, randomLook, drawPreview, drawThumb;
+let hallLoad = null;
+function loadHall() {
+  hallLoad ||= Promise.all([import("./plenary3d.js"), import("./avatar.js")]).then(([p, a]) => {
+    ({ createHall3D, SEATS } = p);
+    ({ LOOK_OPTIONS, SWATCH_ORDER, lookFor, normalize, randomLook, drawPreview, drawThumb } = a);
+  });
+  hallLoad.catch(() => (hallLoad = null));
+  return hallLoad;
+}
 import { makeAdmin, at as adminText, SHIELD_ICON } from "./admin.js";
 import { KVKK_VERSION, kvkkText } from "./kvkk.js";
 import { makeSecurity, st } from "./secure.js";
@@ -1812,6 +1823,29 @@ function demoHall(n, me) {
 }
 
 function viewPlenary(screen) {
+  let stop = null, gone = false;
+  const wait = h("div", { class: "loading", role: "status" });
+  screen.append(navBar({ title: t("tabPlenary"), back: "/home" }), wait);
+  const open = () =>
+    loadHall().then(
+      () => {
+        if (gone) return;
+        screen.replaceChildren();
+        stop = plenaryHall(screen);
+      },
+      () => {
+        if (gone) return;
+        wait.replaceWith(h("p", { class: "empty" }, t(navigator.onLine === false ? "err_network" : "err_generic")), h("p", { class: "center" }, h("button", { type: "button", class: "btn btn-tinted btn-small", onclick: () => render() }, "⟲")));
+      }
+    );
+  open();
+  return () => {
+    gone = true;
+    stop?.();
+  };
+}
+
+function plenaryHall(screen) {
   const params = new URLSearchParams(location.search);
   const demoN = Math.min(600, Number(params.get("demo")) || 0);
   const admin = state.user.role === "admin";

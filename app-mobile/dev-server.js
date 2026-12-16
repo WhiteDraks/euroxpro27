@@ -7,7 +7,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { handle } from "./lib/api.js";
 
-const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+// PUBLIC_DIR=dist serves the minified release build (node scripts/build.mjs).
+const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), process.env.PUBLIC_DIR || "public");
 const PORT = Number(process.env.PORT) || 3000;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
