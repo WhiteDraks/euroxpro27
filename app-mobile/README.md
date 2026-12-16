@@ -15,7 +15,7 @@ A separate web app for delegates that can be added to the home screen. It lives 
 - **Languages:** Turkish, English and Polish. Polish plurals are handled.
 - **Sign-in:** email and password only.
 - **Design:** Apple HIG, black, bordeaux and white, with light and dark modes. It also opens offline.
-- **Dependencies:** none. It is plain JS with no build step. Leaflet is bundled inside the app.
+- **Dependencies:** none at run time. It is plain JS (ES modules). Local work needs no build step (`node dev-server.js` serves `public/`). On Vercel, `scripts/build.mjs` copies `public/` to `dist/` and minifies each JS/CSS file with esbuild (the only dev dependency); file names stay the same. The 3D plenary hall (`plenary3d.js` + `avatar.js`) loads only when Plenary opens. Leaflet is bundled inside the app.
 
 ## Free setup on Vercel (one time)
 
