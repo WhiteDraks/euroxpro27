@@ -568,3 +568,17 @@ html.js .rv.in{opacity:1;transform:none}
 @media(max-width:420px){.kv div{grid-template-columns:1fr;gap:2px}}
 .aud a{white-space:nowrap}
 @media(max-width:380px){.top .logo img{height:26px}.aud a{padding:0 9px;font-size:13px}}
+
+/* shared general contact (same block for sponsors and media) */
+.ppl.two{grid-template-columns:repeat(2,1fr)}
+.gen{margin-top:clamp(28px,4vw,44px);padding-top:20px;border-top:2px solid var(--cream);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:14px clamp(20px,3vw,40px);align-items:start;color:var(--cr2)}
+.gen-h{font-size:14px;font-weight:700;color:var(--soft);padding-top:6px}
+.gen .nm{font-family:var(--serif);font-style:italic;font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(26px,2.6vw,34px);line-height:1.05;color:#fff7ec}
+.gen .rl{margin-top:4px;font-size:14px;color:#d9c3ad}
+.gen-c div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:6px 0;border-bottom:1px solid rgba(247,229,208,.22);font-size:15px}
+.gen-c dt{color:#d9c3ad;font-size:14px}
+.gen-c dd{overflow-wrap:anywhere}
+.gen-c a{color:#fff7ec;font-weight:600;text-decoration:none}
+.gen-c a:hover{text-decoration:underline}
+@media(max-width:860px){.ppl.two{grid-template-columns:1fr}.gen{grid-template-columns:1fr}.gen-h{padding-top:0}}
+@media(max-width:420px){.gen-c div{grid-template-columns:1fr;gap:0}}
