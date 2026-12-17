@@ -177,4 +177,19 @@
     try { document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
   }
+  // Reveal content below the fold as it scrolls into view (off with reduced motion)
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+    var vh = window.innerHeight;
+    $$(".sh, .g3>li, .fmt>li, .steps>li, .pk>li, .ppl>li, .band li, .path2, .rows>li, .about>div, .vids, .contact2>div, .hello, .team-photo, .pano-f").forEach(function (el) {
+      if (el.getBoundingClientRect().top < vh) return;
+      var i = [].indexOf.call(el.parentNode.children, el);
+      if (el.tagName === "LI" || el.classList.contains("path2") || el.parentNode.classList.contains("about") || el.parentNode.classList.contains("contact2")) el.style.transitionDelay = (i % 4) * 70 + "ms";
+      el.classList.add("rv");
+      io.observe(el);
+    });
+  }
 })();
