@@ -565,3 +565,6 @@ html.js .rv.in{opacity:1;transform:none}
 .hello{font-size:clamp(48px,13vw,180px)}
 @media(max-width:960px){.cmp-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:340px){.mx td{width:46px;padding:8px 1px}.mx thead th{font-size:9.5px;padding:10px 1px}.mx tbody th label{gap:7px;padding-left:8px}}
+@media(max-width:420px){.kv div{grid-template-columns:1fr;gap:2px}}
+.aud a{white-space:nowrap}
+@media(max-width:380px){.top .logo img{height:26px}.aud a{padding:0 9px;font-size:13px}}
