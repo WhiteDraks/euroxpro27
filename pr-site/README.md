@@ -15,7 +15,8 @@ Two audiences, two pages, two teams:
 - Request forms build an e-mail in the visitor's own mail app (`mailto:`); nothing is sent to or stored on this site.
 - Package data (16 value offers, which cluster includes which) is in the matrix rows of `sponsorluk.html` (`data-in="1 2 3"`). Counts must stay 16 / 11 / 6 as in the PDF. No prices other than the PDF's are published.
 - Sponsor pages use bordeaux as the action colour, media pages black (`body.t-pr`).
-- `img/f-*.jpg`: photos cropped from the sales booklet pages. `img/og.png`: link preview image.
+- Look: brand colours as full-width bands (black `.s.dk`, bordeaux `.s.bx`, cream `.s.cr`) with a light grain overlay (`.grain`), serif italic headlines (EXP Headline), big-number bands (`.band`), photo arches in the page headers (`.arch`, the media page shows the tulip X mark) and editorial rows (`.rows`). Content below the fold fades in as it scrolls into view (`site.js`, off under reduced motion).
+- `img/f-*.jpg`: photos cropped from the sales booklet pages (`f-grup` is the cover photo, `f-sahne` the panel photo from the last page). `img/og.png`: link preview image.
 
 ## Deploy
 
