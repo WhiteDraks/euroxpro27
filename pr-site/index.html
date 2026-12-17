@@ -163,6 +163,31 @@ h2.t{font-size:clamp(36px,5.2vw,72px);line-height:1.04;color:var(--cream);max-wi
 @media(prefers-reduced-motion:reduce){.js .marq ul{animation:none;flex-wrap:wrap;width:auto;padding:0 var(--pad)}.js .marq li[aria-hidden]{display:none}}
 .psrc{margin-top:22px;font-size:14px;color:var(--body)}
 
+/* sales offer */
+.sec.paper{background:var(--cream);color:var(--black)}
+.paper h2.t{color:var(--bordeaux)}
+.paper .intro{color:#3a302a}
+.offer{display:grid;grid-template-columns:5fr 6fr;gap:clamp(32px,6vw,88px);align-items:center}
+.offer .cta{margin-top:30px}
+.paper .btn.out{color:var(--bordeaux);border-color:var(--bordeaux)}
+.paper .btn.out:hover{background:var(--bordeaux);color:var(--white)}
+.cover{display:block;position:relative;transform:rotate(1.6deg);transition:transform .4s ease;text-decoration:none}
+.cover img{width:100%;height:auto;border-radius:3px;box-shadow:0 1px 0 rgba(12,12,12,.08),0 18px 40px -18px rgba(66,0,0,.45)}
+.cover span{position:absolute;right:-10px;bottom:-16px;background:var(--black);color:var(--cream);font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;transform:rotate(-3deg)}
+@media(hover:hover){.cover:hover{transform:rotate(0) translateY(-4px)}}
+.tiers{list-style:none;margin-top:clamp(44px,6vw,80px);border-top:2px solid var(--black)}
+.tiers li{display:grid;grid-template-columns:6fr 4fr 3fr;gap:clamp(12px,3vw,48px);align-items:end;padding:clamp(20px,2.6vw,30px) 0;border-bottom:1px solid rgba(12,12,12,.2)}
+.tiers h3{font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(28px,3.4vw,46px);line-height:1.05;color:var(--black)}
+.tiers h3 small{display:block;font-family:var(--text);font-style:normal;font-weight:600;font-size:14px;color:#6b5d52;margin-bottom:4px;letter-spacing:0}
+.tiers .pr{font-size:clamp(19px,1.9vw,24px);font-weight:700;color:var(--bordeaux);white-space:nowrap}
+.tiers .vt{font-size:16px;color:#3a302a;white-space:nowrap}
+.tiers .vt b{font-family:var(--head);font-style:italic;font-weight:800;font-variation-settings:var(--vs);font-size:clamp(28px,3vw,40px);color:var(--black);margin-right:4px}
+.tiers .vt i{display:block;height:4px;margin-top:10px;background:rgba(12,12,12,.12);border-radius:2px;overflow:hidden}
+.tiers .vt i::before{content:"";display:block;height:100%;width:var(--w);background:var(--bordeaux)}
+.fine{margin-top:20px;font-size:14px;color:#5a4d43}
+@media(max-width:860px){.offer{grid-template-columns:1fr}.cover{max-width:560px;margin-bottom:12px}}
+@media(max-width:700px){.tiers li{grid-template-columns:1fr auto;gap:8px 16px}.tiers h3{grid-column:1/-1}.tiers .pr{font-size:18px}.tiers .vt{text-align:right;font-size:14px}.tiers .vt b{font-size:26px}.tiers .vt i{margin-left:auto;width:110px}}
+
 /* process */
 .steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(40px,5vw,72px);position:relative}
 .steps li{position:relative;padding:0 clamp(14px,2vw,30px) 0 0}
@@ -215,7 +240,7 @@ footer{background:var(--black);color:#b3a698;padding:0 0 40px;font-size:15px}
 /* reveal */
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 .js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.js .pen path{stroke-dashoffset:0;transition:none}.ways li,.link,.faq summary::after{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.js .pen path{stroke-dashoffset:0;transition:none}.ways li,.link,.faq summary::after,.cover{transition:none}}
 </style>
 </head>
 <body id="top">
@@ -227,6 +252,7 @@ footer{background:var(--black);color:#b3a698;padding:0 0 40px;font-size:15px}
     <nav aria-label="Bölümler">
       <a class="link" href="#neden">Neden</a>
       <a class="link" href="#kongreler">Kongreler</a>
+      <a class="link" href="#paketler">Paketler</a>
       <a class="link" href="#bicimler">Alanlar</a>
       <a class="link" href="#partnerler">Partnerler</a>
       <a class="link" href="#iletisim">İletişim</a>
@@ -243,7 +269,7 @@ footer{background:var(--black);color:#b3a698;padding:0 0 40px;font-size:15px}
         <p class="lead">AIESEC’in Avrupa kongresi XPRO’27, 31 Mart – 4 Nisan 2027’de Antalya’da. Sponsor ve medya ortakları arıyoruz.</p>
         <div class="cta">
           <a class="btn" href="#iletisim">Sponsor olmak istiyorum</a>
-          <a class="btn out" href="/XPRO27-PR-Booklet-TR.pdf">Kitapçığı indir (PDF)</a>
+          <a class="btn out" href="#paketler">Sponsorluk paketleri</a>
         </div>
       </div>
       <div class="arch-col" aria-hidden="true">
@@ -289,10 +315,32 @@ footer{background:var(--black);color:#b3a698;padding:0 0 40px;font-size:15px}
     </div>
   </section>
 
+  <section class="sec paper" id="paketler" aria-labelledby="h-pak">
+    <div class="wrap">
+      <div class="offer">
+        <div>
+          <h2 class="t hd rv" id="h-pak">Sponsorluk teklifi.</h2>
+          <p class="intro rv">Üç paket, on altı değer teklifi. Oturumdan işe alıma, ürün tattırmadan gala gecesine her şey tek dosyada.</p>
+          <div class="cta rv">
+            <a class="btn" href="/XPRO27-Sponsorluk-Teklifi-TR.pdf" target="_blank" rel="noopener">Teklifi aç</a>
+            <a class="btn out" href="/XPRO27-Sponsorluk-Teklifi-TR.pdf" download>İndir (PDF, 7 MB)</a>
+          </div>
+        </div>
+        <a class="cover rv" href="/XPRO27-Sponsorluk-Teklifi-TR.pdf" target="_blank" rel="noopener" aria-label="Sponsorluk teklifini aç (PDF)"><img src="/img/teklif-kapak.jpg" alt="Sponsorluk teklifinin kapağı: Antalya’da 600+ genç liderle tanışın" width="1280" height="720" loading="lazy"><span aria-hidden="true">14 sayfa</span></a>
+      </div>
+      <ul class="tiers">
+        <li class="rv"><h3><small>Cluster 1</small>Strategic Partners</h3><p class="pr">150.000–200.000 TL</p><p class="vt"><b>16</b>/ 16 değer teklifi<i style="--w:100%"></i></p></li>
+        <li class="rv"><h3><small>Cluster 2</small>Growth Partners</h3><p class="pr">100.000–150.000 TL</p><p class="vt"><b>11</b>/ 16 değer teklifi<i style="--w:68.75%"></i></p></li>
+        <li class="rv"><h3><small>Cluster 3</small>Supporting Partners</h3><p class="pr">50.000–100.000 TL</p><p class="vt"><b>6</b>/ 16 değer teklifi<i style="--w:37.5%"></i></p></li>
+      </ul>
+      <p class="fine rv">Tutarlar paket fiyat aralığıdır. Hangi teklifin hangi pakete dahil olduğu PDF’teki matriste.</p>
+    </div>
+  </section>
+
   <section class="sec red" id="bicimler" aria-labelledby="h-bic">
     <div class="wrap">
       <h2 class="t hd rv" id="h-bic">Nerede yer alabilirsiniz?</h2>
-      <p class="intro rv">Hazır paket yok. Birlikte kurarız.</p>
+      <p class="intro rv">Paketlerin dışında da birlikte kurabiliriz.</p>
       <ul class="ways">
         <li class="rv"><h3>Medya ortaklığı</h3><p>Basın, haber, görünürlük</p></li>
         <li class="rv"><h3>Yayın desteği</h3><p>TV, radyo, dijital</p></li>
@@ -332,7 +380,8 @@ footer{background:var(--black);color:#b3a698;padding:0 0 40px;font-size:15px}
           <p>Birkaç cümleyle yazın, size dönelim.</p>
           <div class="cta">
             <a class="btn cr" href="mailto:euroxpro27@gmail.com?subject=XPRO%E2%80%9927%20Sponsorluk">E-posta gönderin</a>
-            <a class="btn ghost" href="/XPRO27-PR-Booklet-TR.pdf">Kitapçığı indir (PDF)</a>
+            <a class="btn ghost" href="/XPRO27-Sponsorluk-Teklifi-TR.pdf" target="_blank" rel="noopener">Sponsorluk teklifi (PDF)</a>
+            <a class="btn ghost" href="/XPRO27-PR-Booklet-TR.pdf" target="_blank" rel="noopener">PR kitapçığı (PDF)</a>
           </div>
         </div>
         <div class="who rv">
@@ -354,13 +403,13 @@ footer{background:var(--black);color:#b3a698;padding:0 0 40px;font-size:15px}
   <div class="wrap foot">
     <img src="/img/euroxpro-logo-light.png" alt="euroXpro 2027 Türkiye" width="140" height="43">
     <p class="tag">Avrupa’yı Birleştiriyoruz. Yarını Güçlendiriyoruz.</p>
-    <p class="r"><a class="link" href="/XPRO27-PR-Booklet-TR.pdf">Kitapçık (PDF)</a></p>
+    <p class="r"><a class="link" href="/XPRO27-Sponsorluk-Teklifi-TR.pdf">Sponsorluk teklifi</a> · <a class="link" href="/XPRO27-PR-Booklet-TR.pdf">PR kitapçığı</a></p>
   </div>
 </footer>
 
 <div class="dock">
   <a class="btn" href="mailto:euroxpro27@gmail.com?subject=XPRO%E2%80%9927%20Sponsorluk">E-posta</a>
-  <a class="btn out" href="/XPRO27-PR-Booklet-TR.pdf">PDF</a>
+  <a class="btn out" href="/XPRO27-Sponsorluk-Teklifi-TR.pdf" target="_blank" rel="noopener">Teklif (PDF)</a>
 </div>
 
 <script>
