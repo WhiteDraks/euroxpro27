@@ -12,6 +12,7 @@ const footerLinks = [
       { href: "/team", label: "Organizing Team" },
       { href: "/announcements", label: "Announcements" },
       { href: "/approvals", label: "Approvals League" },
+      { href: "/leaderboard", label: "Leaderboard (coming soon)" },
       { href: "/contact", label: "Contact OC" },
     ],
   },

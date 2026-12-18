@@ -20,6 +20,7 @@ const ROUTES = [
   "/team",
   "/announcements",
   "/merch",
+  "/leaderboard",
   "/contact",
 ];
 

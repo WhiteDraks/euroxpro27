@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ChevronRight, Home, Landmark, Mail, Megaphone, MessageCircleQuestion, MoreHorizontal, Plane, ShoppingBag, Users, X,
+  CalendarDays, ChevronRight, Home, Landmark, Mail, Megaphone, MessageCircleQuestion, MoreHorizontal, Plane, ShoppingBag, Trophy, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 // plus "More", which opens a sheet with the rest.
 // ============================================================
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+type NavItem = { href: string; label: string; icon: LucideIcon; wideOnly?: boolean };
 
 const desktopLinks: NavItem[] = [
   { href: "/", label: "Home", icon: Home },
@@ -26,6 +26,9 @@ const desktopLinks: NavItem[] = [
   { href: "/faq", label: "Questions", icon: MessageCircleQuestion },
   { href: "/announcements", label: "News", icon: Megaphone },
   { href: "/team", label: "Team", icon: Users },
+  // Only on wide screens: below 1280px the bar has no room for it
+  // (the footer still links it there).
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy, wideOnly: true },
 ];
 
 // Merch sits in the middle of the tab bar: we want people to find it.
@@ -41,6 +44,7 @@ const moreLinks: NavItem[] = [
   { href: "/faq", label: "Questions", icon: MessageCircleQuestion },
   { href: "/announcements", label: "News", icon: Megaphone },
   { href: "/team", label: "Team", icon: Users },
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/contact", label: "Contact us", icon: Mail },
 ];
 
@@ -61,7 +65,7 @@ export function Navbar() {
       <header className="fixed top-0 left-0 right-0 z-50 glass-bar border-b border-[#F7E5D0]/12">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main">
           <div className="flex items-center justify-between h-14 lg:h-16 gap-4">
-            <Link href="/" onClick={close} className="flex items-center py-1" aria-label="EUROXPRO'27 home">
+            <Link href="/" onClick={close} className="flex flex-shrink-0 items-center py-1" aria-label="EUROXPRO'27 home">
               <Image
                 src="/images/euroxpro-logo-light.png"
                 alt="EUROXPRO Türkiye"
@@ -78,7 +82,8 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "px-2.5 xl:px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
+                    "px-2 xl:px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
+                    link.wideOnly && "hidden xl:inline",
                     pathname === link.href ? "text-white underline decoration-[#E8938C] decoration-2 underline-offset-[6px]" : "text-[#F2DCC2]/80 hover:text-white"
                   )}
                 >
@@ -103,7 +108,7 @@ export function Navbar() {
               <Link
                 href="/contact"
                 onClick={close}
-                className="hidden lg:inline-flex items-center px-2.5 xl:px-4 h-10 rounded-full text-sm font-medium text-[#F2DCC2]/80 hover:text-white transition-colors"
+                className="hidden lg:inline-flex items-center px-2 xl:px-4 h-10 rounded-full text-sm font-medium text-[#F2DCC2]/80 hover:text-white transition-colors"
               >
                 Contact
               </Link>
