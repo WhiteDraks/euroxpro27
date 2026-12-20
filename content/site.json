@@ -382,24 +382,39 @@
           "period": "Roman, Seljuk & Ottoman",
           "image": "https://images.unsplash.com/photo-1654162148114-a04db0a49616?auto=format&fit=crop&w=800&q=80",
           "description": "The old town by the harbour. Narrow streets and old houses.",
+          "facts": [
+            "Founded around 150 BC by King Attalos II of Pergamon, who named the city Attaleia.",
+            "The fluted Yivli Minaret, built by the Seljuks in the 13th century, is the symbol of Antalya.",
+            "The small Roman harbour below the walls is still used by boats today."
+          ],
           "tips": "",
           "area": "Muratpaşa / Old Town"
         },
         {
           "name": "Düden Waterfalls",
           "category": "Natural Wonder",
-          "period": "Timeless Coastal Geology",
+          "period": "Natural site",
           "image": "https://images.unsplash.com/photo-1585473568361-b289de1eaa6f?auto=format&fit=crop&w=800&q=80",
           "description": "A river that falls straight into the sea.",
+          "facts": [
+            "Lower Düden drops about 40 m from the cliffs straight into the Mediterranean.",
+            "Upper Düden sits in a park in the city, with a cave you can walk into behind the water.",
+            "Boat trips from the old harbour sail out to see the falls from the sea."
+          ],
           "tips": "",
           "area": "Lara Coastal Park"
         },
         {
           "name": "Konyaaltı Beach",
           "category": "Mediterranean Shoreline",
-          "period": "Coastal Boulevard",
+          "period": "Natural site",
           "image": "https://images.unsplash.com/photo-1749972578233-ea3cf89b18fb?auto=format&fit=crop&w=800&q=80",
           "description": "A long beach with mountains behind it.",
+          "facts": [
+            "About 7 km of pebble beach on the west side of the city, with a Blue Flag.",
+            "The Bey Mountains of the Taurus range rise straight behind it.",
+            "A long promenade with cafés, parks and cycle paths runs beside the sea."
+          ],
           "tips": "",
           "area": "Konyaaltı"
         },
@@ -409,6 +424,11 @@
           "period": "Roman (155 AD)",
           "image": "https://images.unsplash.com/photo-1674715577456-49ae7a6945a8?auto=format&fit=crop&w=800&q=80",
           "description": "A Roman theatre, almost 2,000 years old.",
+          "facts": [
+            "Built around 155 AD under Emperor Marcus Aurelius by the architect Zenon.",
+            "One of the best preserved Roman theatres in the world, seating about 15,000 people.",
+            "It still hosts concerts and the Aspendos Opera and Ballet Festival."
+          ],
           "tips": "",
           "area": "Serik / Greater Antalya"
         },
@@ -418,6 +438,11 @@
           "period": "Roman (130 AD)",
           "image": "https://images.unsplash.com/photo-1722501099327-45fd785485ce?auto=format&fit=crop&w=800&q=80",
           "description": "A Roman marble gate into the old town.",
+          "facts": [
+            "Built in 130 AD to welcome the Roman Emperor Hadrian to the city.",
+            "Its three marble arches gave it the Turkish name Üçkapılar, \"the three gates\".",
+            "Look down: grooves left by ancient cart wheels are still in the stone road."
+          ],
           "tips": "",
           "area": "City Center Entrance"
         },
@@ -427,6 +452,11 @@
           "period": "Pamphylian, Lycian & Roman",
           "image": "https://images.unsplash.com/photo-1663574628392-4046c9b940da?auto=format&fit=crop&w=800&q=80",
           "description": "Roman statues and ancient treasures.",
+          "facts": [
+            "Founded in 1922, it is one of the largest museums in Türkiye.",
+            "The Hall of the Gods shows marble statues found at ancient Perge.",
+            "The Weary Herakles statue was reunited here in 2011, after its top half came back from Boston."
+          ],
           "tips": "",
           "area": "Bahçelievler"
         }

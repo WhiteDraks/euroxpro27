@@ -97,6 +97,8 @@ export type SiteContent = {
         period: string;
         image: string;
         description: string;
+        /** Short facts shown on the card that opens when the photo is tapped. */
+        facts?: string[];
         tips: string;
         area: string;
       }[];

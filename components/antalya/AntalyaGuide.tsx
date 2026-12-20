@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { RichText } from "@/components/ui/RichText";
 import type { SiteContent } from "@/lib/content";
-import { ExternalLink, Check } from "lucide-react";
+import { ExternalLink, Check, Plus } from "lucide-react";
+import { PlaceCard, type Place } from "./PlaceCard";
 
 type TabId = "attractions" | "food" | "phrases" | "map" | "weather";
 
@@ -17,6 +18,15 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
   const [activeTab, setActiveTab] = useState<TabId>("attractions");
   const { tabs, attractions, food, phrases, map, weather } = guide;
   const locations = map.locations;
+  const [open, setOpen] = useState<{ place: Place; origin: HTMLElement | null } | null>(null);
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(() => setClosing(true), []);
+  const closed = useCallback(() => {
+    const origin = open?.origin;
+    setOpen(null);
+    setClosing(false);
+    origin?.closest("article")?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }, [open]);
 
   return (
     <div className="pb-20 sm:pb-28 bg-black">
@@ -64,16 +74,33 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
             <div data-stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-10">
               {attractions.items.map((item, i) => (
                 <article key={i} className="reveal flex flex-col group">
-                  <div className="aspect-[4/3] relative overflow-hidden rounded-[18px] border border-white/10 bg-[#161414]">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      quality={60}
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover object-center img-zoom"
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      setClosing(false);
+                      setOpen({ place: item, origin: e.currentTarget.querySelector<HTMLElement>("[data-photo]") });
+                    }}
+                    aria-haspopup="dialog"
+                    aria-label={`${item.name}: more about this place`}
+                    className="text-left rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-[#F7E5D0] focus-visible:ring-offset-4 focus-visible:ring-offset-black cursor-pointer"
+                  >
+                    <div data-photo className="aspect-[4/3] relative overflow-hidden rounded-[18px] border border-white/10 bg-[#161414]">
+                      <Image
+                        src={item.image}
+                        alt=""
+                        fill
+                        quality={60}
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover object-center img-zoom"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#0C0C0C]/70 text-[#FBFAF4] flex items-center justify-center transition-transform duration-300 group-hover:rotate-90 group-hover:bg-[#720000]"
+                      >
+                        <Plus size={20} />
+                      </span>
+                    </div>
+                  </button>
                   <h3 className="font-serif-title text-2xl text-[#FBFAF4] mt-4 leading-snug">{item.name}</h3>
                   <p className="text-base text-[#D4C4B3] mt-1">{item.description}</p>
                   {item.tips && (
@@ -84,6 +111,15 @@ export function AntalyaGuide({ guide }: AntalyaGuideProps) {
                 </article>
               ))}
             </div>
+            {open && (
+              <PlaceCard
+                place={open.place}
+                origin={open.origin}
+                closing={closing}
+                onClose={close}
+                onClosed={closed}
+              />
+            )}
           </div>
         )}
 
