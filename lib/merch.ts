@@ -1,7 +1,8 @@
-// The site's merch store switch. While false the store is hidden: /merch
-// shows a "Coming soon" page and every merch nudge (top-bar button, Merch
-// tab, home shelf, footer band, scroll note, merch FAQ and news) is off.
-// Set to true to bring it all back; nothing was deleted. The delegate
+// The site's merch store switch. While false nothing can be ordered: /merch
+// shows a "Coming soon" page, the merch nudges (top-bar button, Merch tab,
+// home shelf, footer band, scroll note) stay but say "Coming soon" with no
+// prices, and the merch FAQ and news are hidden. Set to true to open the
+// store again; nothing was deleted. The delegate
 // app's store does not read this flag.
 export const MERCH_STORE_OPEN = false;
 

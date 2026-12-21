@@ -33,17 +33,15 @@ const desktopLinks: NavItem[] = [
 ];
 
 // Merch sits in the middle of the tab bar: we want people to find it.
-// While the store is closed (lib/merch.ts) Antalya takes its place.
-const antalya: NavItem = { href: "/explore-antalya", label: "Antalya", icon: Landmark };
 const tabs: NavItem[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/congress", label: "Congress", icon: CalendarDays },
-  MERCH_STORE_OPEN ? { href: "/merch", label: "Merch", icon: ShoppingBag } : antalya,
+  { href: "/merch", label: "Merch", icon: ShoppingBag },
   { href: "/delegate-guide", label: "Travel", icon: Plane },
 ];
 
 const moreLinks: NavItem[] = [
-  ...(MERCH_STORE_OPEN ? [antalya] : []),
+  { href: "/explore-antalya", label: "Antalya", icon: Landmark },
   { href: "/faq", label: "Questions", icon: MessageCircleQuestion },
   { href: "/announcements", label: "News", icon: Megaphone },
   { href: "/team", label: "Team", icon: Users },
@@ -115,7 +113,6 @@ export function Navbar() {
               >
                 Contact
               </Link>
-              {MERCH_STORE_OPEN && (
               <Link
                 href="/merch"
                 onClick={close}
@@ -123,9 +120,13 @@ export function Navbar() {
                 className="inline-flex flex-shrink-0 whitespace-nowrap items-center gap-2 px-4 lg:px-5 h-9 lg:h-10 rounded-full bg-[#720000] text-[#FBFAF4] text-sm font-semibold border border-[#F7E5D0]/25 hover:bg-[#8a0f0f] transition-colors"
               >
                 <ShoppingBag size={16} aria-hidden="true" />
-                <span className="max-[359px]:hidden">Shop merch</span><span className="min-[360px]:hidden">Merch</span>
+                {MERCH_STORE_OPEN ? (
+                  <><span className="max-[359px]:hidden">Shop merch</span><span className="min-[360px]:hidden">Merch</span></>
+                ) : (
+                  // Store not open yet (lib/merch.ts): the button stays, marked "Soon".
+                  <>Merch<span className="max-[359px]:hidden rounded-full bg-[#F7E5D0] text-[#720000] text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 leading-none">Soon</span></>
+                )}
               </Link>
-              )}
             </div>
           </div>
         </nav>
@@ -156,13 +157,17 @@ export function Navbar() {
                   )}
                 >
                   {shop ? (
-                    <span className={cn("w-11 h-7 -my-0.5 rounded-full flex items-center justify-center", active ? "bg-[#E8938C] text-[#0C0C0C]" : "bg-[#720000] text-[#FBFAF4]")}>
+                    <span className={cn("relative w-11 h-7 -my-0.5 rounded-full flex items-center justify-center", active ? "bg-[#E8938C] text-[#0C0C0C]" : "bg-[#720000] text-[#FBFAF4]")}>
                       <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
+                      {!MERCH_STORE_OPEN && (
+                        <span className="absolute -top-1.5 -right-3 rounded-full bg-[#F7E5D0] text-[#720000] border border-[#0C0C0C] text-[8px] font-bold uppercase tracking-wide px-1 py-px leading-none">Soon</span>
+                      )}
                     </span>
                   ) : (
                     <Icon size={24} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
                   )}
                   <span className={cn(shop && !active && "text-[#F7E5D0]")}>{label}</span>
+                  {shop && !MERCH_STORE_OPEN && <span className="sr-only">(coming soon)</span>}
                 </Link>
               </li>
             );
