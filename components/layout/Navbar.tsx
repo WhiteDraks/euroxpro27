@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MERCH_STORE_OPEN } from "@/lib/merch";
 
 // ============================================================
 // Navigation, following Apple's HIG: a translucent bar at the top,
@@ -32,15 +33,17 @@ const desktopLinks: NavItem[] = [
 ];
 
 // Merch sits in the middle of the tab bar: we want people to find it.
+// While the store is closed (lib/merch.ts) Antalya takes its place.
+const antalya: NavItem = { href: "/explore-antalya", label: "Antalya", icon: Landmark };
 const tabs: NavItem[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/congress", label: "Congress", icon: CalendarDays },
-  { href: "/merch", label: "Merch", icon: ShoppingBag },
+  MERCH_STORE_OPEN ? { href: "/merch", label: "Merch", icon: ShoppingBag } : antalya,
   { href: "/delegate-guide", label: "Travel", icon: Plane },
 ];
 
 const moreLinks: NavItem[] = [
-  { href: "/explore-antalya", label: "Antalya", icon: Landmark },
+  ...(MERCH_STORE_OPEN ? [antalya] : []),
   { href: "/faq", label: "Questions", icon: MessageCircleQuestion },
   { href: "/announcements", label: "News", icon: Megaphone },
   { href: "/team", label: "Team", icon: Users },
@@ -112,6 +115,7 @@ export function Navbar() {
               >
                 Contact
               </Link>
+              {MERCH_STORE_OPEN && (
               <Link
                 href="/merch"
                 onClick={close}
@@ -121,6 +125,7 @@ export function Navbar() {
                 <ShoppingBag size={16} aria-hidden="true" />
                 <span className="max-[359px]:hidden">Shop merch</span><span className="min-[360px]:hidden">Merch</span>
               </Link>
+              )}
             </div>
           </div>
         </nav>

@@ -3,6 +3,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MerchBand, MerchNudge } from "@/components/merch/MerchPromo";
+import { MERCH_STORE_OPEN } from "@/lib/merch";
 import { MotionLayer } from "@/components/common/MotionLayer";
 import { OfflineSupport } from "@/components/common/OfflineSupport";
 import { siteConfig } from "@/lib/config";
@@ -71,9 +72,9 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col antialiased">
         <Navbar />
         <main className="flex-1">{children}</main>
-        <MerchBand />
+        {MERCH_STORE_OPEN && <MerchBand />}
         <Footer />
-        <MerchNudge />
+        {MERCH_STORE_OPEN && <MerchNudge />}
         <OfflineSupport />
         <MotionLayer />
         <Analytics />
