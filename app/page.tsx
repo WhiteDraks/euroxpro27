@@ -12,6 +12,7 @@ import { TearablePass } from "@/components/home/TearablePass";
 import { TileHero } from "@/components/brand/TileHero";
 import { CoffeeFortune } from "@/components/home/CoffeeFortune";
 import { MerchMockup, type MockupKind } from "@/components/merch/MerchMockup";
+import { MERCH_STORE_OPEN } from "@/lib/merch";
 import { products } from "@/lib/products";
 
 export const metadata: Metadata = {
@@ -189,6 +190,7 @@ export default function HomePage() {
       </section>
 
       {/* ── 5. MERCH: three pieces on a cream shelf, one button to the store ── */}
+      {MERCH_STORE_OPEN && (
       <section className="paper mt-10 sm:mt-16 border-y-2 border-[#0C0C0C] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-x-10 gap-y-10 items-center">
           <div className="reveal lg:col-span-5">
@@ -230,6 +232,7 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+      )}
 
       {/* ── 6. COFFEE FORTUNE: stir the cup, turn it over, read the grounds ── */}
       <div className="mt-10 sm:mt-16">

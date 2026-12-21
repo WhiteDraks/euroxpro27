@@ -1,11 +1,12 @@
 import type { Announcement } from "./types";
+import { MERCH_STORE_OPEN } from "./merch";
 
 // ============================================================
 // EUROXPRO'27 — Announcements
 // Add new announcements here. Most recent should appear first.
 // ============================================================
 
-export const announcements: Announcement[] = [
+const allAnnouncements: Announcement[] = [
   {
     id: "ann-000",
     title: "Official Host Destination: Antalya, Türkiye — 31 March – 4 April 2027",
@@ -101,7 +102,12 @@ Express your interest through our catalog to help the OC plan order batches.
   },
 ];
 
-export const categories = [
+// Merch news stays out while the store is closed (lib/merch.ts).
+export const announcements: Announcement[] = allAnnouncements.filter(
+  (a) => MERCH_STORE_OPEN || a.category !== "merch"
+);
+
+const allCategories = [
   { id: "all", label: "All" },
   { id: "general", label: "General" },
   { id: "registration", label: "Registration" },
@@ -111,3 +117,5 @@ export const categories = [
   { id: "merch", label: "Merch" },
   { id: "important", label: "Important" },
 ];
+
+export const categories = allCategories.filter((c) => MERCH_STORE_OPEN || c.id !== "merch");

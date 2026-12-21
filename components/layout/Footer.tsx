@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/lib/config";
 import { isSchedulePublished } from "@/lib/schedule";
+import { MERCH_STORE_OPEN } from "@/lib/merch";
 
 const footerLinks = [
   {
@@ -29,7 +30,7 @@ const footerLinks = [
   {
     title: "Store",
     links: [
-      { href: "/merch", label: "Merch Store" },
+      { href: "/merch", label: MERCH_STORE_OPEN ? "Merch Store" : "Merch Store (coming soon)" },
     ],
   },
 ];

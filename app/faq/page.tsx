@@ -5,15 +5,20 @@ import { FAQPage } from "@/components/faq/FAQPage";
 import { RichText } from "@/components/ui/RichText";
 import { content } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
+import { MERCH_STORE_OPEN } from "@/lib/merch";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions — Travel, Hotel & Visa",
-  description: "Official FAQ for EUROXPRO'27 delegates: Antalya Airport (AYT), congress hotel, visas, registration, schedule, merch pre-orders and emergency assistance.",
+  description: "Official FAQ for EUROXPRO'27 delegates: Antalya Airport (AYT), congress hotel, visas, registration, schedule and emergency assistance.",
   alternates: { canonical: "/faq" },
 };
 
 export default function FAQ() {
-  const { hero, travel, ...faqText } = content.faq;
+  const { hero, travel, ...rest } = content.faq;
+  // The merch questions talk about pre-ordering; hide them while the store is closed.
+  const faqText = MERCH_STORE_OPEN
+    ? rest
+    : { ...rest, categories: rest.categories.filter((c) => c.id !== "merch") };
 
   return (
     <div>
