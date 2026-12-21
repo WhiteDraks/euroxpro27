@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ShoppingBag, X } from "lucide-react";
 import { MerchMockup } from "@/components/merch/MerchMockup";
+import { MERCH_STORE_OPEN } from "@/lib/merch";
 
 // ============================================================
 // Small, quiet nudges towards /merch on every other page:
@@ -86,9 +87,9 @@ export function MerchNudge() {
           <MerchMockup kind="hoodie" color="#0C0C0C" label="" className="w-[130%] h-auto" />
         </span>
         <Link href="/merch" tabIndex={shown ? 0 : -1} className="flex-1 min-w-0 py-1">
-          <span className="block font-semibold text-[15px] leading-tight">The congress hoodie is here</span>
+          <span className="block font-semibold text-[15px] leading-tight">{MERCH_STORE_OPEN ? "The congress hoodie is here" : "Congress merch is on its way"}</span>
           <span className="mt-0.5 flex items-center gap-1 text-[13px] text-[#720000] font-semibold">
-            Pre-order, pay later <ArrowRight size={14} aria-hidden="true" />
+            {MERCH_STORE_OPEN ? "Pre-order, pay later" : "Coming soon"} <ArrowRight size={14} aria-hidden="true" />
           </span>
         </Link>
         <button
@@ -123,7 +124,7 @@ export function MerchBand() {
           href="/merch"
           className="nudge self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-[#F7E5D0] text-[#0C0C0C] font-semibold text-[16px] px-6 h-[50px] hover:bg-[#FBFAF4] transition-colors whitespace-nowrap"
         >
-          <ShoppingBag size={18} aria-hidden="true" /> Shop merch <ArrowRight size={16} aria-hidden="true" />
+          <ShoppingBag size={18} aria-hidden="true" /> {MERCH_STORE_OPEN ? "Shop merch" : "Merch coming soon"} <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </section>

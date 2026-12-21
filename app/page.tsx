@@ -190,10 +190,12 @@ export default function HomePage() {
       </section>
 
       {/* ── 5. MERCH: three pieces on a cream shelf, one button to the store ── */}
-      {MERCH_STORE_OPEN && (
       <section className="paper mt-10 sm:mt-16 border-y-2 border-[#0C0C0C] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-x-10 gap-y-10 items-center">
           <div className="reveal lg:col-span-5">
+            {!MERCH_STORE_OPEN && (
+              <span className="sticker mb-6 px-4 py-1.5 text-sm font-semibold">Coming soon</span>
+            )}
             <h2 className="text-[clamp(3rem,10vw,6rem)] leading-[0.88] tracking-[-0.03em] text-[#0C0C0C]">
               Wear the{" "}
               <span className="relative inline-block whitespace-nowrap">
@@ -202,19 +204,23 @@ export default function HomePage() {
               </span>
             </h2>
             <p className="mt-6 text-lg text-[#0C0C0C]/75 max-w-sm leading-relaxed">
-              Hoodies, tees and totes in bordeaux and cream. Pre-order now, pay when you pick them up in Antalya.
+              {MERCH_STORE_OPEN
+                ? "Hoodies, tees and totes in bordeaux and cream. Pre-order now, pay when you pick them up in Antalya."
+                : "Hoodies, tees and totes in bordeaux and cream. The store opens soon."}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
               <Link
                 href="/merch"
                 className="inline-flex items-center rounded-full bg-[#720000] text-[#FBFAF4] font-semibold text-[17px] px-7 h-[54px] border-2 border-[#0C0C0C] shadow-[4px_4px_0_#0C0C0C] hover:bg-[#8a0f0f] transition-colors"
               >
-                Shop merch
+                {MERCH_STORE_OPEN ? "Shop merch" : "Coming soon"}
               </Link>
-              <Link href="/merch#all-items" className="pen-hover relative font-semibold text-[17px] text-[#0C0C0C] py-2">
-                See all pieces
-                <PenUnderline className="absolute left-0 -bottom-0.5 w-full h-3 text-[#720000]" />
-              </Link>
+              {MERCH_STORE_OPEN && (
+                <Link href="/merch#all-items" className="pen-hover relative font-semibold text-[17px] text-[#0C0C0C] py-2">
+                  See all pieces
+                  <PenUnderline className="absolute left-0 -bottom-0.5 w-full h-3 text-[#720000]" />
+                </Link>
+              )}
             </div>
           </div>
           <ul className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-6">
@@ -224,7 +230,7 @@ export default function HomePage() {
                   <MerchMockup kind={m.kind} color={m.color} label={m.name} className="w-full h-auto transition-transform duration-300 group-hover:scale-105" />
                   <span className="mt-1 flex items-baseline justify-between gap-2 text-[#0C0C0C]">
                     <span className="font-serif-title text-base sm:text-xl leading-tight">{m.name}</span>
-                    <span className="text-[13px] sm:text-[15px] font-semibold text-[#720000]">€{m.price}</span>
+                    <span className="text-[13px] sm:text-[15px] font-semibold text-[#720000]">{MERCH_STORE_OPEN ? `€${m.price}` : "Soon"}</span>
                   </span>
                 </Link>
               </li>
@@ -232,7 +238,6 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
-      )}
 
       {/* ── 6. COFFEE FORTUNE: stir the cup, turn it over, read the grounds ── */}
       <div className="mt-10 sm:mt-16">
