@@ -17,17 +17,26 @@ type PlaceCardProps = {
   onClosed: () => void;
 };
 
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+// Only transform and opacity are animated, so the browser can run every frame
+// on the GPU (no repaints, no layout), which is what keeps it smooth on phones.
+
+// A soft spring (damping 0.82): settles quickly with a barely visible overshoot.
+const SPRING =
+  "linear(0, 0.0325, 0.1118, 0.216, 0.3298, 0.4428, 0.5485, 0.6431, 0.725, 0.7938, 0.8501, 0.895, 0.93, 0.9565, 0.976, 0.9899, 0.9993, 1.0054, 1.0089, 1.0107, 1.0111, 1.0107, 1.0098, 1.0087, 1.0074, 1.0061, 1.005, 1.0039, 1.003, 1.0023, 1.0016, 1.0011, 1.0008, 1.0005, 1.0003, 1.0001, 1)";
+const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+const EASE_BACK = "cubic-bezier(0.32, 0.72, 0, 1)";
+const springOrFallback = () =>
+  typeof CSS !== "undefined" && CSS.supports("transition-timing-function", "linear(0, 1)") ? SPRING : EASE_OUT;
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Hides the tapped photo while the card stands in for it.
+// The tapped photo shows the same image as the card, so it is hidden while the card stands in for it.
 function hide(el: HTMLElement | null, hidden: boolean) {
   el?.style.setProperty("visibility", hidden ? "hidden" : "");
 }
 
-// Transform + clip that make the card's photo sit exactly on top of the tapped
-// photo, with the rest of the card clipped away. Both photos are 4:3.
+// The transform that puts the card's photo exactly on top of the tapped photo
+// (both are 4:3), and the corner radius the photo needs there.
 function fromOrigin(panel: HTMLElement, photo: HTMLElement, origin: HTMLElement) {
   const p = panel.getBoundingClientRect();
   const f = photo.getBoundingClientRect();
@@ -35,98 +44,132 @@ function fromOrigin(panel: HTMLElement, photo: HTMLElement, origin: HTMLElement)
   const s = o.width / f.width;
   const dx = o.left - p.left - (f.left - p.left) * s;
   const dy = o.top - p.top - (f.top - p.top) * s;
-  const bottom = Math.max(0, p.height - (f.top - p.top) - f.height);
-  return {
-    start: {
-      transform: `translate(${dx}px, ${dy}px) scale(${s})`,
-      clipPath: `inset(${f.top - p.top}px ${p.width - (f.left - p.left) - f.width}px ${bottom}px ${f.left - p.left}px round ${18 / s}px)`,
-    },
-    // Full size, but still only the photo: the text part unfolds after this.
-    photoOnly: { transform: "none", clipPath: `inset(0px 0px ${bottom}px 0px round 22px)` },
-  };
+  return { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${s})`, radius: `${18 / s}px` };
 }
 
-const FULL = { transform: "none", clipPath: "inset(0px 0px 0px 0px round 22px)" };
+const PHOTO_OPEN_RADIUS = "22px 22px 0px 0px";
 
 export function PlaceCard({ place, origin, closing, onClose, onClosed }: PlaceCardProps) {
+  const overlayRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onClosedRef = useRef(onClosed);
   useEffect(() => {
     onClosedRef.current = onClosed;
   });
 
-  // Opening: grow out of the tapped photo, then bring the text in.
+  // Opening: the photo flies from its place in the grid to the card on one
+  // spring curve, and the text part fades up under it.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const photo = photoRef.current;
+    const body = bodyRef.current;
     const backdrop = backdropRef.current;
-    if (!panel || !photo || !backdrop) return;
+    if (!panel || !photo || !body || !backdrop) return;
     closeRef.current?.focus({ preventScroll: true });
 
     if (reducedMotion() || !origin || !panel.animate) {
-      panel.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+      panel.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+      backdrop.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
       return;
     }
-    const { start, photoOnly } = fromOrigin(panel, photo, origin);
+    const start = fromOrigin(panel, photo, origin);
     hide(origin, true);
-    backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" });
-    panel.animate([start, { ...photoOnly, offset: 0.55 }, FULL], {
-      duration: 640,
-      easing: EASE,
+    backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: EASE_OUT });
+    panel.animate([{ transform: start.transform }, { transform: "none" }], {
+      duration: 680,
+      easing: springOrFallback(),
     });
-    panel.querySelectorAll<HTMLElement>("[data-in]").forEach((el, i) => {
+    photo.animate([{ borderRadius: start.radius }, { borderRadius: PHOTO_OPEN_RADIUS }], {
+      duration: 320,
+      easing: EASE_OUT,
+    });
+    body.animate(
+      [
+        { opacity: 0, transform: "translate3d(0, -24px, 0)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 520, delay: 120, easing: EASE_OUT, fill: "backwards" }
+    );
+    body.querySelectorAll<HTMLElement>("[data-in]").forEach((el, i) => {
       el.animate(
         [
-          { opacity: 0, transform: "translateY(14px)" },
+          { opacity: 0, transform: "translate3d(0, 10px, 0)" },
           { opacity: 1, transform: "none" },
         ],
-        { duration: 420, delay: 330 + i * 60, easing: EASE, fill: "backwards" }
+        { duration: 480, delay: 200 + i * 45, easing: EASE_OUT, fill: "backwards" }
       );
     });
   }, [origin]);
 
-  // Closing: shrink back into the photo it came from.
+  // Closing: the text fades first, then the photo glides back into the grid.
   useEffect(() => {
     if (!closing) return;
     const panel = panelRef.current;
     const photo = photoRef.current;
+    const body = bodyRef.current;
     const backdrop = backdropRef.current;
     const done = () => {
       hide(origin, false);
       onClosedRef.current();
     };
-    if (!panel || !photo || !backdrop || reducedMotion() || !origin || !panel.animate) {
+    if (!panel || !photo || !body || !backdrop || !panel.animate) {
       done();
       return;
     }
+    if (reducedMotion() || !origin) {
+      backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" });
+      const a = panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" });
+      a.onfinish = done;
+      a.oncancel = done;
+      return;
+    }
+    panel.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     panel.scrollTop = 0;
-    const { start: end, photoOnly } = fromOrigin(panel, photo, origin);
-    panel.querySelectorAll<HTMLElement>("[data-in]").forEach((el) => {
-      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    const end = fromOrigin(panel, photo, origin);
+    body.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translate3d(0, -16px, 0)" },
+      ],
+      { duration: 200, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+    );
+    backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-in-out", fill: "forwards" });
+    photo.animate([{ borderRadius: PHOTO_OPEN_RADIUS }, { borderRadius: end.radius }], {
+      duration: 300,
+      delay: 160,
+      easing: EASE_BACK,
+      fill: "both",
     });
-    backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-in", fill: "forwards" });
-    const a = panel.animate([FULL, { ...photoOnly, offset: 0.4 }, end], {
+    const a = panel.animate([{ transform: "none" }, { transform: end.transform }], {
       duration: 460,
-      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+      easing: EASE_BACK,
       fill: "forwards",
     });
     a.onfinish = done;
     a.oncancel = done;
   }, [closing, origin]);
 
-  // Escape closes; the page behind does not scroll while the card is open.
+  // Escape closes. The page behind does not scroll while the card is open:
+  // wheel and touch moves outside the card's own scrolling are stopped, rather
+  // than hiding the page scrollbar, which would shift the layout mid-animation.
   useEffect(() => {
+    const overlay = overlayRef.current;
+    const panel = panelRef.current;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const block = (e: Event) => {
+      if (!panel || !panel.contains(e.target as Node) || panel.scrollHeight <= panel.clientHeight) e.preventDefault();
+    };
     window.addEventListener("keydown", onKey);
-    const html = document.documentElement;
-    const prev = html.style.overflow;
-    html.style.overflow = "hidden";
+    overlay?.addEventListener("wheel", block, { passive: false });
+    overlay?.addEventListener("touchmove", block, { passive: false });
     return () => {
       window.removeEventListener("keydown", onKey);
-      html.style.overflow = prev;
+      overlay?.removeEventListener("wheel", block);
+      overlay?.removeEventListener("touchmove", block);
     };
   }, [onClose]);
 
@@ -138,6 +181,7 @@ export function PlaceCard({ place, origin, closing, onClose, onClosed }: PlaceCa
 
   return (
     <div
+      ref={overlayRef}
       className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
       data-lenis-prevent
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -148,10 +192,19 @@ export function PlaceCard({ place, origin, closing, onClose, onClosed }: PlaceCa
         role="dialog"
         aria-modal="true"
         aria-labelledby="place-card-title"
-        className="relative w-full max-w-[460px] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-[22px] bg-[#161414] border border-white/10 shadow-2xl origin-top-left will-change-transform"
+        className="relative w-full max-w-[460px] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-[22px] origin-top-left will-change-transform [backface-visibility:hidden]"
       >
-        <div ref={photoRef} className="aspect-[4/3] relative overflow-hidden bg-[#1C1A1A]">
-          <Image src={place.image} alt={place.name} fill quality={75} sizes="(max-width: 480px) 100vw, 460px" className="object-cover object-center" />
+        <div ref={photoRef} className="aspect-[4/3] relative overflow-hidden rounded-t-[22px] bg-[#1C1A1A]">
+          {/* Same quality and sizes as the grid photo, so the browser reuses the image it already has. */}
+          <Image
+            src={place.image}
+            alt={place.name}
+            fill
+            quality={60}
+            sizes="(max-width: 768px) 100vw, 33vw"
+            loading="eager"
+            className="object-cover object-center"
+          />
           <button
             ref={closeRef}
             type="button"
@@ -163,7 +216,7 @@ export function PlaceCard({ place, origin, closing, onClose, onClosed }: PlaceCa
           </button>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div ref={bodyRef} className="p-5 sm:p-6 bg-[#161414] rounded-b-[22px] will-change-[transform,opacity]">
           <p data-in className="text-sm text-[#E8938C]">
             {[place.category, place.period].filter(Boolean).join(" · ")}
           </p>
