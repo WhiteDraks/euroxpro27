@@ -3,6 +3,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MerchBand, MerchNudge } from "@/components/merch/MerchPromo";
+import { FortunePopup } from "@/components/home/FortunePopup";
 import { MotionLayer } from "@/components/common/MotionLayer";
 import { OfflineSupport } from "@/components/common/OfflineSupport";
 import { siteConfig } from "@/lib/config";
@@ -74,6 +75,7 @@ export default function RootLayout({
         <MerchBand />
         <Footer />
         <MerchNudge />
+        <FortunePopup />
         <OfflineSupport />
         <MotionLayer />
         <Analytics />

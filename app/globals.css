@@ -959,3 +959,12 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .panel-in { animation: none; }
 }
+
+/* Coffee fortune pop-up: a soft curl of steam over the cup. */
+.fp-steam path { animation: fp-steam 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+.fp-steam path + path { animation-delay: 0.8s; }
+@keyframes fp-steam {
+  0%, 100% { opacity: 0.2; transform: translateY(2px) scaleY(0.8); }
+  50% { opacity: 1; transform: translateY(-2px) scaleY(1.05); }
+}
+@media (prefers-reduced-motion: reduce) { .fp-steam path { animation: none; opacity: 0.7; } }
