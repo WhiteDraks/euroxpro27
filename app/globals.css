@@ -211,13 +211,14 @@
 .glow, .drift-a, .drift-b, .grid-floor { display: none !important; }
 
 /* Accent text inside dark sections switches to rose so it stays
-   readable. Light cards nested inside keep the darker accent. */
-@scope ([class~="bg-black"], [class~="bg-[#0C0C0C]"], [class~="bg-[#0C0C0C]"], [class*="bg-[#0C0C0C]/"], [class~="bg-[#1F1C1C]"], [class*="bg-[#1F1C1C]/"], [class~="bg-[#2A2525]"]) to ([class~="bg-[#FBFAF4]"], [class~="bg-[#F7E5D0]"], [class~="bg-[#F2DCC2]"]) {
+   readable. Light cards nested inside keep the darker accent
+   (Tailwind cream backgrounds, and cards whose cream comes from CSS). */
+@scope ([class~="bg-black"], [class~="bg-[#0C0C0C]"], [class~="bg-[#0C0C0C]"], [class*="bg-[#0C0C0C]/"], [class~="bg-[#1F1C1C]"], [class*="bg-[#1F1C1C]/"], [class~="bg-[#2A2525]"]) to ([class~="bg-[#FBFAF4]"], [class~="bg-[#F7E5D0]"], [class~="bg-[#F2DCC2]"], .luggage-tag) {
   .text-\[\#720000\], .kicker {
     color: #E8938C;
   }
 }
-@scope ([class~="bg-[#720000]"], [class~="bg-[#5A0000]"]) to ([class~="bg-[#FBFAF4]"], [class~="bg-[#F7E5D0]"], [class~="bg-[#F2DCC2]"]) {
+@scope ([class~="bg-[#720000]"], [class~="bg-[#5A0000]"]) to ([class~="bg-[#FBFAF4]"], [class~="bg-[#F7E5D0]"], [class~="bg-[#F2DCC2]"], .luggage-tag) {
   .text-\[\#720000\], .kicker {
     color: #ECD2B2;
   }

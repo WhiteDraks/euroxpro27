@@ -124,7 +124,7 @@ export function Navbar() {
                   <><span className="max-[359px]:hidden">Shop merch</span><span className="min-[360px]:hidden">Merch</span></>
                 ) : (
                   // Store not open yet (lib/merch.ts): the button stays, marked "Soon".
-                  <>Merch<span className="max-[359px]:hidden rounded-full bg-[#F7E5D0] text-[#720000] text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 leading-none">Soon</span></>
+                  <>Merch<span className="max-[359px]:hidden rounded-full bg-[#F7E5D0] text-[#720000] text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 leading-none">Soon</span></>
                 )}
               </Link>
             </div>
@@ -160,7 +160,7 @@ export function Navbar() {
                     <span className={cn("relative w-11 h-7 -my-0.5 rounded-full flex items-center justify-center", active ? "bg-[#E8938C] text-[#0C0C0C]" : "bg-[#720000] text-[#FBFAF4]")}>
                       <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
                       {!MERCH_STORE_OPEN && (
-                        <span className="absolute -top-1.5 -right-3 rounded-full bg-[#F7E5D0] text-[#720000] border border-[#0C0C0C] text-[8px] font-bold uppercase tracking-wide px-1 py-px leading-none">Soon</span>
+                        <span className="absolute -top-1.5 -right-3 rounded-full bg-[#F7E5D0] text-[#720000] border border-[#0C0C0C] text-[11px] font-bold uppercase tracking-normal px-1 py-px leading-none">Soon</span>
                       )}
                     </span>
                   ) : (
