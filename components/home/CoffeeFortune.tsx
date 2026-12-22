@@ -463,7 +463,7 @@ export function CoffeeFortune() {
   const pct = Math.round(progress * 100);
 
   return (
-    <section ref={wrapRef} aria-labelledby="fal-title" className="paper bg-[#F7E5D0] border-y-2 border-[#0C0C0C] overflow-hidden">
+    <section ref={wrapRef} id="kahve-fali" aria-labelledby="fal-title" className="scroll-mt-16 paper bg-[#F7E5D0] border-y-2 border-[#0C0C0C] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-2 gap-x-12 gap-y-8 items-center">
         {/* words */}
         <div className="reveal lg:col-start-1 lg:row-start-1 self-end">
