@@ -4,7 +4,7 @@
 // prices, and the merch FAQ and news are hidden. Set to true to open the
 // store again; nothing was deleted. The delegate
 // app's store does not read this flag.
-export const MERCH_STORE_OPEN = false;
+export const MERCH_STORE_OPEN = true;
 
 // Where the merch pre-order form sends orders: the delegate app's API,
 // which stores them and e-mails the organisers (app-mobile/lib/merch.js).
